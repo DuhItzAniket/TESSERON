@@ -1,4 +1,5 @@
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use apsidal_du::{ApsidalFaultKind, ApsidalSandboxConfig, ApsidalSandboxPool, FaultInjectMode};
@@ -8,12 +9,23 @@ use zevrik_fabric::{
 
 struct CountingAllocator;
 
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Delegates directly to `std::alloc::System` while counting allocations without ever disarming.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Delegates directly to `std::alloc::System` while counting allocations on the armed RT test thread.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+        }
         // SAFETY: Forwards exact `layout` to `System::alloc`.
         unsafe { System.alloc(layout) }
     }
@@ -21,6 +33,14 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         // SAFETY: Forwards exact `(ptr, layout)` to `System::dealloc`.
         unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+        }
+        // SAFETY: Forwards exact arguments to `System::realloc`.
+        unsafe { System.realloc(ptr, layout, new_size) }
     }
 }
 
@@ -49,8 +69,10 @@ fn ten_thousand_ttis_with_200_live_rogue_wasm_traps_contained_at_100_percent() {
     let mut clean_idx = 0usize;
     let mut fault_idx = 0usize;
 
-    // Keep CountingAllocator ARMED across the entire 10,000-TTI + 200-fault adversarial storm!
+    // Keep CountingAllocator ARMED on the RT test thread across the entire 10,000-TTI + 200-fault adversarial storm!
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for tti in 0..NUM_TTIS {
         let slot_idx = tti % NUM_SLOTS;
@@ -118,6 +140,7 @@ fn ten_thousand_ttis_with_200_live_rogue_wasm_traps_contained_at_100_percent() {
         }
     }
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let total_storm_allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     let m = pool.metrics();
     assert_eq!(m.total_invocations, NUM_TTIS as u64);

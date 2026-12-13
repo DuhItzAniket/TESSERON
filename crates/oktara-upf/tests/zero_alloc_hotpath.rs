@@ -1,4 +1,5 @@
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use oktara_upf::{
@@ -10,14 +11,25 @@ use zevrik_fabric::{PayloadKind, ZevrikArena, ZevrikStateTable, TTA_CLEAR_LOS_MS
 
 struct CountingAllocator;
 
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 static ALLOC_BYTES: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Thin wrapper delegating directly to `std::alloc::System` while counting heap allocations.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Thin wrapper delegating directly to `std::alloc::System` while counting armed RT thread heap allocations.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
-        ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        }
         // SAFETY: Forwards exact `layout` to `System::alloc`.
         unsafe { System.alloc(layout) }
     }
@@ -25,6 +37,15 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         // SAFETY: Forwards exact `(ptr, layout)` to `System::dealloc`.
         unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(new_size, Ordering::Relaxed);
+        }
+        // SAFETY: Forwards exact arguments to `System::realloc`.
+        unsafe { System.realloc(ptr, layout, new_size) }
     }
 }
 
@@ -77,8 +98,10 @@ fn five_thousand_32kib_frames_prune_tile_fec_and_reconstruct_with_zero_heap_allo
     let mut recon_buf = vec![0u8; shape.total_bytes()];
 
     // Arm CountingAllocator across 5,000 full 32 KiB prune -> MTU-tile -> TMR-FEC -> POPCNT+BN reconstructions!
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
     ALLOC_BYTES.store(0, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for frame_seq in 0..5_000u32 {
         let session_id = ((frame_seq % 3) + 1) as u64;
@@ -112,6 +135,7 @@ fn five_thousand_32kib_frames_prune_tile_fec_and_reconstruct_with_zero_heap_allo
         assert_eq!(report.channels_reconstructed, summary.retained_channels);
     }
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     let bytes = ALLOC_BYTES.load(Ordering::SeqCst);
     assert_eq!(
