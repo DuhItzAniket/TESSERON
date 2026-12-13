@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#1B2631}.title{font-size:16px;font-weight:700}.axis{font-size:12px}.tick{font-size:11px;fill:#424949}.legend{font-size:11px}</style>
+<text x="380.0" y="28" text-anchor="middle" class="title">P99 End-to-End Forwarding Latency vs. SNR (Log Scale)</text>
+<line x1="78" y1="378.0" x2="730" y2="378.0" stroke="#E5E8E8" stroke-width="1"/>
+<text x="68" y="382.0" text-anchor="end" class="tick">10</text>
+<line x1="78" y1="288.8" x2="730" y2="288.8" stroke="#E5E8E8" stroke-width="1"/>
+<text x="68" y="292.8" text-anchor="end" class="tick">100</text>
+<line x1="78" y1="199.6" x2="730" y2="199.6" stroke="#E5E8E8" stroke-width="1"/>
+<text x="68" y="203.6" text-anchor="end" class="tick">1000</text>
+<line x1="78" y1="110.4" x2="730" y2="110.4" stroke="#E5E8E8" stroke-width="1"/>
+<text x="68" y="114.4" text-anchor="end" class="tick">10000</text>
+<line x1="78" y1="21.1" x2="730" y2="21.1" stroke="#E5E8E8" stroke-width="1"/>
+<text x="68" y="25.1" text-anchor="end" class="tick">100000</text>
+<line x1="78.0" y1="48" x2="78.0" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="78.0" y="396" text-anchor="middle" class="tick">-2</text>
+<line x1="143.2" y1="48" x2="143.2" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="143.2" y="396" text-anchor="middle" class="tick">0</text>
+<line x1="241.0" y1="48" x2="241.0" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="241.0" y="396" text-anchor="middle" class="tick">3</text>
+<line x1="338.8" y1="48" x2="338.8" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="338.8" y="396" text-anchor="middle" class="tick">6</text>
+<line x1="436.6" y1="48" x2="436.6" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="436.6" y="396" text-anchor="middle" class="tick">9</text>
+<line x1="534.4" y1="48" x2="534.4" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="534.4" y="396" text-anchor="middle" class="tick">12</text>
+<line x1="632.2" y1="48" x2="632.2" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="632.2" y="396" text-anchor="middle" class="tick">15</text>
+<line x1="730.0" y1="48" x2="730.0" y2="378" stroke="#F2F4F4" stroke-width="1"/>
+<text x="730.0" y="396" text-anchor="middle" class="tick">18</text>
+<rect x="78" y="48" width="652" height="330" fill="none" stroke="#2C3E50" stroke-width="1.3"/>
+<text x="404.0" y="424" text-anchor="middle" class="axis">Average Link SNR (dB)</text>
+<text x="20" y="213.0" text-anchor="middle" transform="rotate(-90 20 213.0)" class="axis">P99 Forwarding Latency (µs)</text>
+<path d="M78.0,76.4 L143.2,93.1 L241.0,117.1 L338.8,138.8 L436.6,165.6 L534.4,192.5 L632.2,192.5 L730.0,467.2" fill="none" stroke="#C0392B" stroke-width="2.0" stroke-dasharray="4,3"/>
+<circle cx="78.0" cy="76.4" r="3.0" fill="#C0392B"/>
+<circle cx="143.2" cy="93.1" r="3.0" fill="#C0392B"/>
+<circle cx="241.0" cy="117.1" r="3.0" fill="#C0392B"/>
+<circle cx="338.8" cy="138.8" r="3.0" fill="#C0392B"/>
+<circle cx="436.6" cy="165.6" r="3.0" fill="#C0392B"/>
+<circle cx="534.4" cy="192.5" r="3.0" fill="#C0392B"/>
+<circle cx="632.2" cy="192.5" r="3.0" fill="#C0392B"/>
+<circle cx="730.0" cy="467.2" r="3.0" fill="#C0392B"/>
+<path d="M78.0,103.2 L143.2,122.9 L241.0,149.6 L338.8,165.2 L436.6,191.4 L534.4,316.3 L632.2,318.3 L730.0,318.8" fill="none" stroke="#D68910" stroke-width="2.0" stroke-dasharray="6,2,2,2"/>
+<circle cx="78.0" cy="103.2" r="3.0" fill="#D68910"/>
+<circle cx="143.2" cy="122.9" r="3.0" fill="#D68910"/>
+<circle cx="241.0" cy="149.6" r="3.0" fill="#D68910"/>
+<circle cx="338.8" cy="165.2" r="3.0" fill="#D68910"/>
+<circle cx="436.6" cy="191.4" r="3.0" fill="#D68910"/>
+<circle cx="534.4" cy="316.3" r="3.0" fill="#D68910"/>
+<circle cx="632.2" cy="318.3" r="3.0" fill="#D68910"/>
+<circle cx="730.0" cy="318.8" r="3.0" fill="#D68910"/>
+<path d="M78.0,191.0 L143.2,191.1 L241.0,191.3 L338.8,191.5 L436.6,320.1 L534.4,316.8 L632.2,319.9 L730.0,317.0" fill="none" stroke="#2980B9" stroke-width="2.0"/>
+<circle cx="78.0" cy="191.0" r="3.0" fill="#2980B9"/>
+<circle cx="143.2" cy="191.1" r="3.0" fill="#2980B9"/>
+<circle cx="241.0" cy="191.3" r="3.0" fill="#2980B9"/>
+<circle cx="338.8" cy="191.5" r="3.0" fill="#2980B9"/>
+<circle cx="436.6" cy="320.1" r="3.0" fill="#2980B9"/>
+<circle cx="534.4" cy="316.8" r="3.0" fill="#2980B9"/>
+<circle cx="632.2" cy="319.9" r="3.0" fill="#2980B9"/>
+<circle cx="730.0" cy="317.0" r="3.0" fill="#2980B9"/>
+<path d="M78.0,191.8 L143.2,192.1 L241.0,192.1 L338.8,192.2 L436.6,350.6 L534.4,339.3 L632.2,337.1 L730.0,351.9" fill="none" stroke="#8E44AD" stroke-width="2.0" stroke-dasharray="2,2"/>
+<circle cx="78.0" cy="191.8" r="3.0" fill="#8E44AD"/>
+<circle cx="143.2" cy="192.1" r="3.0" fill="#8E44AD"/>
+<circle cx="241.0" cy="192.1" r="3.0" fill="#8E44AD"/>
+<circle cx="338.8" cy="192.2" r="3.0" fill="#8E44AD"/>
+<circle cx="436.6" cy="350.6" r="3.0" fill="#8E44AD"/>
+<circle cx="534.4" cy="339.3" r="3.0" fill="#8E44AD"/>
+<circle cx="632.2" cy="337.1" r="3.0" fill="#8E44AD"/>
+<circle cx="730.0" cy="351.9" r="3.0" fill="#8E44AD"/>
+<path d="M78.0,191.1 L143.2,191.1 L241.0,191.4 L338.8,191.5 L436.6,319.6 L534.4,317.9 L632.2,318.1 L730.0,317.1" fill="none" stroke="#1E8449" stroke-width="2.8"/>
+<circle cx="78.0" cy="191.1" r="4.0" fill="#1E8449"/>
+<circle cx="143.2" cy="191.1" r="4.0" fill="#1E8449"/>
+<circle cx="241.0" cy="191.4" r="4.0" fill="#1E8449"/>
+<circle cx="338.8" cy="191.5" r="4.0" fill="#1E8449"/>
+<circle cx="436.6" cy="319.6" r="4.0" fill="#1E8449"/>
+<circle cx="534.4" cy="317.9" r="4.0" fill="#1E8449"/>
+<circle cx="632.2" cy="318.1" r="4.0" fill="#1E8449"/>
+<circle cx="730.0" cy="317.1" r="4.0" fill="#1E8449"/>
+<rect x="515" y="60" width="205" height="107" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#BDC3C7"/>
+<line x1="525" y1="75" x2="549" y2="75" stroke="#C0392B" stroke-width="2.4" stroke-dasharray="4,3"/>
+<text x="557" y="79" class="legend">Classical IP + ARQ</text>
+<line x1="525" y1="94" x2="549" y2="94" stroke="#D68910" stroke-width="2.4" stroke-dasharray="6,2,2,2"/>
+<text x="557" y="98" class="legend">Static 50% Pruning</text>
+<line x1="525" y1="113" x2="549" y2="113" stroke="#2980B9" stroke-width="2.4"/>
+<text x="557" y="117" class="legend">PithRoute (Magnitude)</text>
+<line x1="525" y1="132" x2="549" y2="132" stroke="#8E44AD" stroke-width="2.4" stroke-dasharray="2,2"/>
+<text x="557" y="136" class="legend">PithRoute (Sensitivity)</text>
+<line x1="525" y1="151" x2="549" y2="151" stroke="#1E8449" stroke-width="2.4"/>
+<text x="557" y="155" class="legend">PithRoute (Joint Pareto)</text>
+</svg>
