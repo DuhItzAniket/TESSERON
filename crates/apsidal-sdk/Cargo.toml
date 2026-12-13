@@ -1,0 +1,18 @@
+[package]
+name = "apsidal-sdk"
+description = "Dual host/wasm32 (#![no_std]) SDK and wasm32::v128 SIMD Joint Spatial-to-Semantic Reflex dApp for TESSERON Class-B DU control"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+# Zero dependencies: compiles in <0.2s both as host rlib and standalone #![no_std] wasm32-unknown-unknown cdylib.
+
+[lints]
+workspace = true

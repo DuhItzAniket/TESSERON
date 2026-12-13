@@ -5,6 +5,8 @@ members = [
     "crates/zevrik-e3",
     "crates/kymara-phy",
     "crates/kovara-sdf",
+    "crates/apsidal-sdk",
+    "crates/apsidal-du",
 ]
 
 [workspace.package]
