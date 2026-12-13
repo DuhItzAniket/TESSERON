@@ -1,0 +1,20 @@
+[package]
+name = "oktara-upf"
+description = "Class-D 6G Semantic UPF: predictive TBS-atomic hybrid Taylor/L2 tensor pruner, BatchNorm mean-shift compensator, and MTU-tiled QUIC RFC 9221 unreliable datagram router"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+bytes = "1"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
+
+[lints]
+workspace = true

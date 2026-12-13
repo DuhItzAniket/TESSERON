@@ -3,6 +3,11 @@ resolver = "2"
 members = [
     "crates/zevrik-fabric",
     "crates/zevrik-e3",
+    "crates/kymara-phy",
+    "crates/kovara-sdf",
+    "crates/apsidal-sdk",
+    "crates/apsidal-du",
+    "crates/oktara-upf",
 ]
 
 [workspace.package]

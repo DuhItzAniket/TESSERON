@@ -1,0 +1,15 @@
+[package]
+name = "kovara-sdf"
+description = "Class-C wait-free 3D multi-static 6G ISAC Sensing Data Function: zero-alloc 2D FFT, NeuralMTI, sub-bin 2D CA-CFAR, 3D Gauss-Newton tracker, and Fresnel blockage predictor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+
+[lints]
+workspace = true
