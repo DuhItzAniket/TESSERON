@@ -4,6 +4,7 @@ members = [
     "crates/zevrik-fabric",
     "crates/zevrik-e3",
     "crates/kymara-phy",
+    "crates/kovara-sdf",
 ]
 
 [workspace.package]
