@@ -9,6 +9,7 @@ members = [
     "crates/apsidal-du",
     "crates/oktara-upf",
     "crates/collima-twin",
+    "crates/tesseron-bench",
 ]
 
 [workspace.package]

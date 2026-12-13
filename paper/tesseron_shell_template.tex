@@ -1,0 +1,67 @@
+% =============================================================================
+% TESSERON — Venue-Neutral Structural LaTeX Shell Template
+% Full manuscript prose, BibTeX (.bib), and 300-DPI PNG figures are stored
+% exclusively in Google Drive (TESSERON/paper/) for manual Overleaf compilation.
+% =============================================================================
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{invariant}{Invariant}
+
+\markboth{}{}
+
+\begin{document}
+
+\title{TESSERON: Closing the Sub-250~$\mu$s Spatial-to-Semantic Loop in 6G AI-RAN via Memory-Safe Zero-Copy Contracts and Digital-Twin Calibration}
+
+\author{Author Name(s)%
+\thanks{Manuscript structural shell. Full manuscript source, bibliography, and rasterized figures reside in the private Overleaf / Google Drive archive.}}
+
+\maketitle
+
+\begin{abstract}
+% [Placeholder: Quantitative problem statement, 6-engine TESSERON architecture summary, and verified empirical metrics.]
+This file provides the venue-neutral structural LaTeX shell for the TESSERON research manuscript.
+\end{abstract}
+
+\begin{IEEEkeywords}
+6G AI-RAN, Neural Receiver, Integrated Sensing and Communications (ISAC), WebAssembly Sandboxing, Semantic Communications, Digital Twin, QUIC Datagrams, Memory-Safe Systems.
+\end{IEEEkeywords}
+
+\section{Introduction}
+% [Section I: Sub-slot sandboxing wall, 28 GHz Fresnel blockage kinematics, transport-blind semantic cliff, and contributions.]
+
+\section{Background and Related Work}
+% [Section II: Neural PHY pipelines, O-RAN dApp sandboxing, 3D multi-static ISAC, semantic user-plane routing, and digital twins.]
+
+\section{System Architecture and Cross-Layer Substrate (\texttt{Zevrik})}
+% [Section III: Multi-timescale Class A--D decomposition, 64B atomic seqlock, generation-tagged capability arena, and E3 v1.1.0 ring.]
+
+\section{Sub-Slot Real-Time Plane (\texttt{Kymara}, \texttt{Apsidal}, \texttt{Oktara})}
+% [Section IV: Affine typestate CUDA-Graph Neural PHY, <200 ns zero-alloc Wasm DU spare swap, and TBS-atomic MTU-tiled QUIC 9221 UPF.]
+
+\section{Parallel 3D ISAC (\texttt{Kovara}) and Digital-Twin Calibration (\texttt{Collima})}
+% [Section V: Wait-free comm/sensing splitter, sub-bin 2D CA-CFAR, 3D Gauss-Newton + CRLB tracker, Fresnel predictor, and RCU hot-swap.]
+
+\section{Implementation and Memory-Safety Audit}
+% [Section VI: Trusted Computing Base (TCB) audit, #![forbid(unsafe_code)] crates, compile_fail DMA proofs, and CountingAllocator gates.]
+
+\section{Experimental Evaluation}
+% [Section VII: 4-cell 28 GHz Munich truck blockage HIL, 6-way knockout ablation, dual split-DNN fidelity, and Aerial E3 OTA replay.]
+
+\section{Discussion, Limitations, and Conclusion}
+% [Section VIII: Wideband multi-GPU scaling, dense multi-UE scheduling, and concluding remarks.]
+
+\end{document}

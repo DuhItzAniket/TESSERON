@@ -1031,6 +1031,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tesseron-bench"
+version = "0.1.0"
+dependencies = [
+ "apsidal-du",
+ "apsidal-sdk",
+ "collima-twin",
+ "kovara-sdf",
+ "kymara-phy",
+ "oktara-upf",
+ "zevrik-e3",
+ "zevrik-fabric",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
