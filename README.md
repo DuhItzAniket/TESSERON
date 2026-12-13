@@ -34,6 +34,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 # Run all unit, 5 compile_fail DMA doctests, 1M seqlock torture, 3D ISAC, Wasm SIMD/fault-storm, QUIC 15%-loss, 100k-slot RCU & CountingAllocator zero-alloc proofs
 cargo test --workspace --release -- --nocapture
+
+# Execute 6-engine 28 GHz Munich truck Fresnel blockage HIL, 6-way knockout ablation, Aerial Sense E3 OTA replay & IEEE vector SVG generation
+cargo run --release -p tesseron-bench --bin run_tesseron_ablation -- /tmp/tesseron_benchmarks
+python3 scripts/generate_tesseron_figures.py --in-dir /tmp/tesseron_benchmarks --out-dir /tmp/tesseron_benchmarks
 ```
 
 ---
@@ -46,5 +50,5 @@ cargo test --workspace --release -- --nocapture
 - [x] **Phase 3**: `Apsidal` (`apsidal-sdk` + `apsidal-du`) Wasmtime 27 Cranelift AOT (`.cwasm`) DU reflex sandbox, `wasm32::v128` SIMD128 (`i32x4_dot_i16x8`) joint grant policy, zero-copy `734 KiB` `ZevrikSlotHandle` GPU capability hostcall, and `< 200 ns` zero-alloc standby spare-instance fault swap.
 - [x] **Phase 4**: `Oktara` (`oktara-upf`) `#![forbid(unsafe_code)]` TBS-atomic hybrid Taylor/L2 semantic tensor pruner, per-task Taylor/BatchNorm mean-shift registry, Rate-1/3 TMR-FEC tile bitmasks, and `1,400 B` PMTU TLS 1.3 `quinn` QUIC RFC 9221 unreliable datagram router.
 - [x] **Phase 5**: `Collima` (`collima-twin` + `python/collima_rt/dtil_sionna22_forge.py`) `#![forbid(unsafe_code)]` 28 GHz Fresnel / Sionna 2.2.1 `RCSSolver` EM material & HARQ-IR calibrator (`> 85%` NLoS BLER reduction) and `0 / 100,000` zero-drop RCU `.engine`/`.cwasm` hot-swapper.
-- [ ] **Phase 6**: End-to-end Colab L4/A100 Munich Fresnel blockage & Aerial Sense OTA HIL evaluation.
+- [x] **Phase 6**: `tesseron-bench` (`#![forbid(unsafe_code)]` 4-cell 28 GHz Munich truck Fresnel blockage HIL across `Split-ResNet-18` & `Split-ViT-Tiny`, 6-way Leave-One-Out Knockout Ablation, NVIDIA Aerial Sense E3 `v1.1.0` OTA trace replay, `scripts/generate_tesseron_figures.py`, and turnkey Colab L4/A100 GPU runner `notebooks/tesseron_colab_l4_a100_hil.ipynb`).
 - [ ] **Phase 7**: IEEE JSAC / TMC / MobiCom manuscript & NVIDIA 6G Developer Showcase release.
