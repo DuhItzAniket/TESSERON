@@ -1,0 +1,30 @@
+Generating SQLite file /content/drive/MyDrive/BorrowPHY/profiles/borrowphy_fp16_3streams.sqlite from /content/drive/MyDrive/BorrowPHY/profiles/borrowphy_fp16_3streams.nsys-rep
+Processing [/content/drive/MyDrive/BorrowPHY/profiles/borrowphy_fp16_3streams.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     27.7       20,699,275      2,800   7,392.6   7,328.0     7,168     7,904        173.6  sm80_xmma_fprop_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize64x32x64_stage5_warps…
+     17.3       12,936,158      2,450   5,280.1   5,280.0     4,992     5,408         66.2  __myl_AddSqrtDivMulMulNegMulAddAddCastRelu_0x0b49a49da9e3d8552a3bdcb28e3598ca                       
+     14.7       10,952,578      3,150   3,477.0   3,488.0     3,424     3,553         27.0  void cuInt8::nchwTonhwc<__half, (int)32, (int)32, (int)2>(const T1 *, __half *, int, int, int, int,…
+     10.8        8,028,658      2,800   2,867.4   2,880.0     2,816     2,944         22.7  void cuInt8::nhwcTonchw<__half, (int)32, (int)32, (int)2>(const __half *, T1 *, int, int, int, int,…
+      8.7        6,462,686      1,050   6,154.9   5,760.0     5,472     7,392        647.1  __myl_AddCastMeanSubMulMean_0x17f5e6cf3e20896bd0c3f359db1c42ea                                      
+      7.9        5,870,276      1,750   3,354.4   3,360.0     3,296     3,425         29.8  __myl_CastMeanSubMulMean_0x3c13add578bb2de2b021d1327935c1c7                                         
+      3.3        2,477,651        350   7,079.0   7,136.5     6,496     7,680        295.4  __myl_AddSqrtDivMulMulNegMulAddAddCastReluCastMeanSubMulMean_0x84a9c202fae810d9ff43703535ef041e     
+      2.6        1,912,012        350   5,462.9   5,472.0     5,408     5,792         32.7  sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_sta…
+      2.4        1,816,007        350   5,188.6   5,184.0     4,736     5,248         30.5  __myl_AddSqrtDivNegMulMulMulAddAddCastRelu_0x0b49a49da9e3d8552a3bdcb28e3598ca                       
+      2.1        1,563,973        350   4,468.5   4,480.0     4,384     4,544         41.1  sm80_xmma_gemm_f16f16_f16f16_f16_tn_n_tilesize64x16x64_stage7_warpsize4x1x1_tensor16x8x16_execute_k…
+      1.3          996,228        350   2,846.4   2,848.0     2,816     2,880         16.5  void genericReformat::copyPackedKernel<__half, __half, (bool)1, (bool)1, genericReformat::IdentityC…
+      1.2          894,241        350   2,555.0   2,560.0     2,528     2,688         22.0  void cuInt8::nchwTonhwc<__half, (int)32, (int)4, (int)2>(const T1 *, __half *, int, int, int, int, …
+
+Processing [/content/drive/MyDrive/BorrowPHY/profiles/borrowphy_fp16_3streams.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     55.7          786,435    350   2,247.0   2,240.0     2,208     2,688         75.9  [CUDA memcpy Device-to-Host]
+     43.6          615,171    352   1,747.6   1,600.0     1,440    53,408      2,761.4  [CUDA memcpy Host-to-Device]
+      0.7           10,560      4   2,640.0   2,656.0     2,368     2,880        216.2  [CUDA memset]               
+

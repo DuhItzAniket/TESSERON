@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="Inter,system-ui,-apple-system,sans-serif">
+<rect width="760" height="360" rx="10" fill="#0d1117"/>
+<text x="380.0" y="28" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">NVIDIA A100 End-to-End Slot Latency (P50 &amp; P99.9) — Rust vs. C++17</text>
+<line x1="78" y1="304.0" x2="730" y2="304.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="308.0" text-anchor="end" fill="#8b949e" font-size="11">0</text>
+<line x1="78" y1="254.0" x2="730" y2="254.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="258.0" text-anchor="end" fill="#8b949e" font-size="11">639</text>
+<line x1="78" y1="204.0" x2="730" y2="204.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="208.0" text-anchor="end" fill="#8b949e" font-size="11">1,278</text>
+<line x1="78" y1="154.0" x2="730" y2="154.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="158.0" text-anchor="end" fill="#8b949e" font-size="11">1,916</text>
+<line x1="78" y1="104.0" x2="730" y2="104.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="108.0" text-anchor="end" fill="#8b949e" font-size="11">2,555</text>
+<line x1="78" y1="54.0" x2="730" y2="54.0" stroke="#21262d" stroke-width="1"/>
+<text x="68" y="58.0" text-anchor="end" fill="#8b949e" font-size="11">3,194</text>
+<line x1="78" y1="264.9" x2="730" y2="264.9" stroke="#22c55e" stroke-width="1.3" stroke-dasharray="5,4"/>
+<text x="724" y="259.9" text-anchor="end" fill="#4ade80" font-size="10">5G NR mu=1 slot budget (500 us)</text>
+<polyline fill="none" stroke="#f97316" stroke-width="2.4" points="143.2,277.3 273.6,264.5 404.0,242.2 534.4,222.3 664.8,139.7"/><circle cx="143.2" cy="277.3" r="4" fill="#f97316"/><circle cx="273.6" cy="264.5" r="4" fill="#f97316"/><circle cx="404.0" cy="242.2" r="4" fill="#f97316"/><circle cx="534.4" cy="222.3" r="4" fill="#f97316"/><circle cx="664.8" cy="139.7" r="4" fill="#f97316"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="143.2,277.9 273.6,264.3 404.0,242.8 534.4,223.0 664.8,138.2"/><circle cx="143.2" cy="277.9" r="4" fill="#38bdf8"/><circle cx="273.6" cy="264.3" r="4" fill="#38bdf8"/><circle cx="404.0" cy="242.8" r="4" fill="#38bdf8"/><circle cx="534.4" cy="223.0" r="4" fill="#38bdf8"/><circle cx="664.8" cy="138.2" r="4" fill="#38bdf8"/>
+<polyline fill="none" stroke="#fb923c" stroke-width="2.4" stroke-dasharray="6,4" points="143.2,269.6 273.6,246.4 404.0,209.9 534.4,199.0 664.8,80.8"/><circle cx="143.2" cy="269.6" r="4" fill="#fb923c"/><circle cx="273.6" cy="246.4" r="4" fill="#fb923c"/><circle cx="404.0" cy="209.9" r="4" fill="#fb923c"/><circle cx="534.4" cy="199.0" r="4" fill="#fb923c"/><circle cx="664.8" cy="80.8" r="4" fill="#fb923c"/>
+<polyline fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-dasharray="6,4" points="143.2,268.6 273.6,242.0 404.0,215.9 534.4,184.4 664.8,99.5"/><circle cx="143.2" cy="268.6" r="4" fill="#7dd3fc"/><circle cx="273.6" cy="242.0" r="4" fill="#7dd3fc"/><circle cx="404.0" cy="215.9" r="4" fill="#7dd3fc"/><circle cx="534.4" cy="184.4" r="4" fill="#7dd3fc"/><circle cx="664.8" cy="99.5" r="4" fill="#7dd3fc"/>
+<text x="143.2" y="324" text-anchor="middle" fill="#c9d1d9" font-size="12">1 stream</text>
+<text x="273.6" y="324" text-anchor="middle" fill="#c9d1d9" font-size="12">2 streams</text>
+<text x="404.0" y="324" text-anchor="middle" fill="#c9d1d9" font-size="12">3 streams</text>
+<text x="534.4" y="324" text-anchor="middle" fill="#c9d1d9" font-size="12">4 streams</text>
+<text x="664.8" y="324" text-anchor="middle" fill="#c9d1d9" font-size="12">8 streams</text>
+<line x1="78" y1="54" x2="78" y2="304" stroke="#30363d" stroke-width="1.5"/>
+<line x1="78" y1="304" x2="730" y2="304" stroke="#30363d" stroke-width="1.5"/>
+<text x="20" y="179.0" text-anchor="middle" fill="#8b949e" font-size="12" transform="rotate(-90 20 179.0)">Latency (microseconds)</text>
+<line x1="90" y1="50" x2="112" y2="50" stroke="#f97316" stroke-width="2.5"/><text x="118" y="54" fill="#e6edf3" font-size="11">Rust P50</text>
+<line x1="188" y1="50" x2="210" y2="50" stroke="#38bdf8" stroke-width="2.5"/><text x="216" y="54" fill="#e6edf3" font-size="11">C++17 P50</text>
+<line x1="298" y1="50" x2="320" y2="50" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="6,4"/><text x="326" y="54" fill="#e6edf3" font-size="11">Rust P99.9</text>
+<line x1="408" y1="50" x2="430" y2="50" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="6,4"/><text x="436" y="54" fill="#e6edf3" font-size="11">C++17 P99.9</text>
+</svg>
