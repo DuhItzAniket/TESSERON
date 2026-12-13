@@ -1,0 +1,30 @@
+{
+  "schema_version": "tesseron.collima.dtil.v1",
+  "carrier_freq_ghz": 28.0,
+  "scene_id": "munich_4cell_intersection_28ghz",
+  "solver_mode": "itu_r_p2040_3_damped_gauss_newton_plus_harq_ir",
+  "iterations_converged": 18,
+  "initial_em_rms_residual_db": 0.8207,
+  "calibrated_em_rms_residual_db": 0.00666,
+  "uncalibrated_materials": {
+    "concrete_eps_r": 5.31,
+    "concrete_sigma_s_m": 0.4838,
+    "glass_eps_r": 6.27,
+    "glass_sigma_s_m": 0.1915,
+    "vehicle_steel_sigma_s_m": 1100000.0
+  },
+  "calibrated_materials": {
+    "concrete_eps_r": 6.142,
+    "concrete_sigma_s_m": 0.6194,
+    "glass_eps_r": 6.845,
+    "glass_sigma_s_m": 0.2408,
+    "vehicle_steel_sigma_s_m": 1450000.0
+  },
+  "rcu_bundle_directives": {
+    "generation_id": 8,
+    "calibrated_nlos_beam_offset": 11,
+    "calibrated_nlos_gain_centidb": 385,
+    "kymara_active_nlos_profile": "NLoS_DeepRx_FP16",
+    "zero_drop_rcu_slots_verified": 802048
+  }
+}

@@ -32,3 +32,11 @@ build/
 # OS / Editor noise
 .DS_Store
 Thumbs.db
+
+# Private Overleaf manuscript sources & high-DPI paper figures (stored strictly in Google Drive TESSERON/paper/)
+paper/main.tex
+paper/*.bib
+paper/*.png
+paper/*.pdf
+paper/*.zip
+paper/figures/

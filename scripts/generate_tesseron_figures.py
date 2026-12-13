@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Zero-dependency publication-grade IEEE vector SVG figure generator for TESSERON Phase 6 & Phase 7.
+Zero-dependency publication-grade vector SVG figure generator for TESSERON.
 
 Reads live CSV outputs produced by `cargo run --release -p tesseron-bench --bin run_tesseron_ablation`:
 - `tesseron_6way_ablation.csv`
 - `tesseron_munich_timeseries.csv`
 - `tesseron_aerial_e3_ota_replay.csv`
 
-Generates four clean IEEE double-column / single-column vector `.svg` figures:
-1. `fig1_munich_fresnel_semantic_cliff.svg` — 200 ms 28 GHz truck blockage trajectory (SINR & Split-ResNet-18 Top-1 accuracy: `Full TESSERON` vs `w/o Kovara` vs `w/o Oktara` vs `w/o Collima`).
-2. `fig2_sub250us_stage_latency_budget.svg` — Sub-250 us (mu=2) synchronous critical-path stage breakdown vs. OCUDU Class-B `jBPF` / E3 socket wall (`arXiv:2609.07805`).
+Generates four clean double-column / single-column vector `.svg` figures:
+1. `fig1_munich_fresnel_semantic_cliff.svg` — 200 ms 28 GHz truck blockage trajectory (Split-ResNet-18 Top-1 accuracy: `Full TESSERON` vs `w/o Kovara` vs `w/o Oktara` vs `w/o Collima`).
+2. `fig2_sub250us_stage_latency_budget.svg` — Sub-250 us (mu=2) synchronous critical-path stage breakdown vs. out-of-process IPC / eBPF control boundary.
 3. `fig3_6way_knockout_ablation.svg` — 6-row Leave-One-Out Knockout Ablation across NLoS BLER (%), Outage Duration (ms), and P99 Frame Delivery Latency (ms).
 4. `fig4_dual_model_semantic_fidelity.svg` — Dual-workload `Split-ResNet-18` (32 KiB) & `Split-ViT-Tiny` (24 KiB) NLoS accuracy across all 6 ablation variants.
 """
@@ -111,10 +111,10 @@ def render_fig2_latency_budget(ab_rows: List[Dict[str, str]], out_path: Path) ->
     full = next(r for r in ab_rows if r["slug"] == "full_tesseron")
     wo_ap = next(r for r in ab_rows if r["slug"] == "wo_apsidal")
 
-    w, h = 820, 320
-    pad_l, pad_r, pad_t, pad_b = 225, 45, 56, 52
+    w, h = 880, 325
+    pad_l, pad_r, pad_t, pad_b = 225, 78, 56, 56
     pw = w - pad_l - pad_r
-    max_us = 420.0
+    max_us = 450.0
 
     def x_us(u: float) -> float:
         return pad_l + min(u / max_us, 1.0) * pw
@@ -130,11 +130,11 @@ def render_fig2_latency_budget(ab_rows: List[Dict[str, str]], out_path: Path) ->
             ],
         ),
         (
-            "w/o Apsidal (OCUDU E3/jBPF)",
+            "w/o Apsidal (Out-of-Proc IPC)",
             [
                 ("Kovara Tap", float(wo_ap["kovara_p50_us"]), "#0284c7"),
                 ("Kymara FP16 PHY+RBIR", float(wo_ap["kymara_p50_us"]), "#0f766e"),
-                ("E3/jBPF IPC Wall", float(wo_ap["apsidal_p50_us"]), "#dc2626"),
+                ("Out-of-Proc IPC Wall", float(wo_ap["apsidal_p50_us"]), "#dc2626"),
                 ("Oktara Prune+Tile", float(wo_ap["oktara_p50_us"]), "#2563eb"),
             ],
         ),
@@ -146,7 +146,7 @@ def render_fig2_latency_budget(ab_rows: List[Dict[str, str]], out_path: Path) ->
         f'<text x="{w/2:.1f}" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Synchronous Per-Slot Critical Path vs. 5G/6G mu=2 (250 us) Slot Deadline</text>',
     ]
 
-    for tick in [0, 50, 100, 150, 200, 250, 300, 350, 400]:
+    for tick in [0, 50, 100, 150, 200, 250, 300, 350, 400, 450]:
         xx = x_us(float(tick))
         lines.append(f'<line x1="{xx:.1f}" y1="{pad_t}" x2="{xx:.1f}" y2="{h-pad_b}" stroke="#e2e8f0" stroke-width="1"/>')
         lines.append(f'<text x="{xx:.1f}" y="{h-pad_b+20}" text-anchor="middle" font-size="11" fill="#334155">{tick} us</text>')
@@ -167,26 +167,25 @@ def render_fig2_latency_budget(ab_rows: List[Dict[str, str]], out_path: Path) ->
     lines.append(f'<line x1="{dx:.1f}" y1="{pad_t-6}" x2="{dx:.1f}" y2="{h-pad_b}" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="6,3"/>')
     lines.append(f'<text x="{dx+6:.1f}" y="{pad_t+10}" font-size="11" font-weight="bold" fill="#b91c1c">mu=2 Deadline (250 us)</text>')
 
-    # Legend
+    # Legend with per-item offsets so labels never collide
     leg = [
-        ("Kovara Tap", "#0284c7"),
-        ("Kymara FP16 PHY+RBIR", "#0f766e"),
-        ("Apsidal Wasm SIMD (<1 us)", "#16a34a"),
-        ("E3/jBPF IPC Wall", "#dc2626"),
-        ("Oktara Prune+Tile", "#2563eb"),
+        (45, "Kovara Tap", "#0284c7"),
+        (165, "Kymara FP16 PHY+RBIR", "#0f766e"),
+        (355, "Apsidal Wasm SIMD (<1 us)", "#16a34a"),
+        (555, "Out-of-Proc IPC Wall", "#dc2626"),
+        (725, "Oktara Prune+Tile", "#2563eb"),
     ]
-    for i, (name, col) in enumerate(leg):
-        lx = 60 + i * 150
-        lines.append(f'<rect x="{lx}" y="{h-20}" width="12" height="12" fill="{col}"/>')
-        lines.append(f'<text x="{lx+16}" y="{h-10}" font-size="10.5" fill="#1e293b">{esc(name)}</text>')
+    for lx, name, col in leg:
+        lines.append(f'<rect x="{lx}" y="{h-22}" width="12" height="12" fill="{col}"/>')
+        lines.append(f'<text x="{lx+16}" y="{h-12}" font-size="10.5" fill="#1e293b">{esc(name)}</text>')
 
     lines.append("</svg>")
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def render_fig3_knockout_bars(ab_rows: List[Dict[str, str]], out_path: Path) -> None:
-    w, h = 860, 380
-    pad_l, pad_r, pad_t, pad_b = 240, 50, 52, 48
+    w, h = 950, 380
+    pad_l, pad_r, pad_t, pad_b = 245, 200, 52, 48
     pw = w - pad_l - pad_r
 
     lines = [

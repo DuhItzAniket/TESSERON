@@ -37,7 +37,7 @@ Our subagents audited both your local dossiers in [TESSERON](file:///home/antigr
 
 ## 3. The Six-Engine TESSERON Architecture (Using All 6 Reserved Names)
 
-Every single name from your Google Drive `TESSERON — Engine & Framework Names` document takes on a crisp, conference-ready systems role:
+Every single name from your Google Drive `TESSERON — Engine & Framework Names` document takes on a crisp, well-defined systems role:
 
 | Engine Name | Cargo Crate(s) | AI-RAN Class & Timescale | Core Responsibility in TESSERON |
 | :--- | :--- | :--- | :--- |
@@ -133,7 +133,7 @@ Because **`Kovara`** (`~291–432 µs` per multi-symbol CPI on Core C) and **`Co
 
 ## 5. Mathematical & Systems Contributions (Paper Backbone)
 
-To satisfy both **wireless theory reviewers** (IEEE JSAC / TWC / TMC) and **networked systems reviewers** (ACM MobiCom / USENIX NSDI):
+To satisfy both **wireless physical-layer theory** and **real-time networked systems** rigor:
 
 ### Contribution 1: Predictive TBS-Atomic Spatial-to-Semantic Optimization
 At slot $t$, given `Kovara`'s 3D state posterior $\mathcal{N}(\hat{\mathbf{p}}_t, \mathbf{\Sigma}_t)$ with $\mathbf{\Sigma}_t \succeq \mathbf{J}_{\text{FIM},t}^{-1}$ (3D multi-static Cramér-Rao Lower Bound) and `Kymara`'s RBIR soft-LLR mutual information $I_t = \frac{1}{N_{\text{bit}}}\sum_i \bigl(1 - \log_2(1 + e^{-|\Lambda_{t,i}|})\bigr)$, **`Apsidal`** and **`Oktara`** solve the chance-constrained per-slot program:
@@ -151,13 +151,9 @@ subject to:
 
 ---
 
-## 6. Target Publication Strategy (2027 Deadlines Relative to Dec 2026)
+## 6. Evaluation Design & NVIDIA 6G Program Alignment
 
-| Track Strategy | Primary Target Venue | Submission Window | Why It Fits TESSERON |
-| :--- | :--- | :--- | :--- |
-| **Option A (Recommended Flagship Dual-Track)** | **1. ACM MobiCom 2027 (Winter)** *(12 pp)* or **IEEE GLOBECOM 2027** *(6 pp fast anchor)*<br>**2. IEEE JSAC** *(Special Issue on AI-RAN / ISAC / Digital Twins, 13 pp)* or **IEEE TMC** *(Rolling, 14 pp)* | **Feb–Apr 2027** (Conf)<br>**Q2 2027** (Journal) | Gives you a fast peer-reviewed conference milestone **plus** a Q1 Impact-Factor `~14–16` journal flagship, **plus** a centerpiece submission for **NVIDIA 6G Developer Day / GTC Showcase**. |
-| **Option B (Direct Top Journal)** | **IEEE Transactions on Mobile Computing (TMC)** or **IEEE JSAC** | **Rolling / Q1–Q2 2027** | Zero conference travel requirement; deeply rewards combining systems implementation (Rust, Wasm, TensorRT, QUIC) with rigorous 3GPP/Sionna RT evaluation. |
-| **Option C (Hardcore Systems A\*)** | **USENIX NSDI 2028 (Spring Round)** | **~April 2027** | Frame squarely around breaking OCUDU's Class A–D AI-RAN sandboxing & GPU-safety wall (`Kymara` + `Apsidal` + `Oktara`) vs. `jBPF`, Docker, and C++17. |
+TESSERON is structured as a venue-agnostic flagship research manuscript paired with an open, reproducible **NVIDIA 6G Developer Program** artifact suite.
 
 ### Reviewer-Proof Evaluation Matrix (What We Will Run on Colab L4/A100)
 - **Testbed 1 (3D Dynamic Blockage Digital Twin)**: **NVIDIA Sionna 2.2.1 (`sionna.rt.RCSSolver` + `sionna.phy.isac` + 5G NR LDPC HARQ-IR)** 4-cell 28 GHz Munich street intersection where a moving delivery truck (`15 m/s`) occludes a mobile robot/vehicle streaming **Split-ResNet-18** *and* **Split-ViT-Tiny / YOLOv8n** features (silencing any "CIFAR-10-only" reviewer critique!).
@@ -203,8 +199,8 @@ TESSERON/ (Drive ID: 1KNJJpd4C9avI6u32XMaK5fKo4Fe8beDX)
 ├── scenes_and_ota/                 # Sionna RT 2.2 Munich dynamic truck/UAV XMLs + Aerial Sense HF OTA trace caches
 ├── datasets/                       # Co-registered 4-cell dynamic blockage .tesseron.bin traces
 ├── engines/                        # SM-tagged TensorRT plans (*.sm75.engine, *.sm89.engine, *.sm80.engine)
-├── benchmarks/                     # Open-loop latency CSVs, nsys profiles, 6-way knockout ablation logs, IEEE SVGs/PDFs
-└── paper/                          # IEEEtran manuscript, CRLB & typestate proofs, figures
+├── benchmarks/                     # Open-loop latency CSVs, nsys profiles, 6-way knockout ablation logs, vector SVGs
+└── paper/                          # Private Overleaf manuscript, BibTeX & 300-DPI rasterized figures
 ```
 
 ---
@@ -219,7 +215,7 @@ flowchart LR
     P3 --> P4["Phase 4\nOktara MTU-Tiled\nQUIC 9221 UPF"]
     P4 --> P5["Phase 5\nCollima Sionna 2.2\nDTIL & RCU Swap"]
     P5 --> P6["Phase 6\nColab L4/A100 HIL\n& Aerial E3 Eval"]
-    P6 --> P7["Phase 7\nIEEE Paper, Plots &\nNVIDIA 6G Showcase"]
+    P6 --> P7["Phase 7\nResearch Manuscript &\nNVIDIA 6G Showcase"]
 ```
 
 | Phase | Milestone Deliverable | Primary Venue (GitHub / Colab / Drive) | Hard Verification Gate |
@@ -231,4 +227,4 @@ flowchart LR
 | **Phase 4** | **`Oktara` TBS-Atomic & MTU-Tiled QUIC UPF**: Implement `OktaraTileHeader` (`<= 1,350 B` tiles with CRC/FEC-protected masks), BatchNorm mean-shift compensation, live per-`task_id` Taylor registry, auto `<12 dB`/`>=12 dB` switcher, and persistent multi-core `quinn` QUIC RFC 9221 forwarding from `ZevrikArena`. | GitHub (real loopback QUIC + packet loss tests) | `32 KiB` FP16 tensor survives `1,400 B` MTU QUIC link under 15% random tile loss with `0` HoL stall & `0` `POPCNT` errors. |
 | **Phase 5** | **`Collima` Sionna RT 2.2 DTIL & RCU Hot-Swap**: Build `python/collima_rt` moving-mesh truck-blockage scene (`sionna.rt.RCSSolver` + `sionna.phy.isac` + 5G LDPC HARQ-IR), EM material residual calibrator, site-specific NRX/beam trainer, and Rust `ArcSwap`/RCU `.engine` & `.cwasm` hot-swapper. | Colab L4 (RT Cores) + Drive `TESSERON/` | Hot-swapping `.engine` & `.cwasm` mid-traffic drops `0 / 100,000` open-loop slots; calibrated NLoS BLER improves `> 50%`. |
 | **Phase 6** | **End-to-End HIL Evaluation & Aerial Sense OTA Replay**: Run `tesseron-bench` on Colab A100/L4 across (1) 4-cell 28 GHz Munich truck Fresnel blockage with **Split-ResNet-18 + Split-ViT-Tiny/YOLOv8n**, and (2) **NVIDIA Aerial Sense Hugging Face OTA** traces via `e3agent-standalone`; execute all 4 baselines + 6-row knockout ablation. | Colab A100/L4 $\to$ Drive `TESSERON/benchmarks/` | End-to-end critical path `< 250 µs` ($\mu=2$); eliminates the `30–120 ms` NLoS Semantic Cliff across all metrics. |
-| **Phase 7** | **Paper Manuscript & NVIDIA 6G Program Package**: Generate publication-grade vector IEEE figures, write 13-page IEEEtran manuscript (JSAC/TMC) + conference version (MobiCom/GLOBECOM), and package reproducible NVIDIA 6G Developer Showcase demo. | GitHub + Drive `TESSERON/paper/` | Reproducibility script regenerates every table and figure from Drive artifacts in one command. |
+| **Phase 7** | **Research Manuscript & NVIDIA 6G Program Package**: Generate publication-grade vector figures and 300-DPI Overleaf figures, author full research manuscript (`main.tex` + `references.bib` in private Drive `TESSERON/paper/`), and publish reproducible GitHub & Colab release. | GitHub (`main` + `v1.0.0`) + Drive `TESSERON/paper/` | Reproducibility script regenerates every table and figure deterministically; private Overleaf bundle ready for compilation. |

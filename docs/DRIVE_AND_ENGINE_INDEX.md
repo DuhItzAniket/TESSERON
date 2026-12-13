@@ -23,5 +23,5 @@
 | **`TESSERON/scenes_and_ota/`** | `1644PDdBqj6ZFyNYotFjnewrovtje1e8_` | 3D Sionna RT 2.2 Munich dynamic truck/UAV XML scenes & NVIDIA Aerial Sense Hugging Face OTA caches |
 | **`TESSERON/datasets/`** | `1QY9J0YMnbj0xqqAZoMlMXtl6NrGrHfwu` | Co-registered 4-cell dynamic Fresnel blockage `.tesseron.bin` replay traces |
 | **`TESSERON/engines/`** | `18SNtMo1CDBKmVyqAyHp0iNE652DrEUdQ` | SM-tagged serialized TensorRT engines (`*.sm75.engine`, `*.sm89.engine`, `*.sm80.engine`) |
-| **`TESSERON/benchmarks/`** | `1Vl42f32RxfqeXtAX6cmtkMYKsRLjvlsl` | Open-loop `hdrhistogram` CSVs, Nsight Systems traces, 6-way knockout ablations, and IEEE vector figures |
-| **`TESSERON/paper/`** | `1tXyPKIoDT1EQYW4C0iXD9iCTmlyoq285` | 13-page IEEEtran manuscript (JSAC / TMC / MobiCom) and NVIDIA 6G Developer Showcase package |
+| **`TESSERON/benchmarks/`** | `1Vl42f32RxfqeXtAX6cmtkMYKsRLjvlsl` | Open-loop `hdrhistogram` CSVs, Nsight Systems traces, 6-way knockout ablations, and vector `.svg` figures |
+| **`TESSERON/paper/`** | `1tXyPKIoDT1EQYW4C0iXD9iCTmlyoq285` | Private Overleaf research manuscript (`main.tex`), BibTeX (`references.bib`), and 300-DPI rasterized figures |

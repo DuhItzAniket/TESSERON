@@ -1,0 +1,7 @@
+slug,configuration,crit_p50_us,crit_p99_us,kovara_p50_us,kymara_p50_us,apsidal_p50_us,oktara_p50_us,nlos_bler_pct,outage_ms,resnet18_nlos_acc_pct,vit_tiny_nlos_acc_pct,delivery_p99_ms,deadline_250us_hit_pct
+full_tesseron,Full TESSERON (All 6 Engines),184.822,270.476,0.276,164.462,0.851,19.254,1.308,1.50,91.944,82.867,0.441,97.75
+wo_kovara,w/o Kovara (Reactive CSI-Only),171.543,261.244,0.097,164.533,0.747,5.369,76.580,54.00,71.495,41.995,0.540,98.00
+wo_kymara,w/o Kymara (Static LoS PHY),184.764,253.982,0.282,164.564,0.862,19.175,24.830,69.00,85.672,63.523,0.457,99.00
+wo_apsidal,w/o Apsidal (Out-of-Proc E3/jBPF),433.120,518.835,0.290,164.612,248.893,19.296,0.052,0.00,92.275,83.263,0.423,0.00
+wo_oktara,w/o Oktara (Unpruned Reliable Stream),165.501,241.318,0.195,164.440,0.806,0.049,1.308,88.50,40.971,38.774,95.000,99.50
+wo_collima,w/o Collima (Uncalibrated Twin),183.608,218.004,0.285,164.475,0.844,18.565,6.290,3.50,88.586,72.627,0.512,100.00
