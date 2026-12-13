@@ -13,7 +13,7 @@ TESSERON unifies physical-layer neural reception, 3D multi-static ISAC sensing, 
 | :--- | :--- | :--- | :--- |
 | **`Zevrik`** | `zevrik-fabric`, `zevrik-e3` | **Substrate (`< 50 ns`)** | 64-byte cache-aligned atomic seqlock telemetry bus, capability-handle zero-copy slab arena, monotonic TAI clock, and NVIDIA Aerial E3 (`SharedMemoryHeader v1.1.0`) `/dev/shm/e3_ran_buffers` bridge. |
 | **`Kymara`** | `kymara-phy` | **Class A (`~128 µs`)** | Affine typestate CUDA-Graph + TensorRT 11.5 FP16 multi-profile Neural Receiver (`LoS-Shallow` ↔ `NLoS-DeepRx` ↔ `HighDoppler-DeepRx`), out-of-order 16-stream bitmask harvester, and `< 2 µs` LUT RBIR soft-LLR SINR & HARQ-IR label extractor. |
-| **`Kovara`** | `kovara-sdf` *(Phase 2)* | **Class C (`0.9 µs` tap)** | Wait-free DMRS/SRS sensing splitter, zero-alloc 2D Range-Doppler FFT + sub-bin CA-CFAR, `NeuralMTI`, 3D Gauss-Newton tracker, and Fresnel Time-to-Blockage ($\tau_{\text{TTA}}$, $P_{\text{NLoS}}$) predictor. |
+| **`Kovara`** | `kovara-sdf` | **Class C (`0.9 µs` tap)** | `#![forbid(unsafe_code)]` wait-free comm/ISAC splitter, zero-alloc Radix-2 2D FFT + `NeuralMTI` clutter suppression, $O(1)$ integral-image sub-bin 2D CA-CFAR + `DopplerNetV2`, 3D Gauss-Newton + CRLB multi-target tracker, and 3D Fresnel Time-to-Blockage ($\tau_{\text{TTA}}$, $P_{\text{NLoS}}$) predictor. |
 | **`Apsidal`** | `apsidal-sdk`, `apsidal-du` *(Phase 3)* | **Class B (`0.83 µs` P99)** | Zero-alloc Wasmtime Cranelift AOT DU reflex sandbox with register-local fuel metering, `< 200 ns` spare-instance atomic fault swap, GPU handle dispatch, and `wasm32::v128` SIMD joint grants. |
 | **`Oktara`** | `oktara-upf` *(Phase 4)* | **Class D (`10–17 µs`)** | Predictive TBS-atomic hybrid Taylor/L2 semantic tensor pruner, BatchNorm mean-shift compensator, and `<= 1,350 B` MTU-tiled QUIC RFC 9221 unreliable datagram router. |
 | **`Collima`** | `collima-twin`, `python/collima_rt` *(Phase 5)* | **Async DTIL (`50 ms–1 s`)** | Differentiable NVIDIA Sionna RT 2.2 (`Mitsuba 3.9` + `Dr.Jit 1.5` + `RCSSolver`) EM material residual calibrator & HARQ-driven site-specific weight forge with zero-drop RCU hot-swap. |
@@ -25,14 +25,14 @@ Predecessor reference dossiers are preserved under **[`docs/legacy_dossiers/`](d
 
 ## Quickstart & Verification (Zero External Dependencies)
 
-Phase 0 (`zevrik-fabric` + `zevrik-e3`) and Phase 1 (`kymara-phy` default `mock-hw` backend; `--features cuda-trt` on Colab L4/A100 GPUs) compile on stable Rust (`1.75+`, verified on `1.100.0`) with **zero external crates.io dependencies**:
+Phases 0–2 (`zevrik-fabric`, `zevrik-e3`, `kymara-phy`, and `kovara-sdf`) compile on stable Rust (`1.75+`, verified on `1.100.0`) with **zero external crates.io dependencies**:
 
 ```bash
 # Format & strict lint check (enforces clippy::undocumented_unsafe_blocks = "deny")
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 
-# Run all unit, 5 compile_fail DMA doctests, 1M seqlock torture & CountingAllocator zero-alloc proofs
+# Run all unit, 5 compile_fail DMA doctests, 1M seqlock torture, 3D ISAC & CountingAllocator zero-alloc proofs
 cargo test --workspace --release -- --nocapture
 ```
 
@@ -42,7 +42,7 @@ cargo test --workspace --release -- --nocapture
 
 - [x] **Phase 0**: Workspace foundation, `zevrik-fabric` (64B atomic seqlock, capability-handle zero-copy slab arena, `ApsidalReflexGrant` 32B & `OktaraTileHeader` 24B + TMR-FEC bitmask codecs), `zevrik-e3` (`SharedMemoryHeader v1.1.0` SHM adapter), CI, and Google Drive storage hierarchy.
 - [x] **Phase 1**: `Kymara` (`kymara-phy` + `python/kymara_models/export_kymara_bank.py`) multi-profile CUDA-Graph + TensorRT 10/11 FP16 Neural PHY (`6/51/273 RB`), 16-stream out-of-order bitmask harvester, 128 KiB FP16 RBIR SINR LUT, 16-process HARQ-IR soft combiner, and 5 `compile_fail` DMA safety proofs.
-- [ ] **Phase 2**: `Kovara` 3D multi-static ISAC, sub-bin CA-CFAR, `NeuralMTI`, and Fresnel blockage predictor.
+- [x] **Phase 2**: `Kovara` (`kovara-sdf` + `python/kovara_isac/generate_sionna22_isac.py`) `#![forbid(unsafe_code)]` 3D multi-static ISAC, integral-image sub-bin 2D CA-CFAR, `NeuralMTI` + `DopplerNetV2`, 3D Gauss-Newton + CRLB multi-target tracker, and 3D Fresnel blockage predictor.
 - [ ] **Phase 3**: `Apsidal` `< 200 ns` spare-slot fault swap, GPU handle bridge, and `v128` SIMD Wasm reflex dApp.
 - [ ] **Phase 4**: `Oktara` TBS-atomic hybrid Taylor/L2 pruner & MTU-tiled `quinn` QUIC RFC 9221 UPF.
 - [ ] **Phase 5**: `Collima` Sionna 2.2.1 `RCSSolver` DTIL calibrator & zero-drop RCU `.engine`/`.cwasm` hot-swap.
