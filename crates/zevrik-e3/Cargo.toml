@@ -1,0 +1,15 @@
+[package]
+name = "zevrik-e3"
+description = "Zero-copy NVIDIA AI Aerial O-RAN E3 (SharedMemoryHeader v1.1.0) ring-buffer adapter and standalone HIL simulator for TESSERON"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+
+[lints]
+workspace = true
