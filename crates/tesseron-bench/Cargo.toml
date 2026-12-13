@@ -1,0 +1,22 @@
+[package]
+name = "tesseron-bench"
+description = "Coordinated-omission-free open-loop 6-engine HIL benchmark, 4-cell 28 GHz Munich Fresnel truck blockage simulator, NVIDIA Aerial E3 OTA trace replay, and 6-way knockout ablation runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+zevrik-e3 = { path = "../zevrik-e3" }
+kymara-phy = { path = "../kymara-phy" }
+kovara-sdf = { path = "../kovara-sdf" }
+apsidal-sdk = { path = "../apsidal-sdk" }
+apsidal-du = { path = "../apsidal-du" }
+oktara-upf = { path = "../oktara-upf" }
+collima-twin = { path = "../collima-twin" }
+
+[lints]
+workspace = true
