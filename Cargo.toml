@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/zevrik-fabric",
+    "crates/zevrik-e3",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"
+repository = "https://github.com/DuhItzAniket/TESSERON"
+authors = ["Aniket <https://github.com/DuhItzAniket>"]
+
+[workspace.lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+ptr_as_ptr = "warn"
+semicolon_if_nothing_returned = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

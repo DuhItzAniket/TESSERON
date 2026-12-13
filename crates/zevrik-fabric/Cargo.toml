@@ -1,0 +1,15 @@
+[package]
+name = "zevrik-fabric"
+description = "Zero-copy 64B atomic seqlock telemetry bus, capability-handle slab arena, TAI clock, and cross-layer wireframes for TESSERON 6G AI-RAN"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+# Intentionally zero external crates: deterministic <2s compile, zero supply-chain/semver conflicts.
+
+[lints]
+workspace = true
