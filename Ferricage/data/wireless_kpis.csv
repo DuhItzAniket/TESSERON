@@ -1,0 +1,4 @@
+policy,records,avg_mcs,avg_bler,avg_se_bps_hz,effective_goodput_bps_hz,parity_vs_fp32_pct
+3GPP_CQI_OLLA,80000,10.329,0.09985,2.7423,2.4492,95.37
+Sionna_FP32_Teacher,80000,10.161,0.05487,2.6989,2.5681,100.0
+Ferricage_INT8_Wasm,80000,10.2,0.06095,2.7078,2.5682,100.0
