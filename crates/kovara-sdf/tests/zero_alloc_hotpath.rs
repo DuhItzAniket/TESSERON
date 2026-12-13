@@ -4,7 +4,8 @@
 //! epochs + `50` 3D Fresnel blockage forecasts + `50` `ZevrikStateTable` updates).
 
 use std::alloc::{GlobalAlloc, Layout, System};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use kovara_sdf::{
     default_munich_4cell_3d_anchors, predict_3d_fresnel_blockage, publish_kovara_spatial_to_zevrik,
@@ -16,13 +17,21 @@ use zevrik_fabric::{tai_now_ns, ZevrikSlotHandle, ZevrikStateTable};
 
 struct CountingAllocator;
 
-static ARMED: AtomicBool = AtomicBool::new(false);
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Delegates directly to `std::alloc::System` while counting allocations when `ARMED == true`.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Delegates directly to `std::alloc::System` while counting allocations on the armed RT test thread.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if ARMED.load(Ordering::Relaxed) {
+        if is_armed() {
             ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
         }
         // SAFETY: Forwarded verbatim to standard `System` allocator.
@@ -35,7 +44,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        if ARMED.load(Ordering::Relaxed) {
+        if is_armed() {
             ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
         }
         // SAFETY: Forwarded verbatim to standard `System` allocator.
@@ -80,8 +89,9 @@ fn kovara_50_cpis_4cell_full_3d_pipeline_performs_zero_heap_allocations() {
         flags: 0,
     };
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
-    ARMED.store(true, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for cpi in 0..50u32 {
         for sym in 0..NUM_DOPPLER_BINS {
@@ -136,7 +146,7 @@ fn kovara_50_cpis_4cell_full_3d_pipeline_performs_zero_heap_allocations() {
             .unwrap();
     }
 
-    ARMED.store(false, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     assert_eq!(
         allocs, 0,

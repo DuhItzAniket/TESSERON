@@ -3,7 +3,8 @@
 //! `ApsidalReflexGrant` fallback/CRC, and `OktaraTileHeader` + TMR-FEC bitmask encode/decode).
 
 use std::alloc::{GlobalAlloc, Layout, System};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use zevrik_fabric::{
     decode_protected_tile_mask, encode_protected_tile_mask, tai_now_ns, ApsidalReflexGrant,
@@ -13,13 +14,21 @@ use zevrik_fabric::{
 
 struct CountingAllocator;
 
-static ARMED: AtomicBool = AtomicBool::new(false);
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Delegates directly to `std::alloc::System` while counting allocations when `ARMED == true`.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Delegates directly to `std::alloc::System` while counting allocations on the armed RT test thread.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if ARMED.load(Ordering::Relaxed) {
+        if is_armed() {
             ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
         }
         // SAFETY: Forwarded verbatim to standard `System` allocator.
@@ -32,7 +41,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        if ARMED.load(Ordering::Relaxed) {
+        if is_armed() {
             ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
         }
         // SAFETY: Forwarded verbatim to standard `System` allocator.
@@ -54,8 +63,9 @@ fn zevrik_hot_path_performs_zero_heap_allocations_across_50k_ttis() {
     let mut recovered_mask = [0u8; 8];
     let raw_mask = [0xAAu8, 0x55, 0xF0, 0x0F, 0xCC, 0x33, 0x81, 0x18];
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
-    ARMED.store(true, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for tti in 1..=50_000u64 {
         let session_id = (tti & 63) + 1;
@@ -117,7 +127,7 @@ fn zevrik_hot_path_performs_zero_heap_allocations_across_50k_ttis() {
         assert_eq!(bn, 0x3800);
     }
 
-    ARMED.store(false, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let total_allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     assert_eq!(
         total_allocs, 0,

@@ -1,4 +1,5 @@
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -12,14 +13,25 @@ use zevrik_fabric::{
 
 struct CountingAllocator;
 
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 static ALLOC_BYTES: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Delegates directly to `std::alloc::System` while atomically incrementing allocation counters.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Delegates directly to `std::alloc::System` while counting allocations on the armed RT test thread.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
-        ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        }
         // SAFETY: Forwards exact `layout` to `System::alloc`.
         unsafe { System.alloc(layout) }
     }
@@ -28,14 +40,25 @@ unsafe impl GlobalAlloc for CountingAllocator {
         // SAFETY: Forwards exact `(ptr, layout)` to `System::dealloc`.
         unsafe { System.dealloc(ptr, layout) }
     }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(new_size, Ordering::Relaxed);
+        }
+        // SAFETY: Forwards exact arguments to `System::realloc`.
+        unsafe { System.realloc(ptr, layout, new_size) }
+    }
 }
 
 #[global_allocator]
 static GLOBAL_ALLOC: CountingAllocator = CountingAllocator;
 
-fn reset_alloc_counters() {
+fn arm_alloc_counters() {
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
     ALLOC_BYTES.store(0, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 }
 
 #[test]
@@ -108,7 +131,7 @@ fn ten_thousand_tti_zevrik_gpu_capability_and_spare_swap_ticks_allocate_zero_byt
     };
 
     // Arm CountingAllocator across 10,000 live TTI ticks + 200 standby spare-ring fault swaps!
-    reset_alloc_counters();
+    arm_alloc_counters();
 
     for tti in 0..10_000usize {
         let slot_idx = tti % NUM_SLOTS;
@@ -162,6 +185,7 @@ fn ten_thousand_tti_zevrik_gpu_capability_and_spare_swap_ticks_allocate_zero_byt
         }
     }
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     let bytes = ALLOC_BYTES.load(Ordering::SeqCst);
     assert_eq!(

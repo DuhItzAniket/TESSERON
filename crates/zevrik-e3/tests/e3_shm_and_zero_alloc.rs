@@ -2,20 +2,29 @@
 //! (NVIDIA AI Aerial `SharedMemoryHeader v1.1.0` ring buffer + `Zevrik` cross-layer ingestion).
 
 use std::alloc::{GlobalAlloc, Layout, System};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use zevrik_e3::{E3Error, E3PoolConfig, E3RanBufferPool, E3_SHM_MAGIC, E3_SHM_VERSION_V1_1_0};
 use zevrik_fabric::{ZevrikArena, ZevrikStateTable};
 
 struct CountingAllocator;
 
-static ARMED: AtomicBool = AtomicBool::new(false);
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Forwards all allocations directly to `std::alloc::System` while counting armed allocations.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Forwards all allocations directly to `std::alloc::System` while counting armed RT thread allocations.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        if ARMED.load(Ordering::Relaxed) {
+        if is_armed() {
             ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
         }
         // SAFETY: Forwarded verbatim to standard `System` allocator.
@@ -25,6 +34,14 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         // SAFETY: Forwarded verbatim to standard `System` allocator.
         unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+        }
+        // SAFETY: Forwarded verbatim to standard `System` allocator.
+        unsafe { System.realloc(ptr, layout, new_size) }
     }
 }
 
@@ -118,8 +135,9 @@ fn e3_shm_v110_cross_attach_overwrite_detection_and_10k_zero_alloc() {
     assert_eq!(arena.available(), 32, "failed ingest must leak zero slabs");
 
     // 2. Arm CountingAllocator and verify 10,000 live E3 slot ingestions execute with 0 heap allocations!
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
-    ARMED.store(true, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for slot in 100..10_100u64 {
         let ind = producer_pool
@@ -159,7 +177,7 @@ fn e3_shm_v110_cross_attach_overwrite_detection_and_10k_zero_alloc() {
         arena.release(echo_handle).unwrap();
     }
 
-    ARMED.store(false, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     assert_eq!(
         allocs, 0,
