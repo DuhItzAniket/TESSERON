@@ -1,4 +1,5 @@
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use apsidal_du::{ApsidalEngine, ApsidalSandboxConfig, EMBEDDED_REFLEX_DAPP_WASM};
@@ -11,14 +12,25 @@ use zevrik_fabric::tai_now_ns;
 
 struct CountingAllocator;
 
+thread_local! {
+    static ARMED_ON_THREAD: Cell<bool> = const { Cell::new(false) };
+}
+
 static ALLOC_COUNT: AtomicUsize = AtomicUsize::new(0);
 static ALLOC_BYTES: AtomicUsize = AtomicUsize::new(0);
 
-// SAFETY: Delegates directly to `std::alloc::System` while counting heap allocations.
+#[inline]
+fn is_armed() -> bool {
+    ARMED_ON_THREAD.try_with(|c| c.get()).unwrap_or(false)
+}
+
+// SAFETY: Delegates directly to `std::alloc::System` while counting armed RT thread heap allocations.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
-        ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(layout.size(), Ordering::Relaxed);
+        }
         // SAFETY: Forwards exact `layout` to `System::alloc`.
         unsafe { System.alloc(layout) }
     }
@@ -26,6 +38,15 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         // SAFETY: Forwards exact `(ptr, layout)` to `System::dealloc`.
         unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        if is_armed() {
+            ALLOC_COUNT.fetch_add(1, Ordering::Relaxed);
+            ALLOC_BYTES.fetch_add(new_size, Ordering::Relaxed);
+        }
+        // SAFETY: Forwards exact arguments to `System::realloc`.
+        unsafe { System.realloc(ptr, layout, new_size) }
     }
 }
 
@@ -73,8 +94,10 @@ fn hundred_thousand_rcu_bundle_loads_and_residual_pushes_allocate_zero_bytes() {
     };
 
     // Arm CountingAllocator across 100,000 RT RCU bundle loads + residual collector pushes!
+    ARMED_ON_THREAD.with(|c| c.set(false));
     ALLOC_COUNT.store(0, Ordering::SeqCst);
     ALLOC_BYTES.store(0, Ordering::SeqCst);
+    ARMED_ON_THREAD.with(|c| c.set(true));
 
     for slot in 0..100_000u64 {
         let (gen, bundle) = manager.acquire_active_bundle();
@@ -87,6 +110,7 @@ fn hundred_thousand_rcu_bundle_loads_and_residual_pushes_allocate_zero_bytes() {
         }
     }
 
+    ARMED_ON_THREAD.with(|c| c.set(false));
     let allocs = ALLOC_COUNT.load(Ordering::SeqCst);
     let bytes = ALLOC_BYTES.load(Ordering::SeqCst);
     assert_eq!(
