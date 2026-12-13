@@ -1,0 +1,21 @@
+[package]
+name = "kymara-phy"
+description = "Class-A affine typestate CUDA-Graph + TensorRT 10/11 multi-profile 6G Neural PHY runtime, RBIR soft-LLR SINR estimator, and HARQ-IR bridge for TESSERON"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+build = "build.rs"
+
+[features]
+default = ["mock-hw"]
+mock-hw = []
+cuda-trt = []
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+
+[lints]
+workspace = true

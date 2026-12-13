@@ -3,6 +3,13 @@
 version = 3
 
 [[package]]
+name = "kymara-phy"
+version = "0.1.0"
+dependencies = [
+ "zevrik-fabric",
+]
+
+[[package]]
 name = "zevrik-e3"
 version = "0.1.0"
 dependencies = [
