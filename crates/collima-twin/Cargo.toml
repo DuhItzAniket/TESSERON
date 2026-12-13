@@ -1,0 +1,24 @@
+[package]
+name = "collima-twin"
+description = "Asynchronous Digital-Twin-in-the-Loop (DTIL) 28 GHz Fresnel EM material & HARQ-IR calibrator with zero-drop RCU .engine/.cwasm hot-swapping"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+zevrik-fabric = { path = "../zevrik-fabric" }
+kymara-phy = { path = "../kymara-phy" }
+kovara-sdf = { path = "../kovara-sdf" }
+apsidal-du = { path = "../apsidal-du" }
+wasmtime = { version = "27", default-features = false, features = [
+    "cranelift",
+    "runtime",
+    "pooling-allocator",
+    "parallel-compilation",
+] }
+
+[lints]
+workspace = true
