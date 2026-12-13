@@ -15,7 +15,7 @@ TESSERON unifies physical-layer neural reception, 3D multi-static ISAC sensing, 
 | **`Kymara`** | `kymara-phy` | **Class A (`~128 µs`)** | Affine typestate CUDA-Graph + TensorRT 11.5 FP16 multi-profile Neural Receiver (`LoS-Shallow` ↔ `NLoS-DeepRx` ↔ `HighDoppler-DeepRx`), out-of-order 16-stream bitmask harvester, and `< 2 µs` LUT RBIR soft-LLR SINR & HARQ-IR label extractor. |
 | **`Kovara`** | `kovara-sdf` | **Class C (`0.9 µs` tap)** | `#![forbid(unsafe_code)]` wait-free comm/ISAC splitter, zero-alloc Radix-2 2D FFT + `NeuralMTI` clutter suppression, $O(1)$ integral-image sub-bin 2D CA-CFAR + `DopplerNetV2`, 3D Gauss-Newton + CRLB multi-target tracker, and 3D Fresnel Time-to-Blockage ($\tau_{\text{TTA}}$, $P_{\text{NLoS}}$) predictor. |
 | **`Apsidal`** | `apsidal-sdk`, `apsidal-du` | **Class B (`< 1 µs` AOT)** | Zero-alloc Wasmtime 27 Cranelift AOT (`.cwasm`) DU reflex sandbox with register-local fuel preemption, `< 200 ns` standby spare-instance atomic fault swap, zero-copy `734 KiB` `ZevrikSlotHandle` GPU capability hostcall, and `wasm32::v128` SIMD128 joint grants. |
-| **`Oktara`** | `oktara-upf` *(Phase 4)* | **Class D (`10–17 µs`)** | Predictive TBS-atomic hybrid Taylor/L2 semantic tensor pruner, BatchNorm mean-shift compensator, and `<= 1,350 B` MTU-tiled QUIC RFC 9221 unreliable datagram router. |
+| **`Oktara`** | `oktara-upf` | **Class D (`0`-alloc Prune/Tile)** | `#![forbid(unsafe_code)]` predictive TBS-atomic hybrid Taylor/L2 semantic tensor pruner, BatchNorm mean-shift compensator, Rate-1/3 TMR-FEC bitmask protector, and `<= 1,280–1,350 B` MTU-tiled TLS 1.3 `quinn` QUIC RFC 9221 unreliable datagram router (`1,400 B` PMTU). |
 | **`Collima`** | `collima-twin`, `python/collima_rt` *(Phase 5)* | **Async DTIL (`50 ms–1 s`)** | Differentiable NVIDIA Sionna RT 2.2 (`Mitsuba 3.9` + `Dr.Jit 1.5` + `RCSSolver`) EM material residual calibrator & HARQ-driven site-specific weight forge with zero-drop RCU hot-swap. |
 
 Full architectural thesis, mathematical formulation, ABI layouts, and 8-phase execution roadmap: **[`docs/MASTER_BLUEPRINT.md`](docs/MASTER_BLUEPRINT.md)**.  
@@ -25,14 +25,14 @@ Predecessor reference dossiers are preserved under **[`docs/legacy_dossiers/`](d
 
 ## Quickstart & Verification
 
-Phases 0–2 (`zevrik-fabric`, `zevrik-e3`, `kymara-phy`, `kovara-sdf`, and `apsidal-sdk`) compile with **zero external crates.io dependencies**, while Phase 3 (`apsidal-du`) embeds a `#![no_std]` `wasm32::v128` SIMD guest compiled automatically via `rustup target add wasm32-unknown-unknown` inside Wasmtime 27 Cranelift AOT:
+Phases 0–2 (`zevrik-fabric`, `zevrik-e3`, `kymara-phy`, `kovara-sdf`, and `apsidal-sdk`) compile with **zero external crates.io dependencies**, Phase 3 (`apsidal-du`) embeds a `#![no_std]` `wasm32::v128` SIMD guest inside Wasmtime 27 Cranelift AOT, and Phase 4 (`oktara-upf`) runs `#![forbid(unsafe_code)]` TLS 1.3 `quinn` QUIC RFC 9221 unreliable datagrams:
 
 ```bash
 # Format & strict lint check (enforces clippy::undocumented_unsafe_blocks = "deny")
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 
-# Run all unit, 5 compile_fail DMA doctests, 1M seqlock torture, 3D ISAC, Wasm SIMD/fault-storm & CountingAllocator zero-alloc proofs
+# Run all unit, 5 compile_fail DMA doctests, 1M seqlock torture, 3D ISAC, Wasm SIMD/fault-storm, QUIC 15%-loss & CountingAllocator zero-alloc proofs
 cargo test --workspace --release -- --nocapture
 ```
 
@@ -44,7 +44,7 @@ cargo test --workspace --release -- --nocapture
 - [x] **Phase 1**: `Kymara` (`kymara-phy` + `python/kymara_models/export_kymara_bank.py`) multi-profile CUDA-Graph + TensorRT 10/11 FP16 Neural PHY (`6/51/273 RB`), 16-stream out-of-order bitmask harvester, 128 KiB FP16 RBIR SINR LUT, 16-process HARQ-IR soft combiner, and 5 `compile_fail` DMA safety proofs.
 - [x] **Phase 2**: `Kovara` (`kovara-sdf` + `python/kovara_isac/generate_sionna22_isac.py`) `#![forbid(unsafe_code)]` 3D multi-static ISAC, integral-image sub-bin 2D CA-CFAR, `NeuralMTI` + `DopplerNetV2`, 3D Gauss-Newton + CRLB multi-target tracker, and 3D Fresnel blockage predictor.
 - [x] **Phase 3**: `Apsidal` (`apsidal-sdk` + `apsidal-du`) Wasmtime 27 Cranelift AOT (`.cwasm`) DU reflex sandbox, `wasm32::v128` SIMD128 (`i32x4_dot_i16x8`) joint grant policy, zero-copy `734 KiB` `ZevrikSlotHandle` GPU capability hostcall, and `< 200 ns` zero-alloc standby spare-instance fault swap.
-- [ ] **Phase 4**: `Oktara` TBS-atomic hybrid Taylor/L2 pruner & MTU-tiled `quinn` QUIC RFC 9221 UPF.
+- [x] **Phase 4**: `Oktara` (`oktara-upf`) `#![forbid(unsafe_code)]` TBS-atomic hybrid Taylor/L2 semantic tensor pruner, per-task Taylor/BatchNorm mean-shift registry, Rate-1/3 TMR-FEC tile bitmasks, and `1,400 B` PMTU TLS 1.3 `quinn` QUIC RFC 9221 unreliable datagram router.
 - [ ] **Phase 5**: `Collima` Sionna 2.2.1 `RCSSolver` DTIL calibrator & zero-drop RCU `.engine`/`.cwasm` hot-swap.
 - [ ] **Phase 6**: End-to-end Colab L4/A100 Munich Fresnel blockage & Aerial Sense OTA HIL evaluation.
 - [ ] **Phase 7**: IEEE JSAC / TMC / MobiCom manuscript & NVIDIA 6G Developer Showcase release.
