@@ -20,6 +20,8 @@
 #![forbid(unsafe_code)]
 
 pub mod fp16;
+pub mod int8_rd;
+pub mod n3_gtpu_pfcp;
 pub mod pruner;
 pub mod quic;
 pub mod registry;
@@ -28,12 +30,22 @@ pub mod tiler;
 pub use fp16::{
     channel_l2_energy_fp16, channel_l2_energy_fp32, f16_bits_to_f32, f32_to_f16_bits, warm_fp16_lut,
 };
+pub use int8_rd::{
+    encode_int8_rd_payload, quantize_channel_fp16_to_int8, reconstruct_int8_to_f16_tolerant,
+    solve_lagrangian_rd_int8, LagrangianRdDecision, SemanticWireQuant,
+    TolerantInt8ReconstructReport,
+};
+pub use n3_gtpu_pfcp::{
+    encode_gtpu_qfi_pdu, parse_gtpu_qfi_pdu, GtpuHeaderView, PfcpForwardAction,
+    PfcpForwardingTable, PfcpMatchDecision, PfcpPdrRule, PfcpQerProfile,
+    GTPU_EXT_PDU_SESSION_CONTAINER, GTPU_MSG_TYPE_GPDU, GTPU_QFI_HEADER_LEN,
+};
 pub use pruner::{
     plan_tbs_atomic_pruning, OktaraPrunePlan, OktaraPruningRegime, TensorDtype, TensorShape,
 };
 pub use quic::{
     OktaraHoLFreeAssembler, OktaraLinkImpairment, OktaraQuicMetrics, OktaraQuicMetricsSnapshot,
-    OktaraQuicPair, ReconstructedQuicFrame, DEFAULT_5G_N3_LINK_MTU,
+    OktaraQuicPair, ReconstructedQuicFrame, DEFAULT_5G_N3_LINK_MTU, DEFAULT_MAX_INFLIGHT_FRAMES,
 };
 pub use registry::{
     OktaraTaskRegistry, TaskSemanticProfile, MAX_REGISTERED_TASKS, MAX_TENSOR_CHANNELS,
@@ -42,5 +54,6 @@ pub use registry::{
 pub use tiler::{
     prune_and_tile_from_zevrik_arena, prune_and_tile_tensor, reconstruct_tensor_from_tiles,
     OktaraError, OktaraScratchWorkspace, ReconstructReport, TiledFrameSummary, MAX_TILES_PER_FRAME,
-    OKTARA_QUIC_1400_SAFE_TILE_BYTES, TILE_FLAG_BN_COMPENSATED, TILE_FLAG_PRE_BLOCKAGE,
+    OKTARA_QUIC_1400_SAFE_TILE_BYTES, TILE_FLAG_BN_COMPENSATED, TILE_FLAG_ERASURE_PARITY,
+    TILE_FLAG_PRE_BLOCKAGE,
 };

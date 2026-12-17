@@ -13,7 +13,7 @@ zevrik-fabric = { path = "../zevrik-fabric" }
 kymara-phy = { path = "../kymara-phy" }
 kovara-sdf = { path = "../kovara-sdf" }
 apsidal-du = { path = "../apsidal-du" }
-wasmtime = { version = "27", default-features = false, features = [
+wasmtime = { version = "51.0.1", default-features = false, features = [
     "cranelift",
     "runtime",
     "pooling-allocator",

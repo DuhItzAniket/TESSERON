@@ -24,7 +24,7 @@ const fn compute_state_invariant_tag(slot_id: u64, sinr: i16, tbs: u32, pos_x: i
 
 #[test]
 fn seqlock_1m_updates_zero_torn_reads() {
-    const UPDATES: u64 = 1_000_000;
+    const UPDATES: u64 = if cfg!(miri) { 64 } else { 1_000_000 };
     const SESSION_ID: u64 = 0x7E55_E206_0001;
 
     let table = Arc::new(ZevrikStateTable::new(64).expect("valid power-of-two table"));
@@ -77,7 +77,7 @@ fn seqlock_1m_updates_zero_torn_reads() {
         }));
     }
 
-    // Writer hammers 1,000,000 rapid 250-us-slot mutations across all 7 payload words.
+    // Writer hammers rapid 250-us-slot mutations across all payload words.
     for slot in 1..=UPDATES {
         let sinr = ((slot % 3000) as i16) - 500;
         let tbs = 2048 + ((slot as u32 & 63) * 512);
@@ -122,7 +122,7 @@ fn seqlock_1m_updates_zero_torn_reads() {
 #[test]
 fn concurrent_kymara_phy_and_kovara_isac_writers_never_clobber() {
     const SESSION_ID: u64 = 42;
-    const ITERS: u64 = 40_000;
+    const ITERS: u64 = if cfg!(miri) { 32 } else { 40_000 };
     let table = Arc::new(ZevrikStateTable::new(32).unwrap());
 
     let t_phy = Arc::clone(&table);
@@ -171,14 +171,35 @@ fn concurrent_kymara_phy_and_kovara_isac_writers_never_clobber() {
 
 #[test]
 fn open_addressing_prevents_modulo_collisions_and_shm_roundtrips() {
-    // 16-slot table: insert 16 distinct sessions, ensuring zero hash-collision overwrites.
-    #[cfg(unix)]
+    // 1. In-memory open-addressing check (runs under both native & Miri).
+    let mem_table = ZevrikStateTable::new(16).unwrap();
+    for idx in 1..=16u64 {
+        let sid = idx * 16 + 1; // Deliberately congruent modulo 16 before SplitMix64!
+        mem_table
+            .publish(ZevrikLinkState {
+                session_id: sid,
+                slot_id: idx * 100,
+                rbir_sinr_centidb: (idx as i16) * 100,
+                tta_blockage_ms: TTA_CLEAR_LOS_MS,
+                ..ZevrikLinkState::default()
+            })
+            .unwrap();
+    }
+    for idx in 1..=16u64 {
+        let sid = idx * 16 + 1;
+        let (st, _) = mem_table.read_session(sid).unwrap();
+        assert_eq!(st.session_id, sid);
+        assert_eq!(st.slot_id, idx * 100);
+    }
+
+    // 2. Cross-mapping POSIX `/dev/shm` roundtrip (native Unix).
+    #[cfg(all(unix, not(miri)))]
     {
         let shm_path =
             std::env::temp_dir().join(format!("tesseron_zevrik_test_{}.shm", std::process::id()));
         let writer_table = ZevrikStateTable::open_or_create_shm(&shm_path, 16, true).unwrap();
         for idx in 1..=16u64 {
-            let sid = idx * 16 + 1; // Deliberately congruent modulo 16 before mixing!
+            let sid = idx * 16 + 1;
             writer_table
                 .publish(ZevrikLinkState {
                     session_id: sid,
@@ -190,7 +211,6 @@ fn open_addressing_prevents_modulo_collisions_and_shm_roundtrips() {
                 .unwrap();
         }
 
-        // Independent reader attachment (`reset_zero = false`) sees all 16 distinct sessions intact.
         let reader_table = ZevrikStateTable::open_or_create_shm(&shm_path, 16, false).unwrap();
         for idx in 1..=16u64 {
             let sid = idx * 16 + 1;

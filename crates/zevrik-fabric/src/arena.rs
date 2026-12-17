@@ -8,9 +8,12 @@
 //!    GPU/pinned slots by capability handle without copying wideband payloads into Wasm memory,
 //!    while generation counters prevent stale-handle Use-After-Free (UAF).
 
-use std::cell::UnsafeCell;
+use core::cell::UnsafeCell as RawUnsafeCell;
 use std::ops::Deref;
-use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
+
+#[cfg(loom)]
+use crate::sync::UnsafeCell as LoomAccessWitness;
+use crate::sync::{spin_loop_hint, AtomicU32, AtomicUsize, Ordering};
 
 /// Payload discriminant stored inside [`ZevrikSlotHandle::payload_kind`].
 #[repr(u16)]
@@ -164,7 +167,7 @@ impl LockFreeIndexQueue {
             } else {
                 pos = self.dequeue_pos.0.load(Ordering::Relaxed);
             }
-            core::hint::spin_loop();
+            spin_loop_hint();
         }
     }
 
@@ -192,7 +195,7 @@ impl LockFreeIndexQueue {
             } else {
                 pos = self.enqueue_pos.0.load(Ordering::Relaxed);
             }
-            core::hint::spin_loop();
+            spin_loop_hint();
         }
     }
 }
@@ -209,8 +212,12 @@ struct SlabEntry {
     generation: AtomicU32,
     active_readers: AtomicU32,
     frozen_len: AtomicU32,
-    /// Pre-allocated 64-byte cache-line-aligned backing memory (`slab_capacity` bytes usable).
-    storage: UnsafeCell<Box<[AlignedBlock]>>,
+    /// Pre-allocated 64-byte cache-line-aligned backing memory with interior mutability inside
+    /// the slice elements (`Box<[UnsafeCell<AlignedBlock>]>`), guaranteeing `SharedReadWrite`
+    /// provenance under both Stacked Borrows and Tree Borrows (`cargo +nightly miri test`).
+    storage: Box<[RawUnsafeCell<AlignedBlock>]>,
+    #[cfg(loom)]
+    loom_witness: LoomAccessWitness<u64>,
     byte_cap: usize,
 }
 
@@ -219,14 +226,16 @@ impl SlabEntry {
         let blocks = slab_capacity.div_ceil(64);
         let mut vec = Vec::with_capacity(blocks);
         for _ in 0..blocks {
-            vec.push(AlignedBlock([0u8; 64]));
+            vec.push(RawUnsafeCell::new(AlignedBlock([0u8; 64])));
         }
         Self {
             state: AtomicU32::new(SLOT_STATE_FREE),
             generation: AtomicU32::new(1),
             active_readers: AtomicU32::new(0),
             frozen_len: AtomicU32::new(0),
-            storage: UnsafeCell::new(vec.into_boxed_slice()),
+            storage: vec.into_boxed_slice(),
+            #[cfg(loom)]
+            loom_witness: LoomAccessWitness::new(0),
             byte_cap: slab_capacity,
         }
     }
@@ -299,9 +308,9 @@ impl ZevrikArena {
         let slot_idx = self.free_ring.try_pop()?;
         self.available.fetch_sub(1, Ordering::Relaxed);
         let entry = &self.slabs[slot_idx as usize];
-        let prev = entry.state.swap(SLOT_STATE_WRITING, Ordering::Acquire);
+        let prev = entry.state.swap(SLOT_STATE_WRITING, Ordering::AcqRel);
         debug_assert_eq!(prev, SLOT_STATE_FREE, "popped free-ring slab must be FREE");
-        let gen = entry.generation.load(Ordering::Relaxed);
+        let gen = entry.generation.load(Ordering::Acquire);
         Some(ArenaWriteLease {
             arena: self,
             slot_idx,
@@ -328,7 +337,7 @@ impl ZevrikArena {
         let frozen_len = entry.frozen_len.load(Ordering::Acquire);
 
         if state != SLOT_STATE_FROZEN || gen != handle.generation || handle.len_bytes > frozen_len {
-            entry.active_readers.fetch_sub(1, Ordering::Release);
+            entry.active_readers.fetch_sub(1, Ordering::AcqRel);
             return Err(ArenaError::StaleOrInvalidHandle);
         }
 
@@ -382,7 +391,7 @@ impl ZevrikArena {
             .load(Ordering::Relaxed)
             .wrapping_add(1)
             .max(1);
-        entry.generation.store(next_gen, Ordering::Relaxed);
+        entry.generation.store(next_gen, Ordering::Release);
         entry.frozen_len.store(0, Ordering::Relaxed);
         entry.state.store(SLOT_STATE_FREE, Ordering::Release);
 
@@ -408,11 +417,16 @@ impl<'arena> ArenaWriteLease<'arena> {
     #[inline]
     pub fn as_mut_slice(&mut self) -> &mut [u8] {
         let entry = &self.arena.slabs[self.slot_idx as usize];
+        #[cfg(loom)]
+        entry.loom_witness.with_mut(|p| {
+            // SAFETY: Loom causal write tracking verifies zero concurrent reader/writer overlap.
+            unsafe { *p = (*p).wrapping_add(1) };
+        });
         // SAFETY: `ArenaWriteLease` owns the unique `SLOT_STATE_WRITING` transition for `slot_idx`;
-        // no `ArenaReadGuard` or concurrent `ArenaWriteLease` can exist for this entry.
+        // `entry.storage` is `Box<[UnsafeCell<AlignedBlock>]>`, so `as_ptr()` carries `SharedReadWrite`
+        // provenance over the entire `blocks * 64 >= byte_cap` allocation (Stacked & Tree Borrows clean).
         unsafe {
-            let blocks: &mut [AlignedBlock] = &mut *entry.storage.get();
-            let raw_ptr = blocks.as_mut_ptr().cast::<u8>();
+            let raw_ptr = RawUnsafeCell::raw_get(entry.storage.as_ptr()).cast::<u8>();
             core::slice::from_raw_parts_mut(raw_ptr, entry.byte_cap)
         }
     }
@@ -455,7 +469,7 @@ impl Drop for ArenaWriteLease<'_> {
                 .load(Ordering::Relaxed)
                 .wrapping_add(1)
                 .max(1);
-            entry.generation.store(next_gen, Ordering::Relaxed);
+            entry.generation.store(next_gen, Ordering::Release);
             entry.frozen_len.store(0, Ordering::Relaxed);
             entry.state.store(SLOT_STATE_FREE, Ordering::Release);
             self.arena.free_ring.push_guaranteed(self.slot_idx);
@@ -475,11 +489,17 @@ impl Deref for ArenaReadGuard<'_> {
 
     #[inline]
     fn deref(&self) -> &[u8] {
+        #[cfg(loom)]
+        self.entry.loom_witness.with(|p| {
+            // SAFETY: Loom causal read tracking verifies no concurrent writer touches `entry`.
+            let _ = unsafe { *p };
+        });
         // SAFETY: `entry.state` was verified `SLOT_STATE_FROZEN` after incrementing `active_readers`,
         // preventing `release()` from recycling or mutating `entry.storage` while this guard lives.
         unsafe {
-            let blocks: &[AlignedBlock] = &*self.entry.storage.get();
-            let raw_ptr = blocks.as_ptr().cast::<u8>();
+            let raw_ptr = (RawUnsafeCell::raw_get(self.entry.storage.as_ptr())
+                as *const AlignedBlock)
+                .cast::<u8>();
             core::slice::from_raw_parts(raw_ptr, self.len)
         }
     }
@@ -488,6 +508,6 @@ impl Deref for ArenaReadGuard<'_> {
 impl Drop for ArenaReadGuard<'_> {
     #[inline]
     fn drop(&mut self) {
-        self.entry.active_readers.fetch_sub(1, Ordering::Release);
+        self.entry.active_readers.fetch_sub(1, Ordering::AcqRel);
     }
 }

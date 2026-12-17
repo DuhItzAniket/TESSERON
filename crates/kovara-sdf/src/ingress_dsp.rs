@@ -132,6 +132,9 @@ impl WaitFreeIsacSplitter {
         match frame {
             KovaraIngressFrame::Communication(comm) => self.push_comm(comm),
             KovaraIngressFrame::SensingEcho(echo) => {
+                if !echo.is_finite_valid() {
+                    return false;
+                }
                 self.push_sensing_drop_oldest(echo);
                 true
             }
@@ -493,4 +496,60 @@ impl NeuralMtiRangeDopplerDsp {
         out_map.t_ingress_ns = self.first_ingress_ns;
         out_map.t_dsp_done_ns = tai_now_ns();
     }
+}
+
+/// Zero-allocation **3GPP NR Reciprocal Frequency-Domain OFDM Pilot Channel Estimator**
+/// (`GlintSDF v1.0.0` direct `Kymara -> Kovara` baseband ingress):
+///
+/// Computes Tikhonov-regularized frequency response
+/// $$H[k] = \frac{Y[k]\,X^*[k]}{|X[k]|^2 + \epsilon}$$
+/// across `NUM_RANGE_BINS = 64` pilot subcarriers, then performs an in-place 64-point Radix-2
+/// Cooley-Tukey **Range IFFT** straight into `out_cir` (`0` heap allocations, rejects `NaN`/`Inf`).
+pub fn estimate_ofdm_pilots_to_cir(
+    rx_pilots: &[Complex32; NUM_RANGE_BINS],
+    tx_pilots: &[Complex32; NUM_RANGE_BINS],
+    reg_eps: f32,
+    out_cir: &mut [Complex32; NUM_RANGE_BINS],
+) -> bool {
+    let eps = reg_eps.max(1e-7);
+    let mut h_freq = [Complex32::ZERO; NUM_RANGE_BINS];
+    for k in 0..NUM_RANGE_BINS {
+        let y = rx_pilots[k];
+        let x = tx_pilots[k];
+        if !y.re.is_finite() || !y.im.is_finite() || !x.re.is_finite() || !x.im.is_finite() {
+            return false;
+        }
+        let denom = x.norm_sq() + eps;
+        h_freq[k] = (y * x.conj()).scale(1.0 / denom);
+    }
+
+    // Bit-reversal copy for 64-point (`log2(64) = 6`) in-place Radix-2 IFFT:
+    for (i, &val) in h_freq.iter().enumerate() {
+        let rev = (i as u8).reverse_bits() >> 2;
+        out_cir[rev as usize] = val;
+    }
+
+    let mut len = 2usize;
+    while len <= NUM_RANGE_BINS {
+        let half = len / 2;
+        let angle_step = (2.0 * PI) / (len as f32); // `+2pi/len` for IFFT
+        let mut base = 0usize;
+        while base < NUM_RANGE_BINS {
+            for k in 0..half {
+                let tw = Complex32::from_polar(1.0, angle_step * (k as f32));
+                let u = out_cir[base + k];
+                let v = out_cir[base + k + half] * tw;
+                out_cir[base + k] = u + v;
+                out_cir[base + k + half] = u - v;
+            }
+            base += len;
+        }
+        len <<= 1;
+    }
+
+    let inv_n = 1.0 / (NUM_RANGE_BINS as f32);
+    for tap in out_cir.iter_mut() {
+        *tap = tap.scale(inv_n);
+    }
+    true
 }

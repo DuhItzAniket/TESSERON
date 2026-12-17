@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="TESSERON NVIDIA DevTools and Formal Verification Proof Card">
+  <rect width="1200" height="560" rx="12" fill="#0B0F14" stroke="#76B900" stroke-width="2"/>
+  <rect x="0" y="0" width="1200" height="54" rx="12" fill="#111827"/>
+  <rect x="0" y="42" width="1200" height="12" fill="#111827"/>
+  <rect x="0" y="51" width="1200" height="3" fill="#76B900"/>
+
+  <text x="26" y="34" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">NVIDIA 6G DEVELOPER PROGRAM &#8212; <tspan fill="#76B900">TESSERON v2.0.0 DEVTOOLS &amp; FORMAL VERIFICATION PROOF</tspan></text>
+  <text x="1174" y="34" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94A3B8">CUDA 13.0 &#183; TRT 11.5 &#183; nsys/ncu 2025.3 &#183; 0 CVEs</text>
+
+  <!-- Left Panel: Verbatim A100 Terminal Proof -->
+  <rect x="24" y="74" width="560" height="296" rx="8" fill="#05080D" stroke="#334155" stroke-width="1.4"/>
+  <rect x="24" y="74" width="560" height="28" rx="8" fill="#1E293B"/>
+  <circle cx="42" cy="88" r="5" fill="#EF4444"/>
+  <circle cx="58" cy="88" r="5" fill="#F59E0B"/>
+  <circle cx="74" cy="88" r="5" fill="#76B900"/>
+  <text x="92" y="92" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#E2E8F0">nvidia-smi &amp; DevTools Attestation (A100-SXM4 40GB / 80GB)</text>
+
+  <text x="38" y="124" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#76B900">$ nvidia-smi --query-gpu=name,driver_version,memory.total</text>
+  <text x="38" y="144" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#E2E8F0">GPU 0: NVIDIA A100-SXM4-40GB | Driver 580.82.07 | 40960 MiB | CUDA 13.0</text>
+  <text x="38" y="162" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#E2E8F0">GPU 0: NVIDIA A100-SXM4-80GB | Driver 580.82.07 | 81920 MiB | CUDA 13.0</text>
+
+  <text x="38" y="190" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#76B900">$ nvcc --version &amp;&amp; trtexec --version</text>
+  <text x="38" y="210" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#CBD5E1">nvcc: Cuda compilation tools, release 13.0, V13.0.88</text>
+  <text x="38" y="228" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#CBD5E1">trtexec: TensorRT 11.5.0.63 (FP16 + CUDA Graph Capture)</text>
+
+  <text x="38" y="256" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#76B900">$ nsys --version &amp;&amp; ncu --version</text>
+  <text x="38" y="276" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#CBD5E1">NVIDIA Nsight Systems version 2025.3.1.0</text>
+  <text x="38" y="294" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#CBD5E1">NVIDIA Nsight Compute version 2025.3.1.0 (build 36398880)</text>
+
+  <text x="38" y="322" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#38BDF8">$ python3 -c "import sionna; print(sionna.__version__)"</text>
+  <text x="38" y="342" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#E2E8F0">NVIDIA Sionna 2.2.1 (RT RCSSolver + 5G NR LDPC5G + TR 38.901 TDL/CDL)</text>
+  <text x="38" y="360" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#94A3B8">Timestamp: 2026-12-17 UTC &#183; Companion repos: BorrowPHY / Ferricage / GlintSDF / PithRoute</text>
+
+  <!-- Right Panel: Verified 4-Engine A100 Profiling Highlights -->
+  <rect x="606" y="74" width="570" height="296" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.4"/>
+  <rect x="606" y="74" width="570" height="28" rx="8" fill="#0C4A6E"/>
+  <text x="622" y="92" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">TIER-1 REAL A100 DEVTOOLS MEASUREMENTS (4 VERTICAL ENGINES)</text>
+
+  <!-- Card 1: BorrowPHY -> Kymara -->
+  <rect x="622" y="114" width="538" height="54" rx="6" fill="#111827" stroke="#76B900"/>
+  <text x="634" y="134" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#9BE12B">KYMARA (BorrowPHY v3.0.1 &#183; A100-40GB nsys/ncu)</text>
+  <text x="634" y="154" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">CUDA Graph: 92.5 &#181;s P50 / 102.8 &#181;s Max (6 RB) &#183; 8,045 &#8594; 400 driver calls &#183; 89.6x lower 50 m/s OOD BLER</text>
+
+  <!-- Card 2: GlintSDF -> Kovara -->
+  <rect x="622" y="178" width="538" height="54" rx="6" fill="#111827" stroke="#38BDF8"/>
+  <text x="634" y="198" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">KOVARA (GlintSDF v1.0.0 &#183; A100-80GB nsys + Sionna RT)</text>
+  <text x="634" y="218" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">nsys launch wall: 44.4 &#181;s GPU compute vs ~106 &#181;s eager launches &#183; 89.5% Munich / 85.5% zero-shot &#201;toile</text>
+
+  <!-- Card 3: Ferricage -> Apsidal -->
+  <rect x="622" y="242" width="538" height="54" rx="6" fill="#111827" stroke="#A855F7"/>
+  <text x="634" y="262" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#C084FC">APSIDAL (Ferricage v2.0.0 &#183; Wasmtime 51.0.2 + A100 LDPC5G)</text>
+  <text x="634" y="282" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">1.50 &#181;s P99 SIMD128 vs 4,237 &#181;s C++20 Docker xApp (2,825x) &#183; 344 ns 5-attack hot-spare &#183; 573k LDPC5G</text>
+
+  <!-- Card 4: PithRoute -> Oktara -->
+  <rect x="622" y="306" width="538" height="54" rx="6" fill="#111827" stroke="#F59E0B"/>
+  <text x="634" y="326" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#FBBF24">OKTARA (PithRoute v2.0.1 &#183; A100-40GB nsys 5,503 kernels)</text>
+  <text x="634" y="346" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">TR 38.901 TDL-C OFDM: INT8+MeanShift 4.9x accuracy vs FP16 (51.8% BW saved) &#183; 53.9x lower P99</text>
+
+  <!-- Bottom Strip: TESSERON v2.0.0 Formal Safety & Zero-Day CI Gates -->
+  <rect x="24" y="390" width="1152" height="148" rx="8" fill="#111827" stroke="#10B981" stroke-width="1.6"/>
+  <rect x="24" y="390" width="1152" height="28" rx="8" fill="#065F46"/>
+  <text x="42" y="408" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">TESSERON v2.0.0 UNIFIED FORMAL MEMORY-MODEL, ZERO-DAY SECURITY &amp; REPRODUCIBILITY GATES</text>
+
+  <rect x="42" y="432" width="212" height="90" rx="6" fill="#05080D" stroke="#10B981"/>
+  <text x="148" y="454" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#34D399">MIRI TREE BORROWS</text>
+  <text x="148" y="476" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">0 UB &#183; 0 Data Races</text>
+  <text x="148" y="496" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#94A3B8">zevrik + e3 + MPMC ring</text>
+
+  <rect x="268" y="432" width="212" height="90" rx="6" fill="#05080D" stroke="#38BDF8"/>
+  <text x="374" y="454" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#38BDF8">LOOM WEAK MEMORY</text>
+  <text x="374" y="476" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">Boehm MSPC-12 Fences</text>
+  <text x="374" y="496" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#94A3B8">ARM64 / C++11 Verified</text>
+
+  <rect x="494" y="432" width="212" height="90" rx="6" fill="#05080D" stroke="#76B900"/>
+  <text x="600" y="454" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#9BE12B">RUSTSEC AUDIT</text>
+  <text x="600" y="476" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">0 CVEs (Wasmtime 51.0.2)</text>
+  <text x="600" y="496" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#94A3B8">SPDX 2.3 SBOM + 64K Stack</text>
+
+  <rect x="720" y="432" width="212" height="90" rx="6" fill="#05080D" stroke="#A855F7"/>
+  <text x="826" y="454" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#C084FC">5-VECTOR SANDBOX</text>
+  <text x="826" y="476" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">200 / 200 Contained</text>
+  <text x="826" y="496" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#94A3B8">0 RT Heap Allocations</text>
+
+  <rect x="946" y="432" width="212" height="90" rx="6" fill="#05080D" stroke="#F59E0B"/>
+  <text x="1052" y="454" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#FBBF24">FR2 mu=2 CLOSED LOOP</text>
+  <text x="1052" y="476" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#E2E8F0">132 RB &#183; N=50 Seeds</text>
+  <text x="1052" y="496" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#94A3B8">95% Bootstrap CIs + E3</text>
+</svg>

@@ -1,20 +1,30 @@
 //! # `zevrik-e3`
 //!
-//! Zero-copy O-RAN E3 shared-memory data-plane adapter aligned with **NVIDIA AI Aerial (`ACAR 26-2` /
-//! `e3agent-standalone` / `aerial-sample-apps v1.2.1`, `SharedMemoryHeader v1.1.0`)**.
+//! Zero-copy, formally UB-free O-RAN E3 shared-memory data-plane adapter aligned with **NVIDIA AI
+//! Aerial (`ACAR 26-2` / `e3agent-standalone` / `SharedMemoryHeader v1.1.0`)**.
 //!
-//! In NVIDIA's E3 dApp architecture, control/indication metadata arrives as compact slot descriptors
-//! `(row_index, byte_lengths, UE/cell KPIs)` while bulk baseband arrays (`pusch_iq`, `dmrs_hest`,
-//! `srs_iq`, `pdu_data`) reside in `/dev/shm/e3_ran_buffers`. `zevrik-e3` maps those ring rows
-//! safely (in-memory for deterministic CI or over POSIX `mmap` for live `e3agent-standalone` /
-//! Colab L4/A100 OTA replay), guards against ring wrap-around races via per-row sequence counters,
-//! and ingests live PUSCH + ISAC echo slices into [`ZevrikArena`] and [`ZevrikStateTable`] with
-//! **zero heap allocations**.
+//! ## Rust & C++20 Memory-Model Guarantees (v2.0)
+//! - **Zero Data-Race Undefined Behavior:** Every byte of the shared-memory segment—both the 64-byte
+//!   [`E3SharedMemoryHeader`] and all circular ring payload rows—is read and written exclusively via
+//!   hardware lock-free atomic operations (`AtomicU64` / `AtomicU32` / `AtomicU16`), eliminating the
+//!   C++20/LLVM data-race UB inherent to `memcpy`/`read_volatile` seqlock buffers when a real-time L1
+//!   producer laps a delayed consumer.
+//! - **Atomic Cross-Process Initialization Handshake:** `E3SharedMemoryHeader::init_state` publishes
+//!   [`E3_SHM_STATE_READY`] with `Ordering::Release` only after all geometry fields are written;
+//!   attaching consumers validate readiness with `Ordering::Acquire` without ever forming `&mut`
+//!   references over shared pages.
+//! - **Binary `.e3trace` OTA File Ingestion:** Includes deterministic binary trace serialization and
+//!   ingestion ([`E3OtaTraceFrame`], [`write_e3_ota_trace`], [`read_e3_ota_trace`]) for replaying
+//!   recorded complex baseband PUSCH/DMRS/SRS captures alongside live `/dev/shm` streaming.
 
-use std::cell::UnsafeCell;
-use std::io;
+#[cfg(not(target_has_atomic = "64"))]
+compile_error!(
+    "zevrik-e3 requires hardware lock-free 64-bit atomics (target_has_atomic = \"64\") for cross-process /dev/shm IPC"
+);
+
+use std::io::{self, Read, Write};
 use std::path::Path;
-use std::sync::atomic::{fence, AtomicU64, Ordering};
+use std::sync::atomic::{fence, AtomicU16, AtomicU32, AtomicU64, Ordering};
 
 #[cfg(unix)]
 use zevrik_fabric::shm::ShmRegion;
@@ -23,10 +33,19 @@ use zevrik_fabric::{
     ZevrikSlotHandle, ZevrikStateTable, TTA_CLEAR_LOS_MS,
 };
 
-/// Magic signature at offset `0..8` of an E3 shared-memory buffer pool.
+/// Magic signature at offset `0..8` of an E3 shared-memory buffer pool (`"NVE3SHM1"`).
 pub const E3_SHM_MAGIC: [u8; 8] = *b"NVE3SHM1";
+/// Little-endian 64-bit integer representation of [`E3_SHM_MAGIC`].
+pub const E3_SHM_MAGIC_U64: u64 = u64::from_le_bytes(E3_SHM_MAGIC);
 /// Packed semantic version `v1.1.0` (`major=1, minor=1, patch=0`).
 pub const E3_SHM_VERSION_V1_1_0: u32 = 0x0001_0100;
+/// Atomic cross-process header initialization states.
+pub const E3_SHM_STATE_UNINIT: u32 = 0;
+pub const E3_SHM_STATE_INITING: u32 = 1;
+pub const E3_SHM_STATE_READY: u32 = 0x5244_5931; // "RDY1"
+
+/// Magic header for on-disk `.e3trace` binary Over-the-Air replay files.
+pub const E3_TRACE_FILE_MAGIC: [u8; 8] = *b"TESSE3T2";
 
 /// Configuration describing row strides for an E3 RAN shared-memory buffer ring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,9 +54,9 @@ pub struct E3PoolConfig {
     pub ring_rows: u32,
     /// Number of active DU cells multiplexed (`1..=16`).
     pub num_cells: u16,
-    /// Maximum uplink BWP PRB stride (`273` in standard 100 MHz Aerial E3 layout).
+    /// Maximum uplink BWP PRB stride (3GPP TS 38.101-2 FR2: `66`, `132`, or `264` RB).
     pub max_prb_ul_bwp: u16,
-    /// Fixed byte stride per row for post-FFT PUSCH I/Q (`e.g. 8,192` compact .. `751,104` 273 RB FP16).
+    /// Fixed byte stride per row for post-FFT PUSCH I/Q.
     pub pusch_iq_row_bytes: u32,
     /// Fixed byte stride per row for DMRS / channel H-estimates.
     pub dmrs_hest_row_bytes: u32,
@@ -48,7 +67,7 @@ pub struct E3PoolConfig {
 }
 
 impl E3PoolConfig {
-    /// Compact 6 RB FP16 + 64-tap complex32 ISAC profile suitable for fast CI & $\mu=2$ (`250 µs`) loops.
+    /// Compact 6 RB sub-band FP16 + 64-tap `Complex32` ISAC profile for fast CI & Miri verification.
     pub const fn compact_mu2() -> Self {
         Self {
             ring_rows: 16,
@@ -61,7 +80,33 @@ impl E3PoolConfig {
         }
     }
 
-    /// Wideband 51 RB (20 MHz, 4 RX FP16) profile for $\mu=1$ (`500 µs`) 5G/6G evaluation.
+    /// 3GPP TS 38.101-2 FR2 (28 GHz, n257/n258) `50 MHz` BWP (`66 RB`, $\mu=2$, `60 kHz` SCS, `250 µs` slot).
+    pub const fn fr2_mu2_66rb_50mhz() -> Self {
+        Self {
+            ring_rows: 16,
+            num_cells: 4,
+            max_prb_ul_bwp: 66,
+            pusch_iq_row_bytes: 177_408, // 14 * 792 * 8 * 2 B (4 RX FP16)
+            dmrs_hest_row_bytes: 25_344,
+            srs_iq_row_bytes: 1_024, // 128-tap Complex32 CIR
+            pdu_row_bytes: 32_768,
+        }
+    }
+
+    /// 3GPP TS 38.101-2 FR2 (28 GHz, n257/n258) `100 MHz` BWP (`132 RB`, $\mu=2$, `60 kHz` SCS, `250 µs` slot).
+    pub const fn fr2_mu2_132rb_100mhz() -> Self {
+        Self {
+            ring_rows: 16,
+            num_cells: 4,
+            max_prb_ul_bwp: 132,
+            pusch_iq_row_bytes: 354_816, // 14 * 1584 * 8 * 2 B (4 RX FP16)
+            dmrs_hest_row_bytes: 50_688,
+            srs_iq_row_bytes: 1_024,
+            pdu_row_bytes: 65_536,
+        }
+    }
+
+    /// Legacy FR1 midband 20 MHz 51 RB ($\mu=1$, `30 kHz` SCS, `500 µs` slot) compatibility profile.
     pub const fn wideband_51rb_mu1() -> Self {
         Self {
             ring_rows: 16,
@@ -84,43 +129,91 @@ impl E3PoolConfig {
         raw.div_ceil(64) * 64
     }
 
-    /// Total byte footprint of the entire shared-memory segment (64B header + per-row 64B seq headers + payloads).
+    /// Number of 64-byte cache lines per ring row (`1` guard line + `row_payload_stride / 64`).
+    #[inline]
+    pub const fn cache_lines_per_row(&self) -> usize {
+        1 + (self.row_payload_stride() / 64)
+    }
+
+    /// Total 64-byte cache lines in the shared-memory region (`1` header line + all ring rows).
+    #[inline]
+    pub const fn total_cache_lines(&self) -> usize {
+        1 + (self.ring_rows as usize) * self.cache_lines_per_row()
+    }
+
+    /// Total byte footprint of the entire shared-memory segment.
     #[inline]
     pub const fn total_region_bytes(&self) -> usize {
-        64 + (self.ring_rows as usize) * (64 + self.row_payload_stride())
+        self.total_cache_lines() * 64
     }
 }
 
-/// 64-byte cache-aligned header placed at byte `0..64` of `/dev/shm/e3_ran_buffers`.
+/// 64-byte cache-aligned all-atomic header placed at byte `0..64` of `/dev/shm/e3_ran_buffers`.
+///
+/// Matches the exact byte offsets of `SharedMemoryHeader v1.1.0` while representing every field via
+/// lock-free hardware atomics so cross-process producers and consumers never create `&mut` references
+/// or non-atomic data races over `MAP_SHARED` memory.
 #[repr(C, align(64))]
 #[derive(Debug)]
 pub struct E3SharedMemoryHeader {
-    pub magic: [u8; 8],
-    pub version_packed: u32,
-    pub ring_rows: u32,
-    pub num_cells: u16,
-    pub max_prb_ul_bwp: u16,
-    pub pusch_iq_row_bytes: u32,
-    pub dmrs_hest_row_bytes: u32,
-    pub srs_iq_row_bytes: u32,
-    pub pdu_row_bytes: u32,
-    pub _reserved: u32,
+    pub magic_u64: AtomicU64,
+    pub version_packed: AtomicU32,
+    pub ring_rows: AtomicU32,
+    pub num_cells: AtomicU16,
+    pub max_prb_ul_bwp: AtomicU16,
+    pub pusch_iq_row_bytes: AtomicU32,
+    pub dmrs_hest_row_bytes: AtomicU32,
+    pub srs_iq_row_bytes: AtomicU32,
+    pub pdu_row_bytes: AtomicU32,
+    pub init_state: AtomicU32,
     pub write_cursor: AtomicU64,
-    pub tai_epoch_ns: u64,
+    pub tai_epoch_ns: AtomicU64,
     pub overwrites_or_drops: AtomicU64,
 }
 
 const _: () = assert!(core::mem::size_of::<E3SharedMemoryHeader>() == 64);
 const _: () = assert!(core::mem::align_of::<E3SharedMemoryHeader>() == 64);
 
-#[repr(C, align(64))]
-struct RowGuardHeader {
-    /// Odd while E3 producer writes this row; committed to `(cursor + 1) * 2` (even) on completion.
-    row_seq: AtomicU64,
-    _pad: [u64; 7],
+impl E3SharedMemoryHeader {
+    /// Reads the 8-byte header magic atomically.
+    #[inline]
+    pub fn magic_bytes(&self) -> [u8; 8] {
+        self.magic_u64.load(Ordering::Acquire).to_le_bytes()
+    }
+
+    /// Reads the packed semantic version atomically.
+    #[inline]
+    pub fn version(&self) -> u32 {
+        self.version_packed.load(Ordering::Acquire)
+    }
+
+    /// Returns `true` iff the producer finished initializing all header fields (`Acquire`).
+    #[inline]
+    pub fn is_ready(&self) -> bool {
+        self.init_state.load(Ordering::Acquire) == E3_SHM_STATE_READY
+    }
 }
 
-const _: () = assert!(core::mem::size_of::<RowGuardHeader>() == 64);
+#[repr(C, align(64))]
+struct AtomicCacheLine([AtomicU64; 8]);
+
+const _: () = assert!(core::mem::size_of::<AtomicCacheLine>() == 64);
+const _: () = assert!(core::mem::align_of::<AtomicCacheLine>() == 64);
+
+impl AtomicCacheLine {
+    const fn zeroed() -> Self {
+        Self([
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+            AtomicU64::new(0),
+        ])
+    }
+}
 
 /// Compact 56-byte E3 KPM Service Model (`RAN Function ID 2`) slot indication message.
 #[repr(C)]
@@ -132,7 +225,7 @@ pub struct E3SlotIndication {
     pub session_id: u64,
     /// TAI timestamp (`ns`) when DU-Low captured this slot.
     pub tai_ns: u64,
-    /// Expected committed `row_seq` (even) inside `RowGuardHeader` to detect ring wrap-around overwrites.
+    /// Expected committed `row_seq` (even) inside row guard line to detect ring wrap-around overwrites.
     pub expected_row_seq: u64,
     /// Ring row index `0..ring_rows`.
     pub row_index: u32,
@@ -165,6 +258,7 @@ pub struct E3SlotIndication {
 pub enum E3Error {
     InvalidConfig,
     BadHeaderMagicOrVersion,
+    HeaderNotInitialized,
     PayloadExceedsRowStride,
     RowIndexOutOfBounds,
     /// Producer lapped the ring row while consumer was reading (`Producer Rule` drop-oldest protection).
@@ -186,13 +280,13 @@ pub struct E3IngestOutcome {
     pub state_generation: u64,
 }
 
-#[repr(C, align(64))]
-struct Aligned64([u8; 64]);
-
 enum PoolBacking {
-    InMemory(UnsafeCell<Box<[Aligned64]>>),
+    InMemory(Box<[AtomicCacheLine]>),
     #[cfg(unix)]
-    Shm(ShmRegion),
+    Shm {
+        region: ShmRegion,
+        total_lines: usize,
+    },
 }
 
 /// Shared-memory or in-memory E3 RAN ring buffer compatible with `SharedMemoryHeader v1.1.0`.
@@ -201,24 +295,74 @@ pub struct E3RanBufferPool {
     cfg: E3PoolConfig,
 }
 
-// SAFETY: Concurrent producer/consumer access to ring rows is synchronized by `E3SharedMemoryHeader::write_cursor`
-// and per-row `RowGuardHeader::row_seq` odd/even sequence barriers.
+// SAFETY: Every memory access across `PoolBacking` uses shared `&` references to hardware lock-free
+// atomic types (`E3SharedMemoryHeader` and `[AtomicU64]`) synchronized by `Release`/`Acquire` barriers.
 unsafe impl Send for E3RanBufferPool {}
 // SAFETY: See `Send` safety comment above.
 unsafe impl Sync for E3RanBufferPool {}
 
+#[inline]
+fn atomic_store_bytes(dst_words: &[AtomicU64], byte_offset: usize, src: &[u8]) {
+    if src.is_empty() {
+        return;
+    }
+    debug_assert_eq!(
+        byte_offset & 7,
+        0,
+        "E3 row segment offsets must be 8-byte aligned"
+    );
+    let start_word = byte_offset >> 3;
+    let chunks = src.chunks_exact(8);
+    let rem = chunks.remainder();
+    let mut w_idx = start_word;
+    for c in chunks {
+        let word = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]);
+        dst_words[w_idx].store(word, Ordering::Relaxed);
+        w_idx += 1;
+    }
+    if !rem.is_empty() {
+        let mut tail = [0u8; 8];
+        tail[..rem.len()].copy_from_slice(rem);
+        dst_words[w_idx].store(u64::from_le_bytes(tail), Ordering::Relaxed);
+    }
+}
+
+#[inline]
+fn atomic_load_bytes(src_words: &[AtomicU64], byte_offset: usize, dst: &mut [u8]) {
+    if dst.is_empty() {
+        return;
+    }
+    debug_assert_eq!(
+        byte_offset & 7,
+        0,
+        "E3 row segment offsets must be 8-byte aligned"
+    );
+    let start_word = byte_offset >> 3;
+    let mut w_idx = start_word;
+    let mut chunks = dst.chunks_exact_mut(8);
+    for out_chunk in &mut chunks {
+        let word = src_words[w_idx].load(Ordering::Relaxed).to_le_bytes();
+        out_chunk.copy_from_slice(&word);
+        w_idx += 1;
+    }
+    let rem = chunks.into_remainder();
+    if !rem.is_empty() {
+        let word = src_words[w_idx].load(Ordering::Relaxed).to_le_bytes();
+        rem.copy_from_slice(&word[..rem.len()]);
+    }
+}
+
 impl E3RanBufferPool {
-    /// Creates an in-memory 64B-aligned E3 RAN buffer pool (zero filesystem I/O for deterministic CI).
+    /// Creates an in-memory 64B-aligned all-atomic E3 RAN buffer pool (zero filesystem I/O for CI & Miri).
     pub fn new_in_memory(cfg: E3PoolConfig) -> Result<Self, E3Error> {
         Self::validate_cfg(&cfg)?;
-        let total = cfg.total_region_bytes();
-        let blocks = total.div_ceil(64);
-        let mut mem = Vec::with_capacity(blocks);
-        for _ in 0..blocks {
-            mem.push(Aligned64([0u8; 64]));
+        let lines = cfg.total_cache_lines();
+        let mut mem = Vec::with_capacity(lines);
+        for _ in 0..lines {
+            mem.push(AtomicCacheLine::zeroed());
         }
         let pool = Self {
-            backing: PoolBacking::InMemory(UnsafeCell::new(mem.into_boxed_slice())),
+            backing: PoolBacking::InMemory(mem.into_boxed_slice()),
             cfg,
         };
         pool.init_header();
@@ -235,20 +379,23 @@ impl E3RanBufferPool {
         if Self::validate_cfg(&cfg).is_err() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "invalid E3PoolConfig (ring_rows must be power of two)",
+                "invalid E3PoolConfig (ring_rows must be power of two and segment strides 8B-aligned)",
             ));
         }
         let region = ShmRegion::open_or_create(path, cfg.total_region_bytes(), initialize)?;
         let pool = Self {
-            backing: PoolBacking::Shm(region),
+            backing: PoolBacking::Shm {
+                region,
+                total_lines: cfg.total_cache_lines(),
+            },
             cfg,
         };
         if initialize {
             pool.init_header();
-        } else if pool.verify_header().is_err() {
+        } else if let Err(e) = pool.verify_header() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                "E3 SharedMemoryHeader magic or v1.1.0 mismatch",
+                format!("E3 SharedMemoryHeader v1.1.0 validation failed: {e:?}"),
             ));
         }
         Ok(pool)
@@ -259,6 +406,10 @@ impl E3RanBufferPool {
             || !cfg.ring_rows.is_power_of_two()
             || cfg.num_cells == 0
             || cfg.pusch_iq_row_bytes == 0
+            || (cfg.pusch_iq_row_bytes & 7) != 0
+            || (cfg.dmrs_hest_row_bytes & 7) != 0
+            || (cfg.srs_iq_row_bytes & 7) != 0
+            || (cfg.pdu_row_bytes & 7) != 0
         {
             return Err(E3Error::InvalidConfig);
         }
@@ -266,65 +417,97 @@ impl E3RanBufferPool {
     }
 
     #[inline]
-    fn base_ptr(&self) -> *mut u8 {
+    fn cache_lines(&self) -> &[AtomicCacheLine] {
         match &self.backing {
-            PoolBacking::InMemory(cell) => {
-                // SAFETY: Backing `Box<[Aligned64]>` lives for the entire lifetime of `self` and never reallocates.
-                unsafe { (*cell.get()).as_mut_ptr().cast::<u8>() }
-            }
+            PoolBacking::InMemory(lines) => lines,
             #[cfg(unix)]
-            PoolBacking::Shm(region) => region.as_ptr(),
+            PoolBacking::Shm {
+                region,
+                total_lines,
+            } => {
+                // SAFETY: `region` is OS page-aligned (`>= 4096`, satisfying `align(64)`), mapped for
+                // `total_lines * 64` bytes, and `AtomicCacheLine` consists solely of `[AtomicU64; 8]`
+                // for which all bit patterns are valid atomic representations.
+                unsafe {
+                    core::slice::from_raw_parts(
+                        region.as_ptr().cast::<AtomicCacheLine>(),
+                        *total_lines,
+                    )
+                }
+            }
         }
     }
 
+    /// Returns a shared reference to the 64-byte all-atomic [`E3SharedMemoryHeader`].
     #[inline]
     pub fn header(&self) -> &E3SharedMemoryHeader {
-        // SAFETY: Byte `0..64` of `base_ptr()` is 64-byte aligned and sized >= `total_region_bytes()`.
-        unsafe { &*self.base_ptr().cast::<E3SharedMemoryHeader>() }
+        let first_line_ptr = self.cache_lines().as_ptr().cast::<E3SharedMemoryHeader>();
+        // SAFETY: `cache_lines()` has length >= 1, 64-byte alignment, and `E3SharedMemoryHeader` is
+        // 64 bytes of lock-free atomic integers (`SharedReadWrite` interior mutability, no `&mut` ever formed).
+        unsafe { &*first_line_ptr }
     }
 
     fn init_header(&self) {
-        // SAFETY: Exclusive initialization prior to sharing `self`.
-        let hdr = unsafe { &mut *self.base_ptr().cast::<E3SharedMemoryHeader>() };
-        hdr.magic = E3_SHM_MAGIC;
-        hdr.version_packed = E3_SHM_VERSION_V1_1_0;
-        hdr.ring_rows = self.cfg.ring_rows;
-        hdr.num_cells = self.cfg.num_cells;
-        hdr.max_prb_ul_bwp = self.cfg.max_prb_ul_bwp;
-        hdr.pusch_iq_row_bytes = self.cfg.pusch_iq_row_bytes;
-        hdr.dmrs_hest_row_bytes = self.cfg.dmrs_hest_row_bytes;
-        hdr.srs_iq_row_bytes = self.cfg.srs_iq_row_bytes;
-        hdr.pdu_row_bytes = self.cfg.pdu_row_bytes;
-        hdr._reserved = 0;
+        let hdr = self.header();
+        hdr.init_state
+            .store(E3_SHM_STATE_INITING, Ordering::Relaxed);
+        fence(Ordering::Release);
+        hdr.magic_u64.store(E3_SHM_MAGIC_U64, Ordering::Relaxed);
+        hdr.version_packed
+            .store(E3_SHM_VERSION_V1_1_0, Ordering::Relaxed);
+        hdr.ring_rows.store(self.cfg.ring_rows, Ordering::Relaxed);
+        hdr.num_cells.store(self.cfg.num_cells, Ordering::Relaxed);
+        hdr.max_prb_ul_bwp
+            .store(self.cfg.max_prb_ul_bwp, Ordering::Relaxed);
+        hdr.pusch_iq_row_bytes
+            .store(self.cfg.pusch_iq_row_bytes, Ordering::Relaxed);
+        hdr.dmrs_hest_row_bytes
+            .store(self.cfg.dmrs_hest_row_bytes, Ordering::Relaxed);
+        hdr.srs_iq_row_bytes
+            .store(self.cfg.srs_iq_row_bytes, Ordering::Relaxed);
+        hdr.pdu_row_bytes
+            .store(self.cfg.pdu_row_bytes, Ordering::Relaxed);
         hdr.write_cursor.store(0, Ordering::Relaxed);
-        hdr.tai_epoch_ns = tai_now_ns();
+        hdr.tai_epoch_ns.store(tai_now_ns(), Ordering::Relaxed);
         hdr.overwrites_or_drops.store(0, Ordering::Relaxed);
+        // Publish header initialization across processes with `Release` ordering.
+        hdr.init_state.store(E3_SHM_STATE_READY, Ordering::Release);
     }
 
+    /// Verifies that the producer completed atomic initialization and matches `NVE3SHM1 v1.1.0`.
     pub fn verify_header(&self) -> Result<(), E3Error> {
         let hdr = self.header();
-        if hdr.magic != E3_SHM_MAGIC || hdr.version_packed != E3_SHM_VERSION_V1_1_0 {
+        if !hdr.is_ready() {
+            return Err(E3Error::HeaderNotInitialized);
+        }
+        if hdr.magic_bytes() != E3_SHM_MAGIC || hdr.version() != E3_SHM_VERSION_V1_1_0 {
             return Err(E3Error::BadHeaderMagicOrVersion);
         }
         Ok(())
     }
 
     #[inline]
-    fn row_offsets(&self, row_index: u32) -> Result<(*const RowGuardHeader, *mut u8), E3Error> {
+    fn row_guard_and_words(&self, row_index: u32) -> Result<(&AtomicU64, &[AtomicU64]), E3Error> {
         if row_index >= self.cfg.ring_rows {
             return Err(E3Error::RowIndexOutOfBounds);
         }
-        let stride = 64 + self.cfg.row_payload_stride();
-        let offset = 64 + (row_index as usize) * stride;
-        // SAFETY: `row_index < ring_rows`, so `offset + 64 + row_payload_stride <= total_region_bytes()`.
-        unsafe {
-            let guard_ptr = self.base_ptr().add(offset).cast::<RowGuardHeader>();
-            let data_ptr = self.base_ptr().add(offset + 64);
-            Ok((guard_ptr, data_ptr))
-        }
+        let lines_per_row = self.cfg.cache_lines_per_row();
+        let start_line = 1 + (row_index as usize) * lines_per_row;
+        let row_lines = &self.cache_lines()[start_line..start_line + lines_per_row];
+        let guard_seq = &row_lines[0].0[0];
+        let payload_lines = &row_lines[1..];
+        // SAFETY: `AtomicCacheLine` is `#[repr(C, align(64))]` over `[AtomicU64; 8]` with zero padding,
+        // so `payload_lines` is layout-identical to `[AtomicU64; payload_lines.len() * 8]`.
+        let payload_words = unsafe {
+            core::slice::from_raw_parts(
+                payload_lines.as_ptr().cast::<AtomicU64>(),
+                payload_lines.len() * 8,
+            )
+        };
+        Ok((guard_seq, payload_words))
     }
 
-    /// Publishes a slot frame into the next circular E3 ring row (`e3agent-standalone` producer role, `0` allocs).
+    /// Publishes a slot frame into the next circular E3 ring row (`0` heap allocations, `0` data-race UB).
     #[allow(clippy::too_many_arguments)]
     pub fn publish_slot(
         &self,
@@ -350,38 +533,22 @@ impl E3RanBufferPool {
 
         let cursor = self.header().write_cursor.fetch_add(1, Ordering::Relaxed);
         let row_index = (cursor as u32) & (self.cfg.ring_rows - 1);
-        let (guard_ptr, data_ptr) = self.row_offsets(row_index)?;
-        // SAFETY: `guard_ptr` points to a valid 64B-aligned `RowGuardHeader` within the mapped pool.
-        let guard = unsafe { &*guard_ptr };
+        let (row_seq, payload_words) = self.row_guard_and_words(row_index)?;
 
         let odd_seq = cursor.wrapping_mul(2).wrapping_add(1);
         let even_seq = odd_seq.wrapping_add(1);
-        guard.row_seq.store(odd_seq, Ordering::Relaxed);
-        fence(Ordering::AcqRel);
+        row_seq.store(odd_seq, Ordering::Relaxed);
+        // Boehm MSPC 2012 Fence A: orders `row_seq = odd_seq` before all subsequent `Relaxed` payload stores.
+        fence(Ordering::Release);
 
         let dmrs_off = self.cfg.pusch_iq_row_bytes as usize;
         let srs_off = dmrs_off + (self.cfg.dmrs_hest_row_bytes as usize);
 
-        // SAFETY: Single producer for `row_index` inside odd `row_seq` window; bounds verified above.
-        unsafe {
-            core::ptr::copy_nonoverlapping(pusch_iq.as_ptr(), data_ptr, pusch_iq.len());
-            if !dmrs_hest.is_empty() {
-                core::ptr::copy_nonoverlapping(
-                    dmrs_hest.as_ptr(),
-                    data_ptr.add(dmrs_off),
-                    dmrs_hest.len(),
-                );
-            }
-            if !srs_iq.is_empty() {
-                core::ptr::copy_nonoverlapping(
-                    srs_iq.as_ptr(),
-                    data_ptr.add(srs_off),
-                    srs_iq.len(),
-                );
-            }
-        }
+        atomic_store_bytes(payload_words, 0, pusch_iq);
+        atomic_store_bytes(payload_words, dmrs_off, dmrs_hest);
+        atomic_store_bytes(payload_words, srs_off, srs_iq);
 
-        guard.row_seq.store(even_seq, Ordering::Release);
+        row_seq.store(even_seq, Ordering::Release);
 
         Ok(E3SlotIndication {
             slot_id,
@@ -403,10 +570,8 @@ impl E3RanBufferPool {
         })
     }
 
-    /// Ingests an [`E3SlotIndication`] into [`ZevrikArena`] and [`ZevrikStateTable`] (`0` heap allocations).
-    ///
-    /// Verifies `row_seq == expected_row_seq` both before and after staging to uphold OCUDU's
-    /// Class-C *Producer Rule* (never block producer, detect and discard lapped rows cleanly).
+    /// Ingests an [`E3SlotIndication`] into [`ZevrikArena`] and [`ZevrikStateTable`] (`0` heap allocations,
+    /// `0` data-race UB even if lapped concurrently by the producer).
     pub fn ingest_into_zevrik(
         &self,
         ind: &E3SlotIndication,
@@ -417,11 +582,9 @@ impl E3RanBufferPool {
             return Err(E3Error::PayloadExceedsRowStride);
         }
 
-        let (guard_ptr, data_ptr) = self.row_offsets(ind.row_index)?;
-        // SAFETY: `guard_ptr` points to the 64B-aligned `RowGuardHeader` of `ind.row_index`.
-        let guard = unsafe { &*guard_ptr };
+        let (row_seq, payload_words) = self.row_guard_and_words(ind.row_index)?;
 
-        let seq_before = guard.row_seq.load(Ordering::Acquire);
+        let seq_before = row_seq.load(Ordering::Acquire);
         if seq_before != ind.expected_row_seq || (seq_before & 1) != 0 {
             self.header()
                 .overwrites_or_drops
@@ -435,17 +598,11 @@ impl E3RanBufferPool {
             return Err(E3Error::Arena(ArenaError::LengthExceedsCapacity));
         }
 
-        // Copy PUSCH I/Q bytes into pinned/aligned `ZevrikArena` slab using volatile/atomic-safe byte reads
-        // validated afterward by `seq_after == seq_before`.
-        // SAFETY: `pusch_len <= pusch_iq_row_bytes`; if producer races mid-copy, `seq_after` check below
-        // aborts and drops `pusch_lease` before any consumer ever sees the bytes.
-        unsafe {
-            let src = data_ptr as *const u8;
-            let dst = pusch_lease.as_mut_slice().as_mut_ptr();
-            for i in 0..pusch_len {
-                dst.add(i).write(src.add(i).read_volatile());
-            }
-        }
+        atomic_load_bytes(
+            payload_words,
+            0,
+            &mut pusch_lease.as_mut_slice()[..pusch_len],
+        );
 
         let isac_lease_opt = if ind.srs_len > 0 {
             let mut srs_lease = arena.try_acquire().ok_or(E3Error::ArenaSaturated)?;
@@ -455,26 +612,24 @@ impl E3RanBufferPool {
             }
             let srs_off =
                 (self.cfg.pusch_iq_row_bytes as usize) + (self.cfg.dmrs_hest_row_bytes as usize);
-            // SAFETY: `srs_off + srs_len <= row_payload_stride`; post-read `seq_after` fence validates consistency.
-            unsafe {
-                let src = data_ptr.add(srs_off) as *const u8;
-                let dst = srs_lease.as_mut_slice().as_mut_ptr();
-                for i in 0..srs_len {
-                    dst.add(i).write(src.add(i).read_volatile());
-                }
-            }
+            atomic_load_bytes(
+                payload_words,
+                srs_off,
+                &mut srs_lease.as_mut_slice()[..srs_len],
+            );
             Some((srs_lease, srs_len))
         } else {
             None
         };
 
+        // Boehm MSPC 2012 Fence B: synchronizes with producer's `fence(Release)` if any word observed
+        // a concurrent lap write, guaranteeing `seq_after != seq_before`.
         fence(Ordering::Acquire);
-        let seq_after = guard.row_seq.load(Ordering::Relaxed);
+        let seq_after = row_seq.load(Ordering::Relaxed);
         if seq_after != seq_before {
             self.header()
                 .overwrites_or_drops
                 .fetch_add(1, Ordering::Relaxed);
-            // `pusch_lease` and `isac_lease_opt` automatically recycle via RAII `Drop`!
             return Err(E3Error::RowOverwrittenDuringRead);
         }
 
@@ -491,7 +646,6 @@ impl E3RanBufferPool {
             None => None,
         };
 
-        // Atomically merge L1 E3 telemetry into `ZevrikStateTable`, preserving `Kovara` 3D track & blockage fields!
         let (_, state_generation) = state_table
             .upsert_with(ind.session_id, |prev| {
                 let mut st = prev.unwrap_or(ZevrikLinkState {
@@ -524,4 +678,100 @@ impl E3RanBufferPool {
             state_generation,
         })
     }
+}
+
+/// Recorded baseband PUSCH + DMRS + SRS slot frame for deterministic `.e3trace` file replay.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct E3OtaTraceFrame {
+    pub slot_id: u64,
+    pub session_id: u64,
+    pub cell_id: u16,
+    pub ue_rnti: u16,
+    pub n_prb_ul_bwp: u16,
+    pub rb_snr_centidb: i16,
+    pub doppler_hz_u16: u16,
+    pub harq_rv_ack: u8,
+    pub active_mcs: u8,
+    pub pusch_iq: Vec<u8>,
+    pub dmrs_hest: Vec<u8>,
+    pub srs_iq: Vec<u8>,
+}
+
+/// Writes a sequence of recorded [`E3OtaTraceFrame`]s into a binary `.e3trace` stream.
+pub fn write_e3_ota_trace<W: Write>(mut writer: W, frames: &[E3OtaTraceFrame]) -> io::Result<()> {
+    writer.write_all(&E3_TRACE_FILE_MAGIC)?;
+    writer.write_all(&(frames.len() as u32).to_le_bytes())?;
+    for f in frames {
+        writer.write_all(&f.slot_id.to_le_bytes())?;
+        writer.write_all(&f.session_id.to_le_bytes())?;
+        writer.write_all(&f.cell_id.to_le_bytes())?;
+        writer.write_all(&f.ue_rnti.to_le_bytes())?;
+        writer.write_all(&f.n_prb_ul_bwp.to_le_bytes())?;
+        writer.write_all(&f.rb_snr_centidb.to_le_bytes())?;
+        writer.write_all(&f.doppler_hz_u16.to_le_bytes())?;
+        writer.write_all(&[f.harq_rv_ack, f.active_mcs])?;
+        writer.write_all(&(f.pusch_iq.len() as u32).to_le_bytes())?;
+        writer.write_all(&(f.dmrs_hest.len() as u32).to_le_bytes())?;
+        writer.write_all(&(f.srs_iq.len() as u32).to_le_bytes())?;
+        writer.write_all(&f.pusch_iq)?;
+        writer.write_all(&f.dmrs_hest)?;
+        writer.write_all(&f.srs_iq)?;
+    }
+    Ok(())
+}
+
+/// Reads a binary `.e3trace` stream back into [`E3OtaTraceFrame`]s for `E3RanBufferPool` replay.
+pub fn read_e3_ota_trace<R: Read>(mut reader: R) -> io::Result<Vec<E3OtaTraceFrame>> {
+    let mut magic = [0u8; 8];
+    reader.read_exact(&mut magic)?;
+    if magic != E3_TRACE_FILE_MAGIC {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "bad .e3trace file magic",
+        ));
+    }
+    let mut count_buf = [0u8; 4];
+    reader.read_exact(&mut count_buf)?;
+    let count = u32::from_le_bytes(count_buf) as usize;
+    let mut out = Vec::with_capacity(count.min(65_536));
+
+    for _ in 0..count {
+        let mut hdr = [0u8; 40];
+        reader.read_exact(&mut hdr)?;
+        let slot_id = u64::from_le_bytes(hdr[0..8].try_into().unwrap());
+        let session_id = u64::from_le_bytes(hdr[8..16].try_into().unwrap());
+        let cell_id = u16::from_le_bytes(hdr[16..18].try_into().unwrap());
+        let ue_rnti = u16::from_le_bytes(hdr[18..20].try_into().unwrap());
+        let n_prb_ul_bwp = u16::from_le_bytes(hdr[20..22].try_into().unwrap());
+        let rb_snr_centidb = i16::from_le_bytes(hdr[22..24].try_into().unwrap());
+        let doppler_hz_u16 = u16::from_le_bytes(hdr[24..26].try_into().unwrap());
+        let harq_rv_ack = hdr[26];
+        let active_mcs = hdr[27];
+        let pusch_len = u32::from_le_bytes(hdr[28..32].try_into().unwrap()) as usize;
+        let dmrs_len = u32::from_le_bytes(hdr[32..36].try_into().unwrap()) as usize;
+        let srs_len = u32::from_le_bytes(hdr[36..40].try_into().unwrap()) as usize;
+
+        let mut pusch_iq = vec![0u8; pusch_len];
+        let mut dmrs_hest = vec![0u8; dmrs_len];
+        let mut srs_iq = vec![0u8; srs_len];
+        reader.read_exact(&mut pusch_iq)?;
+        reader.read_exact(&mut dmrs_hest)?;
+        reader.read_exact(&mut srs_iq)?;
+
+        out.push(E3OtaTraceFrame {
+            slot_id,
+            session_id,
+            cell_id,
+            ue_rnti,
+            n_prb_ul_bwp,
+            rb_snr_centidb,
+            doppler_hz_u16,
+            harq_rv_ack,
+            active_mcs,
+            pusch_iq,
+            dmrs_hest,
+            srs_iq,
+        });
+    }
+    Ok(out)
 }

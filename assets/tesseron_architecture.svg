@@ -24,94 +24,94 @@
   <rect x="0" y="0" width="1200" height="48" rx="10" fill="#0B0F14"/>
   <rect x="0" y="38" width="1200" height="10" fill="#0B0F14"/>
   <rect x="0" y="45" width="1200" height="3" fill="#76B900"/>
-  <text x="24" y="30" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">TESSERON SIX-ENGINE ARCHITECTURE &#8212; <tspan fill="#76B900">SUB-250 &#181;s SPATIAL-TO-SEMANTIC CLOSED LOOP</tspan></text>
-  <text x="1176" y="30" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#94A3B8">P50 Critical Path: 184.82 &#181;s (&lt; 250 &#181;s &#181;=2)</text>
+  <text x="24" y="30" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">TESSERON v2.0 SIX-ENGINE ARCHITECTURE &#8212; <tspan fill="#76B900">FR2 &#181;=2 (132 RB) SPATIAL-TO-SEMANTIC LOOP</tspan></text>
+  <text x="1176" y="30" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94A3B8">Slot P50: 162.67 &#181;s (Host 36.2 &#181;s + GPU 126.8 &#181;s)</text>
 
   <!-- TIER 1 (LEFT): RF Fronthaul & NVIDIA Aerial E3 Ingress -->
   <rect x="24" y="72" width="230" height="232" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
   <rect x="24" y="72" width="230" height="28" rx="8" fill="#1E293B"/>
-  <text x="139" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">O-RAN / AERIAL E3 INGRESS</text>
+  <text x="139" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">O-RAN SPLIT 7.2x / AERIAL E3</text>
   <text x="139" y="122" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#0F172A">crates/zevrik-e3</text>
-  <text x="139" y="144" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">28 GHz FR2 &#181;=2 Slot Stream</text>
-  <text x="139" y="162" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">(PUSCH + DMRS + SRS I/Q)</text>
+  <text x="139" y="144" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">28 GHz FR2 &#181;=2 (100 MHz, 132 RB)</text>
+  <text x="139" y="162" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">eCPRI BFP9 + Half-Slot SRS (125 &#181;s)</text>
   <rect x="40" y="178" width="198" height="52" rx="6" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.2"/>
   <text x="139" y="198" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0E7490">SharedMemoryHeader v1.1.0</text>
-  <text x="139" y="216" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#155E75">/dev/shm/e3_ran_buffers (NVE3SHM1)</text>
-  <text x="139" y="254" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0F766E">Producer-Lap Overwrite Guard</text>
-  <text x="139" y="272" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#475569">0 Heap Allocs &#183; 5.06 &#181;s OTA P50</text>
+  <text x="139" y="216" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#155E75">/dev/shm/e3_ran_buffers (Miri OK)</text>
+  <text x="139" y="254" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0F766E">4-Cell .e3trace Replay (0 Overwrites)</text>
+  <text x="139" y="272" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#475569">0 Heap Allocs &#183; 3.82 &#181;s OTA P50</text>
 
   <!-- TIER 2 (CENTER SPINE): ZEVRIK Zero-Copy Fabric -->
   <rect x="296" y="242" width="584" height="126" rx="10" fill="#0F172A" stroke="#0284C7" stroke-width="2.2"/>
-  <text x="588" y="266" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13.5" font-weight="800" fill="#38BDF8">1. ZEVRIK &#8212; ZERO-COPY CROSS-LAYER SUBSTRATE (crates/zevrik-fabric)</text>
+  <text x="588" y="266" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#38BDF8">1. ZEVRIK &#8212; MIRI + LOOM VERIFIED SUBSTRATE (crates/zevrik-fabric)</text>
   <!-- Left sub-box: ZevrikArena -->
   <rect x="314" y="278" width="264" height="76" rx="6" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
   <text x="446" y="298" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">ZevrikArena (64-bit Cap Handles)</text>
-  <text x="446" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Page-Locked Host &amp; CUDA Slab Pool</text>
-  <text x="446" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#7DD3FC">Generation Epoch + Reader Pinning</text>
+  <text x="446" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Box&lt;[UnsafeCell&lt;AlignedBlock&gt;]&gt;</text>
+  <text x="446" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#7DD3FC">Tree Borrows + Loom Verified</text>
   <!-- Right sub-box: ZevrikStateTable -->
   <rect x="598" y="278" width="264" height="76" rx="6" fill="#1E293B" stroke="#76B900" stroke-width="1.2"/>
   <text x="730" y="298" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#9BE12B">ZevrikLinkState (64 B, align(64))</text>
-  <text x="730" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Single-Cache-Line Odd/Even Seqlock</text>
-  <text x="730" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#BBF7D0">&lt; 50 ns Read &#183; 0 Torn Reads / 1M TTIs</text>
+  <text x="730" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Boehm MSPC-2012 Atomic Seqlock</text>
+  <text x="730" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#BBF7D0">&lt; 50 ns Read &#183; 0 UB / 0 Torn Reads</text>
 
   <!-- ENGINE 2 (TOP CENTER-LEFT): KYMARA Class-A Neural PHY -->
   <rect x="296" y="72" width="276" height="134" rx="8" fill="#F3FAF0" stroke="#76B900" stroke-width="2"/>
   <rect x="296" y="72" width="276" height="26" rx="6" fill="#3F6212"/>
-  <text x="434" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">2. KYMARA &#8212; CLASS A NEURAL PHY</text>
-  <text x="434" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1E293B">Affine Typestate DMA + CUDA-Graph TRT FP16</text>
-  <text x="434" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" fill="#365314">Pinned &#8594; InFlight &#8594; Completed (5 compile_fail)</text>
-  <text x="434" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">LoS-Shallow &#8596; NLoS-DeepRx &#8596; HighDoppler Bank</text>
-  <text x="434" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">16-Stream Bitmask Harvest + 128 KiB F16 RBIR LUT</text>
-  <text x="434" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.4" font-weight="700" fill="#3F6212">164.46 &#181;s P50 (PHY + RBIR + 16-Proc HARQ)</text>
+  <text x="434" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">2. KYMARA (BorrowPHY) &#8212; CLASS A PHY</text>
+  <text x="434" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">Affine DMA + Vyukov MPMC + CUDA Graph</text>
+  <text x="434" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.0" fill="#365314">Pinned &#8594; InFlight &#8594; Completed (5 compile_fail)</text>
+  <text x="434" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">eCPRI BFP9 + TRT 11.5 FP16 + 5G QC-LDPC</text>
+  <text x="434" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">Gray-M-QAM RBIR LUT + 16-Proc HARQ-IR</text>
+  <text x="434" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" font-weight="700" fill="#3F6212">92.5 &#181;s A100 Graph &#183; 1.18% NLoS BLER</text>
 
   <!-- ENGINE 4 (TOP CENTER-RIGHT): APSIDAL Class-B Wasm DU -->
   <rect x="604" y="72" width="276" height="134" rx="8" fill="#FAF5FF" stroke="#7C3AED" stroke-width="2"/>
   <rect x="604" y="72" width="276" height="26" rx="6" fill="#5B21B6"/>
-  <text x="742" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">4. APSIDAL &#8212; CLASS B DU SANDBOX</text>
-  <text x="742" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1E293B">Wasmtime 27 Cranelift AOT (.cwasm) + SIMD128</text>
-  <text x="742" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" fill="#5B21B6">i32x4_dot_i16x8 Grant + Register Fuel</text>
-  <text x="742" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">Zero-Copy 734 KiB GPU Capability Hostcall</text>
-  <text x="742" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">32 B ApsidalReflexGrant (CRC-16) &#8594; PHY/Beam/TBS</text>
-  <text x="742" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.4" font-weight="700" fill="#5B21B6">0.85 &#181;s P50 &#183; 174 ns 0-Alloc Spare Swap</text>
+  <text x="742" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">4. APSIDAL (Ferricage) &#8212; CLASS B DU</text>
+  <text x="742" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">Wasmtime 51.0.2 AOT (0 CVEs) + SIMD128</text>
+  <text x="742" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.0" fill="#5B21B6">max_wasm_stack(64KiB) + checked_add Guard</text>
+  <text x="742" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">5-Vector Rogue Containment (200/200, 0 Alloc)</text>
+  <text x="742" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">32 B Integer Q10 TS 38.214 TBS Grant</text>
+  <text x="742" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" font-weight="700" fill="#5B21B6">1.45 &#181;s P50 (vs 182.3 &#181;s UnixStream IPC)</text>
 
   <!-- ENGINE 5 (RIGHT): OKTARA Class-D Semantic UPF -->
   <rect x="920" y="72" width="256" height="296" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
   <rect x="920" y="72" width="256" height="28" rx="6" fill="#B45309"/>
-  <text x="1048" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">5. OKTARA &#8212; CLASS D UPF</text>
-  <text x="1048" y="118" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#78350F">#![forbid(unsafe_code)]</text>
-  <text x="1048" y="140" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Predictive TBS-Atomic Pruner</text>
-  <text x="1048" y="159" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155">&#8805;12 dB Taylor &#183; &lt;12 dB L2 &#183; Pre-Blockage</text>
+  <text x="1048" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">5. OKTARA (PithRoute) &#8212; CLASS D UPF</text>
+  <text x="1048" y="118" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#78350F">#![forbid(unsafe_code)] &#183; 0 Allocs</text>
+  <text x="1048" y="140" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Dual-Plane N3 / N6 Semantic UPF</text>
+  <text x="1048" y="159" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">N3: 3GPP GTP-U/QFI + PFCP + INT8 R-D</text>
   <rect x="936" y="174" width="224" height="50" rx="6" fill="#FEF3C7" stroke="#D97706"/>
-  <text x="1048" y="194" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400E">BatchNorm Mean-Shift Registry</text>
-  <text x="1048" y="212" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" fill="#78350F">54.23x Lower Deep-Fade MSE</text>
+  <text x="1048" y="194" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400E">BatchNorm Mean-Shift + INT8</text>
+  <text x="1048" y="212" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" fill="#78350F">4.9x OFDM Acc @ 12 dB (51.8% BW)</text>
   <rect x="936" y="234" width="224" height="62" rx="6" fill="#FFFFFF" stroke="#D97706"/>
-  <text x="1048" y="253" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" font-weight="700" fill="#92400E">24 B OktaraTileHeader (&lt;=1280 B)</text>
-  <text x="1048" y="270" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">Rate-1/3 TMR-FEC Mask + POPCNT</text>
-  <text x="1048" y="286" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">TLS 1.3 quinn QUIC RFC 9221 (1400 MTU)</text>
-  <text x="1048" y="322" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" font-weight="700" fill="#B45309">19.25 &#181;s Prune+Tile &#183; 0.44 ms P99</text>
-  <text x="1048" y="342" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#475569">(vs 95.0 ms Reliable Stream HoL)</text>
+  <text x="1048" y="253" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill="#92400E">N6: mTLS 1.3 QUIC RFC 9221</text>
+  <text x="1048" y="270" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.8" fill="#334155">WebPkiClientVerifier + 0-RTT XOR Parity</text>
+  <text x="1048" y="286" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.8" fill="#334155">&lt;= 1280 B MTU Tiles + u128 Replay Map</text>
+  <text x="1048" y="322" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" font-weight="700" fill="#B45309">84.1% ResNet / 85.3% ViT @ 0.78 ms</text>
+  <text x="1048" y="342" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#475569">(vs 114.7 ms P99 Reliable Stream HoL)</text>
 
   <!-- ENGINE 3 (BOTTOM LEFT): KOVARA Class-C 3D Multi-Static ISAC -->
   <rect x="24" y="408" width="548" height="184" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
   <rect x="24" y="408" width="548" height="28" rx="6" fill="#0369A1"/>
-  <text x="298" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">3. KOVARA &#8212; CLASS C WAIT-FREE 3D ISAC &amp; FRESNEL PREDICTOR (Safe Rust)</text>
-  <text x="298" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0F172A">0.28 &#181;s Wait-Free Comm/Sensing Splitter &#8594; 0-Alloc Radix-2 2D FFT + NeuralMTI Clutter Notch</text>
-  <text x="298" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155">O(1) Summed-Area 2D CA-CFAR + Parabolic Sub-Bin Interpolation + DopplerNetV2 Micro-Doppler Classifier</text>
-  <text x="298" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155">4-Cell 3D Damped Gauss-Newton + CRLB Multi-Target Tracker &#8594; 3D First-Fresnel Zone Clearance F1(t + &#916;t)</text>
+  <text x="298" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="800" fill="#FFFFFF">3. KOVARA (GlintSDF) &#8212; CLASS C WAIT-FREE 3D REL-19 ISAC (#![forbid(unsafe_code)])</text>
+  <text x="298" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">0.35 &#181;s Wait-Free Comm Isolation (25x Storm) &#183; NaN/Inf Sanitizer &#183; Reciprocal OFDM Pilot IFFT</text>
+  <text x="298" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">O(1) SAT 2D CA-CFAR + 60 KiB Micro-Doppler CNN (89.5% Munich / 85.5% Zero-Shot Etoile)</text>
+  <text x="298" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">Rel-19 Monostatic+3-Bistatic 3D FIM-EKF &#8594; ITU-R P.526-15 Oriented 3D Box Fresnel Diffraction</text>
   <rect x="44" y="518" width="508" height="54" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
-  <text x="298" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0369A1">Publishes pos_xyz_dm + Fresnel (tta_blockage_ms, p_nlos_q15) &#8594; Zevrik</text>
-  <text x="298" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#0C4A6E">Triggers Proactive Beam/Engine/Pruning Adaptation 15&#8211;25 ms Before 28 GHz NLoS Diffraction Collapse</text>
+  <text x="298" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.4" font-weight="700" fill="#0369A1">16-Slot (4.0 ms) Half-Slot SRS CPI &#8594; Zevrik (pos_xyz_dm, tta_ms, p_nlos_q15)</text>
+  <text x="298" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#0C4A6E">Cuts FR2 NLoS PHY BLER 6.2x (7.30% &#8594; 1.18%) &amp; Outage 41% Before 25 ms 3GPP BFR Sweep</text>
 
   <!-- ENGINE 6 (BOTTOM RIGHT): COLLIMA Async Sionna RT 2.2 DTIL & RCU Hot-Swap -->
   <rect x="604" y="408" width="572" height="184" rx="8" fill="#FDF2F8" stroke="#DB2777" stroke-width="2"/>
   <rect x="604" y="408" width="572" height="28" rx="6" fill="#9D174D"/>
-  <text x="890" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">6. COLLIMA &#8212; ASYNC SIONNA RT 2.2 DTIL CALIBRATOR &amp; ZERO-DROP RCU SWAP (Safe Rust)</text>
-  <text x="890" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="700" fill="#0F172A">ITU-R P.2040-3 28 GHz Fresnel &amp; NVIDIA Sionna 2.2.1 (Mitsuba 3.9 / Dr.Jit / RCSSolver) Twin Forge</text>
-  <text x="890" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155">Damped Gauss-Newton EM Permittivity/Conductivity Solver + Pilotless Post-HARQ-IR Bit-Error Calibration</text>
-  <text x="890" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155">EM Reflection RMS Residual: 0.8207 dB &#8594; 0.0067 dB &#183; Compiles Site-Specific .engine &amp; .cwasm Bundles</text>
+  <text x="890" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="800" fill="#FFFFFF">6. COLLIMA &#8212; ASYNC SIONNA RT 2.2.1 DTIL &amp; ZERO-DROP RCU (#![forbid(unsafe_code)])</text>
+  <text x="890" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">ITU-R P.2040-3 28 GHz Fresnel &amp; NVIDIA Sionna 2.2.1 (Mitsuba 3.9 / Dr.Jit / RCSSolver) Twin Forge</text>
+  <text x="890" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">Damped Gauss-Newton EM Permittivity/Conductivity Solver + Pilotless Post-HARQ-IR Calibration</text>
+  <text x="890" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">EM Residual: 0.8207 &#8594; 0.0067 dB &#183; Cuts NLoS PHY BLER 32.4x (38.21% &#8594; 1.18%)</text>
   <rect x="626" y="518" width="528" height="54" rx="6" fill="#FCE7F3" stroke="#DB2777"/>
-  <text x="890" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" font-weight="700" fill="#9D174D">CollimaHotSwapManager: Multi-Generation Atomic RCU Bundle Swap</text>
-  <text x="890" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#831843">0 / 802,048 Dropped Slots Across Live Mid-Traffic Neural PHY &amp; Wasm Policy Upgrades &#183; 0 RT Heap Allocs</text>
+  <text x="890" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill="#9D174D">CollimaHotSwapManager: Cross-Layer Atomic RCU Epoch Coordinator</text>
+  <text x="890" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#831843">0 / 802,048 Dropped Slots Across Live .engine &amp; .cwasm Upgrades (123 ns Bank Swap)</text>
 
   <!-- DATA & CONTROL FLOW ARROWS -->
   <!-- Ingress -> Zevrik -->

@@ -15,6 +15,7 @@ pub mod clock;
 pub mod seqlock;
 #[cfg(unix)]
 pub mod shm;
+mod sync;
 pub mod wireframes;
 
 pub use arena::{

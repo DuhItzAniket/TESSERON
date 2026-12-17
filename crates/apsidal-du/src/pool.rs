@@ -14,6 +14,27 @@ use zevrik_fabric::{
 
 use crate::engine::{ApsidalEngine, ApsidalError, ApsidalSandboxConfig};
 
+/// Error code returned when a Wasm guest passes a forged or integer-overflowing pointer to a hostcall.
+pub const WASI_NN_ERR_BOUNDS: i32 = -1;
+
+/// Overflow-safe Wasm linear-memory slice bounds validator (`checked_add` prevents `0xFFFF_FFF0 + len` wraparound).
+#[inline]
+pub const fn validate_guest_linear_slice(
+    mem_len: usize,
+    ptr: u32,
+    len: u32,
+) -> Option<(usize, usize)> {
+    let start = ptr as usize;
+    let Some(end) = start.checked_add(len as usize) else {
+        return None;
+    };
+    if end <= mem_len {
+        Some((start, end))
+    } else {
+        None
+    }
+}
+
 /// Categorized fault reason when a third-party Wasm DU dApp traps or emits an invalid grant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApsidalFaultKind {
@@ -23,9 +44,11 @@ pub enum ApsidalFaultKind {
     MemoryOutOfBounds,
     /// Denied `memory.grow` beyond `max_memory_bytes` (`StoreLimits`) or guest `unreachable` panic.
     UnreachableOrMemoryExhausted,
-    /// Guest returned without trapping, but CRC-16, 3GPP bounds, or echoed IDs failed validation.
+    /// Unbounded recursive stack exhaustion caught by `max_wasm_stack(64 KiB)`.
+    StackOverflow,
+    /// Guest returned without trapping, but CRC-16, 3GPP bounds, hostcall validation, or echoed IDs failed.
     CorruptGrantCrcOrBounds,
-    /// Any other Wasmtime runtime trap (e.g., integer divide-by-zero or stack overflow).
+    /// Any other Wasmtime runtime trap (e.g., integer divide-by-zero).
     OtherTrap,
 }
 
@@ -36,8 +59,8 @@ pub struct GpuCapabilityDispatch {
     pub handle: ZevrikSlotHandle,
     /// Selected `Kymara` TensorRT neural receiver engine profile (`0=LoS, 1=NLoS, 2=HighDoppler`).
     pub kymara_engine_id: u8,
-    /// Underlying zero-copy slab payload byte length verified in `ZevrikArena` (e.g., `734_208 B`
-    /// for 100 MHz 273-PRB FP16 I/Q — never copied into Wasm's `256 KiB` linear memory).
+    /// Underlying zero-copy slab payload byte length verified in `ZevrikArena` (e.g., `710_016 B`
+    /// for FR2 200 MHz 264-PRB FP16 I/Q — never copied into Wasm's `256 KiB` linear memory).
     pub verified_payload_bytes: u32,
 }
 
@@ -50,7 +73,7 @@ pub struct ApsidalTickOutcome {
     pub fault: Option<ApsidalFaultKind>,
     /// Populated if the dApp invoked `apsidal_gpu::dispatch_kymara_slot` with a live capability handle.
     pub gpu_dispatch: Option<GpuCapabilityDispatch>,
-    /// `true` if a pre-warmed spare instance replaced the faulted slot in `<200 ns`.
+    /// `true` if a pre-warmed spare instance replaced the faulted slot in `< 400 ns` (`0` RT allocs/syscalls).
     pub spare_swapped: bool,
     /// End-to-end host invocation latency in nanoseconds.
     pub elapsed_ns: u64,
@@ -66,6 +89,7 @@ pub struct ApsidalPoolMetrics {
     pub faults_out_of_fuel: u64,
     pub faults_oob_memory: u64,
     pub faults_memory_exhaustion: u64,
+    pub faults_stack_overflow: u64,
     pub faults_corrupt_grant: u64,
     pub faults_other: u64,
     pub spare_swaps: u64,
@@ -80,6 +104,7 @@ impl ApsidalPoolMetrics {
         self.faults_out_of_fuel
             + self.faults_oob_memory
             + self.faults_memory_exhaustion
+            + self.faults_stack_overflow
             + self.faults_corrupt_grant
             + self.faults_other
     }
@@ -503,6 +528,7 @@ impl ApsidalSandboxPool {
             ApsidalFaultKind::UnreachableOrMemoryExhausted => {
                 self.metrics.faults_memory_exhaustion += 1;
             }
+            ApsidalFaultKind::StackOverflow => self.metrics.faults_stack_overflow += 1,
             ApsidalFaultKind::CorruptGrantCrcOrBounds => self.metrics.faults_corrupt_grant += 1,
             ApsidalFaultKind::OtherTrap => self.metrics.faults_other += 1,
         }
@@ -511,7 +537,7 @@ impl ApsidalSandboxPool {
             return Err(ApsidalError::NoSparesAvailable);
         }
 
-        // Mark faulted instance tainted and swap in a clean, page-warmed standby spare in O(1) (`0` heap allocs!).
+        // Mark faulted instance tainted and swap in a clean, page-warmed standby spare in O(1) (`0` RT allocs, `0` RT syscalls!).
         self.active[slot_idx].tainted = true;
         core::mem::swap(
             &mut self.active[slot_idx],
@@ -536,7 +562,8 @@ impl ApsidalSandboxPool {
     }
 
     /// Replenishes all retired/tainted spare instances off the real-time hot path (e.g., from a
-    /// housekeeping SMO/Collima worker thread). Returns the number of spares rebuilt.
+    /// housekeeping SMO/Collima worker thread using `park_timeout(2ms)` polling — never `futex_wake`
+    /// from the RT worker thread). Returns the number of spares rebuilt.
     pub fn replenish_retired_spares(
         &mut self,
         engine: &ApsidalEngine,
@@ -558,7 +585,7 @@ impl ApsidalSandboxPool {
         Ok(retired)
     }
 
-    /// Number of clean, page-warmed standby spare instances immediately available for `<200 ns` RT swap.
+    /// Number of clean, page-warmed standby spare instances immediately available for `<400 ns` RT swap.
     #[inline]
     pub fn remaining_spares(&self) -> usize {
         self.spares.len().saturating_sub(self.spare_cursor)
@@ -582,6 +609,7 @@ fn classify_wasmtime_trap(err: &wasmtime::Error) -> ApsidalFaultKind {
     match err.downcast_ref::<Trap>() {
         Some(Trap::OutOfFuel) => ApsidalFaultKind::OutOfFuel,
         Some(Trap::MemoryOutOfBounds) => ApsidalFaultKind::MemoryOutOfBounds,
+        Some(Trap::StackOverflow) => ApsidalFaultKind::StackOverflow,
         Some(Trap::UnreachableCodeReached) => ApsidalFaultKind::UnreachableOrMemoryExhausted,
         _ => ApsidalFaultKind::OtherTrap,
     }

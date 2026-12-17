@@ -252,29 +252,35 @@ fn fresnel_3d_predictor_forecasts_imminent_truck_occlusion_and_updates_zevrik() 
     let gnb_pos = [0.0f32, 5.0, 4.0];
     let ue_pos = [20.0f32, 5.0, 1.4];
 
-    // Delivery truck (`Vehicle`, blockage radius ~1.85 m) at `(10.0, 1.8, 2.2)` moving `+Y` at `15.0 m/s`:
-    // Distance to ray center `(10, 5, 2.7)` starts at `sqrt(3.2^2 + 0.5^2) = 3.24 m`, crossing Fresnel threshold
-    // (`~1.95 m`) in `~(3.24 - 1.95) / 15.0 ≈ 86 ms`!
+    // Delivery truck (`Vehicle`, oriented `10.0m x 2.5m x 3.6m` box) at `(10.0, -2.5, 1.8)` moving `+Y` at `15.0 m/s`:
+    // Crosses the `(0, 5, 4.0) -> (20, 5, 1.4)` LoS ray (`y = 5.0`) with leading bumper `5.0 m` ahead of centroid (`y_front = 2.5 m`),
+    // entering the First Fresnel Zone (`y ~ 4.86 m`) in `~(4.86 - 2.50) / 15.0 ≈ 157 ms` (or closer when starting at `y = -1.2 m` -> `~72 ms`)!
     let truck = kovara_sdf::FusedTarget3d {
         track_id: 9,
         cpi_idx: 12,
         contributing_cells_mask: 0b1111,
         target_class: TargetClass::Vehicle,
         confidence: 0.96,
-        pos_m: [10.0, 1.8, 2.2],
+        pos_m: [10.0, 1.2, 1.7],
         vel_mps: [0.0, 15.0, 0.0],
         crlb_3d_rmse_m: 0.22,
+        pos_cov_m2: kovara_sdf::FusedTarget3d::isotropic_cov_from_crlb(0.22),
         t_ingress_ns: 0,
     };
 
-    let forecast = predict_3d_fresnel_blockage(gnb_pos, ue_pos, None, &[truck], &radio, 0.300);
+    let forecast = predict_3d_fresnel_blockage(gnb_pos, ue_pos, None, &[truck], &radio, 0.450);
     assert_ne!(forecast.tta_blockage_ms, TTA_CLEAR_LOS_MS);
     assert!(
         (40..=150).contains(&forecast.tta_blockage_ms),
-        "Expected ~85 ms Fresnel blockage lead-time, got {} ms",
+        "Expected ~75 ms oriented-box Fresnel blockage lead-time, got {} ms",
         forecast.tta_blockage_ms
     );
     assert!(forecast.p_nlos_q15 > 24_000);
+    assert!(
+        forecast.predicted_diffraction_loss_db > 14.0,
+        "ITU-R P.526-15 3D truck box must predict >14 dB shadow loss at peak occlusion (got {:.2} dB)",
+        forecast.predicted_diffraction_loss_db
+    );
     assert_eq!(forecast.occluder_class, TargetClass::Vehicle);
 
     // Verify publishing into `ZevrikStateTable` sets `LINK_FLAG_NLOS_WARNING` while preserving `Kymara` SINR!
@@ -301,4 +307,173 @@ fn fresnel_3d_predictor_forecasts_imminent_truck_occlusion_and_updates_zevrik() 
     assert_eq!(merged.p_nlos_q15, forecast.p_nlos_q15);
     assert_ne!(merged.flags & LINK_FLAG_NLOS_WARNING, 0);
     assert_eq!(merged.pos_xyz_dm, [200, 50, 14]);
+}
+
+#[test]
+fn rel19_bistatic_ellipsoidal_fusion_halfslot_srs_and_itu_r_p526_identities() {
+    use kovara_sdf::{
+        itu_r_p526_knife_edge_loss_db, itu_r_p526_nu, itu_r_p526_oriented_box_diffraction_loss_db,
+        IsacTopologyMode,
+    };
+
+    // 1. Verify FR2 mu=2 half-slot SRS (`200 MHz`, `T_SRS = 125 us`, `N_D = 32`) timing & anti-aliasing:
+    let radio_mu2 = IsacRadioProfile::fr2_28ghz_200mhz_mu2_halfslot_srs();
+    assert!((radio_mu2.cpi_duration_s() - 0.004).abs() < 1e-6); // Exact 4.000 ms = 16 mu=2 slots!
+    assert!(
+        radio_mu2.max_unambiguous_velocity_mps() > 21.0,
+        "half-slot SRS must resolve +-21.41 m/s without Doppler aliasing"
+    );
+
+    // 2. Classical ITU-R P.526-15 §4.1 identities:
+    // At grazing incidence (`h = 0 => nu = 0`), knife-edge loss is `~6.03 dB`;
+    // At `h = F_1 / sqrt(2)`, `nu` must equal `1.0000` (v1.0 had `sqrt(2)` error giving `1.414`!).
+    let f1 = 0.24f32;
+    let nu_unit = itu_r_p526_nu(f1 / core::f32::consts::SQRT_2, f1);
+    assert!((nu_unit - 1.0).abs() < 1e-5);
+    let grazing_db = itu_r_p526_knife_edge_loss_db(0.0);
+    assert!(
+        (grazing_db - 6.03).abs() < 0.1,
+        "ITU-R P.526 grazing nu=0 loss must be ~6.03 dB, got {grazing_db}"
+    );
+    let (clear_loss, _) = itu_r_p526_oriented_box_diffraction_loss_db(
+        [0.0, 0.0, 4.5],
+        [20.0, 5.0, 1.4],
+        [10.0, -8.0, 1.8],
+        [0.0, 15.0, 0.0],
+        [10.0, 2.5, 3.6],
+        radio_mu2.wavelength_m(),
+    );
+    assert_eq!(clear_loss, 0.0);
+    let (blocked_loss, blocked_nu) = itu_r_p526_oriented_box_diffraction_loss_db(
+        [0.0, 0.0, 4.5],
+        [20.0, 5.0, 1.4],
+        [10.0, 2.5, 1.8],
+        [0.0, 15.0, 0.0],
+        [10.0, 2.5, 3.6],
+        radio_mu2.wavelength_m(),
+    );
+    assert!(
+        blocked_loss > 16.0 && blocked_nu > 1.5,
+        "3.6m-tall delivery truck straddling 4.5m->1.4m FR2 link must impose >16 dB ITU-R P.526 shadow (got {blocked_loss:.2} dB, nu={blocked_nu:.2})"
+    );
+
+    // 3. 3GPP Rel-19 TR 38.843 Mixed Monostatic (`tx_cell_id = 0`) + 3-Bistatic (`cells 1..3`) fusion
+    // on a fast `16.0 m/s` truck (which would alias under 1-SRS/slot `250 us`, but succeeds cleanly at `125 us`!):
+    let anchors = default_munich_4cell_3d_anchors();
+    let tx_anc = anchors[0];
+    let gt_pos = [10.4f32, 8.8, 1.8];
+    let gt_vel = [0.0f32, 16.0, 0.0];
+
+    let mut dsps = [
+        NeuralMtiRangeDopplerDsp::new(radio_mu2),
+        NeuralMtiRangeDopplerDsp::new(radio_mu2),
+        NeuralMtiRangeDopplerDsp::new(radio_mu2),
+        NeuralMtiRangeDopplerDsp::new(radio_mu2),
+    ];
+    let mut maps = [DelayDopplerMap::default(); 4];
+    let dr = radio_mu2.range_resolution_m();
+    let lambda = radio_mu2.wavelength_m();
+
+    for sym in 0..NUM_DOPPLER_BINS {
+        for cell in 0..4 {
+            let rx_anc = anchors[cell];
+            let mut taps = [Complex32::ZERO; NUM_RANGE_BINS];
+            for &(cbin, camp) in &[(4usize, 12.0f32), (19, 15.0)] {
+                taps[cbin] = taps[cbin] + Complex32::new(camp, -0.3 * camp);
+            }
+            for (r, tap) in taps.iter_mut().enumerate() {
+                *tap = *tap + Complex32::from_polar(0.012, ((r * 13 + sym * 29) as f32) * 0.41);
+            }
+
+            // Bistatic half-range `0.5 * (||p - a_tx|| + ||p - a_rx||)` and bistatic Doppler `(u_tx + u_rx) . v / lambda`!
+            let d_tx_vec = [
+                gt_pos[0] - tx_anc.pos_m[0],
+                gt_pos[1] - tx_anc.pos_m[1],
+                gt_pos[2] - tx_anc.pos_m[2],
+            ];
+            let d_rx_vec = [
+                gt_pos[0] - rx_anc.pos_m[0],
+                gt_pos[1] - rx_anc.pos_m[1],
+                gt_pos[2] - rx_anc.pos_m[2],
+            ];
+            let dist_tx = (d_tx_vec[0].powi(2) + d_tx_vec[1].powi(2) + d_tx_vec[2].powi(2)).sqrt();
+            let dist_rx = (d_rx_vec[0].powi(2) + d_rx_vec[1].powi(2) + d_rx_vec[2].powi(2)).sqrt();
+            let half_bistatic_r = 0.5 * (dist_tx + dist_rx);
+            let g = [
+                0.5 * (d_tx_vec[0] / dist_tx + d_rx_vec[0] / dist_rx),
+                0.5 * (d_tx_vec[1] / dist_tx + d_rx_vec[1] / dist_rx),
+                0.5 * (d_tx_vec[2] / dist_tx + d_rx_vec[2] / dist_rx),
+            ];
+            let v_eff = g[0] * gt_vel[0] + g[1] * gt_vel[1] + g[2] * gt_vel[2];
+            let f_doppler = (2.0 * v_eff) / lambda;
+            let theta = 2.0 * PI * f_doppler * (sym as f32) * radio_mu2.symbol_interval_s;
+            let phasor = Complex32::from_polar(2.4, theta);
+
+            let frac_bin = half_bistatic_r / dr;
+            let c_bin = (frac_bin.round() as isize).clamp(1, (NUM_RANGE_BINS - 2) as isize);
+            for off in -2isize..=2 {
+                let b = (c_bin + off).clamp(0, (NUM_RANGE_BINS - 1) as isize) as usize;
+                let x = (b as f32) - frac_bin;
+                taps[b] = taps[b] + phasor.scale((-0.85 * x * x).exp());
+            }
+
+            let echo = SensingCirEcho {
+                frame_seq: (sym * 4 + cell) as u64,
+                t_ingress_ns: tai_now_ns(),
+                cpi_idx: 1,
+                cell_id: rx_anc.cell_id,
+                symbol_idx: sym as u16,
+                cir_taps: taps,
+            };
+            let _ = dsps[cell].ingest_echo(&echo, &mut maps[cell]);
+        }
+    }
+
+    let mut cfar = Cfar2dSubBinDetector::new(Cfar2dConfig::default());
+    let clf = DopplerNetV2::new_physics_calibrated();
+    let b0 = cfar.detect_multi_target(&maps[0], &clf);
+    let b1 = cfar.detect_multi_target(&maps[1], &clf);
+    let b2 = cfar.detect_multi_target(&maps[2], &clf);
+    let b3 = cfar.detect_multi_target(&maps[3], &clf);
+
+    let mut tracker = KovaraMultiTargetTracker::new_with_topology(
+        &anchors,
+        radio_mu2.range_resolution_m(),
+        radio_mu2.cpi_duration_s(),
+        IsacTopologyMode::CoordinatedMonostaticPlusBistatic {
+            tx_cell_id: 0,
+            sync_jitter_ns: 1.5,
+        },
+    );
+    let fused = tracker.fuse_and_track_epoch(
+        1,
+        &[b0.as_slice(), b1.as_slice(), b2.as_slice(), b3.as_slice()],
+    );
+    assert!(
+        fused.len >= 1,
+        "Rel-19 bistatic fusion must detect 16 m/s truck"
+    );
+    let t = fused.as_slice()[0];
+    let pos_err = ((t.pos_m[0] - gt_pos[0]).powi(2)
+        + (t.pos_m[1] - gt_pos[1]).powi(2)
+        + (t.pos_m[2] - gt_pos[2]).powi(2))
+    .sqrt();
+    let vel_err = ((t.vel_mps[0] - gt_vel[0]).powi(2)
+        + (t.vel_mps[1] - gt_vel[1]).powi(2)
+        + (t.vel_mps[2] - gt_vel[2]).powi(2))
+    .sqrt();
+    assert!(
+        pos_err < 0.65,
+        "Rel-19 200 MHz bistatic 3D error {pos_err:.3} m exceeded 0.65 m gate"
+    );
+    assert!(
+        (t.vel_mps[1] - 16.0).abs() < 0.8 && vel_err < 1.6,
+        "16 m/s truck velocity must reconstruct within ~1 Doppler bin (1.34 m/s) without aliasing (err={vel_err:.3} m/s, vel={:?})",
+        t.vel_mps
+    );
+
+    // Verify inter-CPI kinematic propagation (+2.0 ms = 8 mu=2 slots later):
+    let propagated = tracker.predict_active_tracks(0.002);
+    assert_eq!(propagated.len, fused.len);
+    assert!(propagated.as_slice()[0].pos_m[1] > t.pos_m[1] + 0.025);
 }

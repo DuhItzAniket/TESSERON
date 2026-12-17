@@ -1,7 +1,9 @@
 % =============================================================================
-% TESSERON — Venue-Neutral Structural LaTeX Shell Template
-% Full manuscript prose, BibTeX (.bib), and 300-DPI PNG figures are stored
-% exclusively in Google Drive (TESSERON/paper/) for manual Overleaf compilation.
+% TESSERON v2.0.0 — Venue-Neutral Structural LaTeX Shell Template
+% Unified 5-Repository 6G AI-RAN Manuscript (BorrowPHY + Ferricage + GlintSDF
+% + PithRoute + TESSERON). Full manuscript prose, BibTeX (.bib), and 300-DPI
+% PNG figures are stored exclusively in Google Drive (TESSERON/paper/) for
+% manual Overleaf compilation.
 % =============================================================================
 \documentclass[10pt,journal,compsoc]{IEEEtran}
 
@@ -24,44 +26,47 @@
 
 \begin{document}
 
-\title{TESSERON: Closing the Sub-250~$\mu$s Spatial-to-Semantic Loop in 6G AI-RAN via Memory-Safe Zero-Copy Contracts and Digital-Twin Calibration}
+\title{TESSERON: Closing the Sub-250~$\mu$s Spatial-to-Semantic Loop in 6G AI-RAN via Formally Verified Zero-Copy Contracts, Sandboxed Wasm Control, and Digital-Twin Calibration}
 
 \author{Author Name(s)%
-\thanks{Manuscript structural shell. Full manuscript source, bibliography, and rasterized figures reside in the private Overleaf / Google Drive archive.}}
+\thanks{Venue-neutral manuscript structural shell. Full 5-repository manuscript source, BibTeX references, and 300-DPI rasterized figures reside exclusively in the private Overleaf / Google Drive archive.}}
 
 \maketitle
 
 \begin{abstract}
-% [Placeholder: Quantitative problem statement, 6-engine TESSERON architecture summary, and verified empirical metrics.]
-This file provides the venue-neutral structural LaTeX shell for the TESSERON research manuscript.
+% [Placeholder: Unified 5-repo sub-250 us FR2 mu=2 Spatial-to-Semantic closed-loop thesis, Tier-1 A100 hardware evidence across BorrowPHY/Ferricage/GlintSDF/PithRoute, and Tier-2 N=50 Monte Carlo TESSERON v2.0 evaluation.]
+This file provides the venue-neutral structural LaTeX shell for the unified TESSERON research manuscript.
 \end{abstract}
 
 \begin{IEEEkeywords}
-6G AI-RAN, Neural Receiver, Integrated Sensing and Communications (ISAC), WebAssembly Sandboxing, Semantic Communications, Digital Twin, QUIC Datagrams, Memory-Safe Systems.
+6G AI-RAN, Neural Receiver, Integrated Sensing and Communications (ISAC), WebAssembly Sandboxing, Semantic Communications, Digital Twin, QUIC Datagrams, Formal Memory-Model Verification, Rust.
 \end{IEEEkeywords}
 
 \section{Introduction}
-% [Section I: Sub-slot sandboxing wall, 28 GHz Fresnel blockage kinematics, transport-blind semantic cliff, and contributions.]
+% [Section I: FR2 mu=2 250 us slot deadline, 28 GHz Fresnel NLoS Semantic Cliff, sub-slot sandboxing & eager GPU launch walls, and unified 5-repo contributions.]
 
-\section{Background and Related Work}
-% [Section II: Neural PHY pipelines, O-RAN dApp sandboxing, 3D multi-static ISAC, semantic user-plane routing, and digital twins.]
+\section{System Model and Two-Tier Configuration Matrix}
+% [Section II: 3GPP TS 38.101-2 FR2 mu=2 (100 MHz, 132 RB, 250 us slot, T_SRS = 125 us), Tier-1 vs. Tier-2 Configuration Matrix, and N3/N6/Split-7.2x/TR-22.837 interface separation.]
 
-\section{System Architecture and Cross-Layer Substrate (\texttt{Zevrik})}
-% [Section III: Multi-timescale Class A--D decomposition, 64B atomic seqlock, generation-tagged capability arena, and E3 v1.1.0 ring.]
+\section{Formally Verified Cross-Layer Substrate (\texttt{Zevrik}) and Digital-Twin Calibration (\texttt{Collima})}
+% [Section III: Boehm MSPC-12 ARM64/C++11 weak-memory 64B atomic seqlock, Miri Tree Borrows + Loom proofs, ZevrikArena provenance, E3 v1.1.0 atomic ring, and zero-drop RCU hot-swap.]
 
-\section{Sub-Slot Real-Time Plane (\texttt{Kymara}, \texttt{Apsidal}, \texttt{Oktara})}
-% [Section IV: Affine typestate CUDA-Graph Neural PHY, <200 ns zero-alloc Wasm DU spare swap, and TBS-atomic MTU-tiled QUIC 9221 UPF.]
+\section{Class-A Affine-Typestate Neural PHY (\texttt{Kymara} / \texttt{BorrowPHY})}
+% [Section IV: Affine DMA FSM (5/5 compile-time proofs vs. ASan/TSan), Vyukov MPMC LockFreeIndexRing, pure-capture CudaGraphExec, eCPRI BFP9, Gray-QAM Psi_M^-1 RBIR LUT, layered QC-LDPC + HARQ-IR.]
 
-\section{Parallel 3D ISAC (\texttt{Kovara}) and Digital-Twin Calibration (\texttt{Collima})}
-% [Section V: Wait-free comm/sensing splitter, sub-bin 2D CA-CFAR, 3D Gauss-Newton + CRLB tracker, Fresnel predictor, and RCU hot-swap.]
+\section{Class-C Wait-Free 3D ISAC and Fresnel Prediction (\texttt{Kovara} / \texttt{GlintSDF})}
+% [Section V: Wait-free comm/ISAC isolation, reciprocal OFDM pilot IFFT, O(1) SAT 2D CA-CFAR, 60 KiB 16x16 Micro-Doppler CNN & A100 nsys launch wall, Rel-19 bistatic 6D FIM-EKF, ITU-R P.526-15 oriented 3D box diffraction.]
 
-\section{Implementation and Memory-Safety Audit}
-% [Section VI: Trusted Computing Base (TCB) audit, #![forbid(unsafe_code)] crates, compile_fail DMA proofs, and CountingAllocator gates.]
+\section{Class-B Zero-CVE Sandboxed DU Control (\texttt{Apsidal} / \texttt{Ferricage})}
+% [Section VI: Wasmtime 51.0.2 AOT SIMD128 (0 CVEs, 64 KiB stack cap), integer Q10 TS 38.214 TBS reflex grants, checked_add GPU capability guard, 344 ns zero-syscall hot-spare swap, 123 ns RCU swap, RT core isolation.]
+
+\section{Class-D Dual-Plane Semantic UPF (\texttt{Oktara} / \texttt{PithRoute})}
+% [Section VII: Dual-plane N3 (3GPP GTP-U/QFI + PFCP, optional RLC-UM TMR-FEC tolerant decode) & N6 (mTLS 1.3 QUIC RFC 9221 <= 1,280 B MTU tiling + 0-RTT XOR erasure parity), Lagrangian R-D + INT8 quantization + BatchNorm mean-shift.]
 
 \section{Experimental Evaluation}
-% [Section VII: 4-cell 28 GHz Munich truck blockage HIL, 6-way knockout ablation, dual split-DNN fidelity, and Aerial E3 OTA replay.]
+% [Section VIII: Tier-1 Per-Engine NVIDIA A100 DevTools / Sionna 2.2.1 Micro-Validations (BorrowPHY, GlintSDF, Ferricage, PithRoute) & Tier-2 Unified TESSERON v2.0 N=50 Monte Carlo Closed-Loop Evaluation.]
 
-\section{Discussion, Limitations, and Conclusion}
-% [Section VIII: Wideband multi-GPU scaling, dense multi-UE scheduling, and concluding remarks.]
+\section{Related Work, Limitations, and Conclusion}
+% [Section IX: Positioning against OCUDU/Aerial/FlexRIC/JSCC, honest scope & hardware limitations, and conclusion.]
 
 \end{document}

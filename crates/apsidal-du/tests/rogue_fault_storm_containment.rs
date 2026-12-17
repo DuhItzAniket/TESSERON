@@ -95,20 +95,28 @@ fn ten_thousand_ttis_with_200_live_rogue_wasm_traps_contained_at_100_percent() {
         };
 
         if tti % 50 == 49 {
-            let (inject_mode, expected_kind) = match fault_idx % 3 {
+            let (inject_mode, expected_kind) = match fault_idx % 5 {
                 0 => (FaultInjectMode::InfiniteLoop, ApsidalFaultKind::OutOfFuel),
                 1 => (
                     FaultInjectMode::OutOfBoundsWrite,
                     ApsidalFaultKind::MemoryOutOfBounds,
                 ),
-                _ => (
+                2 => (
                     FaultInjectMode::MemoryExhaustion,
                     ApsidalFaultKind::UnreachableOrMemoryExhausted,
+                ),
+                3 => (
+                    FaultInjectMode::StackOverflow,
+                    ApsidalFaultKind::StackOverflow,
+                ),
+                _ => (
+                    FaultInjectMode::HostcallSpoof,
+                    ApsidalFaultKind::CorruptGrantCrcOrBounds,
                 ),
             };
 
             let outcome = pool
-                .invoke_reflex_slot(slot_idx, &state, None, inject_mode, 273)
+                .invoke_reflex_slot(slot_idx, &state, None, inject_mode, 132)
                 .expect("rogue trap must be contained cleanly via standby spare swap");
 
             assert_eq!(outcome.fault, Some(expected_kind));
@@ -123,7 +131,7 @@ fn ten_thousand_ttis_with_200_live_rogue_wasm_traps_contained_at_100_percent() {
         } else {
             let alloc_before = ALLOC_COUNT.load(Ordering::Relaxed);
             let outcome = pool
-                .invoke_reflex_slot(slot_idx, &state, None, FaultInjectMode::None, 273)
+                .invoke_reflex_slot(slot_idx, &state, None, FaultInjectMode::None, 132)
                 .expect("clean TTI reflex slot");
             let alloc_after = ALLOC_COUNT.load(Ordering::Relaxed);
 
@@ -146,11 +154,23 @@ fn ten_thousand_ttis_with_200_live_rogue_wasm_traps_contained_at_100_percent() {
     assert_eq!(m.total_invocations, NUM_TTIS as u64);
     assert_eq!(m.clean_grants, (NUM_TTIS - NUM_FAULTS) as u64);
     assert_eq!(m.total_faults(), NUM_FAULTS as u64);
-    assert_eq!(m.faults_out_of_fuel, 67);
-    assert_eq!(m.faults_oob_memory, 67);
-    assert_eq!(m.faults_memory_exhaustion, 66);
+    assert_eq!(m.faults_out_of_fuel, 40);
+    assert_eq!(m.faults_oob_memory, 40);
+    assert_eq!(m.faults_memory_exhaustion, 40);
+    assert_eq!(m.faults_stack_overflow, 40);
+    assert_eq!(m.faults_corrupt_grant, 40);
+    assert_eq!(m.gpu_dispatches_rejected, 40);
     assert_eq!(m.spare_swaps, NUM_FAULTS as u64);
     assert_eq!(pool.remaining_spares(), 256 - NUM_FAULTS);
+    // Overflow-safe `checked_add` linear-memory bounds guard check (`0xFFFF_FFF0 + 64` wraps in u32/usize on 32-bit!):
+    assert_eq!(
+        apsidal_du::validate_guest_linear_slice(256 * 1024, 0xFFFF_FFF0, 64),
+        None
+    );
+    assert_eq!(
+        apsidal_du::validate_guest_linear_slice(256 * 1024, 1024, 64),
+        Some((1024, 1088))
+    );
 
     clean_latencies_ns.sort_unstable();
     recovery_latencies_ns.sort_unstable();

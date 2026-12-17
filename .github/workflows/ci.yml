@@ -1,4 +1,4 @@
-name: TESSERON Deterministic Rust CI
+name: TESSERON v2.0 Formal Memory-Model & Deterministic Rust CI
 
 on:
   push:
@@ -11,7 +11,7 @@ env:
 
 jobs:
   verify-rust-workspace:
-    name: Rust Fmt, Clippy (-D warnings) & Zero-Alloc / Seqlock Proofs
+    name: Rust Fmt, Clippy (-D warnings) & Zero-Alloc / Surrogate-Free HIL Suite
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -34,3 +34,49 @@ jobs:
 
       - name: Run unit, concurrency-torture & CountingAllocator zero-alloc tests (Release LTO)
         run: cargo test --workspace --release -- --nocapture
+
+  verify-loom-weak-memory:
+    name: Loom Exhaustive C++11 / ARM64 Weak-Memory Seqlock & Arena Proofs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Loom exhaustive weak-memory permutation model checker
+        env:
+          RUSTFLAGS: "--cfg loom"
+        run: cargo test -p zevrik-fabric --test loom_seqlock_and_arena --release -- --nocapture
+
+  verify-miri-tree-borrows:
+    name: Miri Tree-Borrows Provenance & Data-Race UB Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install nightly Rust toolchain (with miri and rust-src)
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri, rust-src
+
+      - name: Verify Zevrik, E3 & Kymara MPMC ring under Miri Tree Borrows
+        env:
+          MIRIFLAGS: "-Zmiri-tree-borrows -Zmiri-preemption-rate=0.05"
+        run: |
+          cargo +nightly miri test -p zevrik-fabric -p zevrik-e3
+          cargo +nightly miri test -p kymara-phy --test kymara_pipeline_and_zevrik kymara_mpmc_slot_pool_and_ecpri_bfp9_are_miri_sound
+
+  verify-rustsec-audit:
+    name: RustSec Zero-CVE Supply-Chain Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run RustSec Advisory Database check (0 CVEs)
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

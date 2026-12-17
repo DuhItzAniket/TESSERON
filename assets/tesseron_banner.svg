@@ -52,28 +52,28 @@
 
   <!-- Subtitle -->
   <text x="54" y="174" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17.5" font-weight="600" fill="#E2E8F0">Sub-250 &#181;s Spatial-to-Semantic 6G AI-RAN Stack in Memory-Safe Rust</text>
-  <text x="54" y="201" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" fill="#94A3B8">Zero-Copy Seqlock Fabric &#183; CUDA-Graph TensorRT FP16 PHY &#183; 3D Fresnel ISAC &#183; AOT Wasm DU &#183; QUIC 9221 UPF &#183; Sionna RT Twin</text>
+  <text x="54" y="201" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" fill="#94A3B8">Miri+Loom Seqlock &#183; CUDA-Graph TRT FP16 PHY &#183; 3D Rel-19 ISAC &#183; Wasmtime 51 DU &#183; N3/N6 Semantic UPF &#183; Sionna RT Twin</text>
 
   <!-- Key Empirical Telemetry Cards -->
   <!-- Card 1 -->
   <rect x="52" y="226" width="172" height="64" rx="8" fill="#0D131A" stroke="#76B900" stroke-width="1.2" stroke-opacity="0.8"/>
-  <text x="65" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#76B900">184.8 &#181;s</text>
-  <text x="65" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">P50 Loop (&lt; 250 &#181;s &#181;=2)</text>
+  <text x="65" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#76B900">162.7 &#181;s</text>
+  <text x="65" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">P50 Loop (99.6% &lt;250&#181;s)</text>
 
   <!-- Card 2 -->
   <rect x="236" y="226" width="172" height="64" rx="8" fill="#0D131A" stroke="#00D4FF" stroke-width="1.2" stroke-opacity="0.8"/>
-  <text x="249" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#00D4FF">0 Allocs</text>
-  <text x="249" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">RT Path &#183; 174 ns Swap</text>
+  <text x="249" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#00D4FF">0 CVEs</text>
+  <text x="249" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">Miri + Loom &#183; 0 Allocs</text>
 
   <!-- Card 3 -->
   <rect x="420" y="226" width="172" height="64" rx="8" fill="#0D131A" stroke="#A855F7" stroke-width="1.2" stroke-opacity="0.8"/>
-  <text x="433" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#C084FC">1.31% BLER</text>
-  <text x="433" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">28 GHz NLoS (vs 76.6%)</text>
+  <text x="433" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#C084FC">1.18% BLER</text>
+  <text x="433" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">FR2 132-RB (N=50 Seeds)</text>
 
   <!-- Card 4 -->
   <rect x="604" y="226" width="172" height="64" rx="8" fill="#0D131A" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.8"/>
-  <text x="617" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#FBBF24">91.9% Acc</text>
-  <text x="617" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">ResNet18 @ 0.44 ms P99</text>
+  <text x="617" y="253" font-family="JetBrains Mono, Consolas, monospace" font-size="21" font-weight="800" fill="#FBBF24">84.1% DL</text>
+  <text x="617" y="275" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#CBD5E1">ResNet18 @ 0.78 ms P99</text>
 
   <!-- Bottom Technology Stack Pills -->
   <g font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600">
@@ -87,13 +87,13 @@
     <text x="379" y="331" text-anchor="middle" fill="#9BE12B">Sionna 2.2.1</text>
 
     <rect x="450" y="314" width="126" height="26" rx="5" fill="#131B24" stroke="#00D4FF" stroke-opacity="0.6"/>
-    <text x="513" y="331" text-anchor="middle" fill="#67E8F9">TensorRT FP16</text>
+    <text x="513" y="331" text-anchor="middle" fill="#67E8F9">TensorRT 11.5</text>
 
     <rect x="586" y="314" width="128" height="26" rx="5" fill="#131B24" stroke="#A855F7" stroke-opacity="0.6"/>
-    <text x="650" y="331" text-anchor="middle" fill="#D8B4FE">Wasmtime AOT</text>
+    <text x="650" y="331" text-anchor="middle" fill="#D8B4FE">Wasmtime 51</text>
 
     <rect x="724" y="314" width="128" height="26" rx="5" fill="#131B24" stroke="#F59E0B" stroke-opacity="0.6"/>
-    <text x="788" y="331" text-anchor="middle" fill="#FDE68A">QUIC RFC 9221</text>
+    <text x="788" y="331" text-anchor="middle" fill="#FDE68A">GTP-U + QUIC</text>
   </g>
 
   <!-- RIGHT COLUMN: Precision 6-Engine Hexagonal Tesseract Schematic -->

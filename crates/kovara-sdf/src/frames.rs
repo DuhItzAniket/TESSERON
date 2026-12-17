@@ -129,7 +129,7 @@ impl TargetClass {
         }
     }
 
-    /// Representative effective physical bounding radius (`m`) for 3D Fresnel occlusion clearance.
+    /// Representative effective physical bounding radius (`m`) for isotropic fallback clearance.
     #[inline]
     pub const fn effective_blockage_radius_m(self) -> f32 {
         match self {
@@ -137,6 +137,18 @@ impl TargetClass {
             Self::Pedestrian => 0.45,
             Self::Vehicle => 1.85,
             Self::Uav => 0.65,
+        }
+    }
+
+    /// Oriented 3D physical bounding-box dimensions `[length_m, width_m, height_m]` used for
+    /// **ITU-R P.526-15** multi-edge finite-body knife-edge diffraction & Fresnel clearance.
+    #[inline]
+    pub const fn bounding_box_dims_m(self) -> [f32; 3] {
+        match self {
+            Self::Clutter => [0.0, 0.0, 0.0],
+            Self::Pedestrian => [0.60, 0.50, 1.75],
+            Self::Vehicle => [5.20, 2.30, 3.40],
+            Self::Uav => [0.90, 0.90, 0.40],
         }
     }
 }
@@ -150,8 +162,35 @@ pub struct IsacRadioProfile {
 }
 
 impl IsacRadioProfile {
-    /// Default 28 GHz FR2 street-canyon profile ($B = 400\text{ MHz} \implies \Delta R = 0.3747\text{ m}$,
-    /// $T_{\text{sym}} = 100\,\mu\text{s} \implies \Delta v \approx 1.673\text{ m/s}$).
+    /// **3GPP TS 38.101-2 & TS 38.211 FR2 $\mu = 2$ (`60 kHz` SCS, `250 µs` slot) Half-Slot SRS Profile**:
+    /// - $f_c = 28.0\text{ GHz}$ ($\lambda = 10.7069\text{ mm}$)
+    /// - $B = 200.0\text{ MHz}$ (`264 RB` — maximum legal single-carrier FR2 $\mu = 2$ bandwidth, $\Delta R = 0.7495\text{ m}$)
+    /// - $T_{\text{SRS}} = 125.0\,\mu\text{s}$ (`7`-symbol half-slot SRS periodicity, `2` SRS symbols per `250 µs` slot):
+    ///   yields $v_{\max} = \pm \frac{\lambda}{4 T_{\text{SRS}}} = \pm 21.41\text{ m/s}$ (`0` Doppler aliasing for `15–20 m/s` urban
+    ///   vehicles!) and $T_{\text{CPI}} = 32 \times 125\,\mu\text{s} = 4.000\text{ ms} = 16\text{ slots}$!
+    #[inline]
+    pub const fn fr2_28ghz_200mhz_mu2_halfslot_srs() -> Self {
+        Self {
+            carrier_freq_hz: 28.0e9,
+            bandwidth_hz: 200.0e6,
+            symbol_interval_s: 125.0e-6,
+        }
+    }
+
+    /// **3GPP TS 38.101-2 FR2 $\mu = 3$ (`120 kHz` SCS, `125 µs` slot) `400 MHz` (`264 RB`) Wideband Profile**:
+    /// - $f_c = 28.0\text{ GHz}$, $B = 400.0\text{ MHz}$ ($\Delta R = 0.3747\text{ m}$),
+    /// - $T_{\text{SRS}} = 125.0\,\mu\text{s}$ (`1` SRS symbol per `125 µs` $\mu=3$ slot $\implies v_{\max} = \pm 21.41\text{ m/s}$,
+    ///   $T_{\text{CPI}} = 4.000\text{ ms} = 32$ $\mu=3$ slots).
+    #[inline]
+    pub const fn fr2_28ghz_400mhz_mu3() -> Self {
+        Self {
+            carrier_freq_hz: 28.0e9,
+            bandwidth_hz: 400.0e6,
+            symbol_interval_s: 125.0e-6,
+        }
+    }
+
+    /// High-resolution 28 GHz FR2 `400 MHz` profile ($\mu=3$ / $2\times 200\text{ MHz}$ CA, $T_{\text{sym}} = 100\,\mu\text{s}$).
     #[inline]
     pub const fn fr2_28ghz_400mhz() -> Self {
         Self {
@@ -177,7 +216,7 @@ impl IsacRadioProfile {
         SPEED_OF_LIGHT_MPS / self.carrier_freq_hz
     }
 
-    /// Monostatic / average bistatic range bin spacing $\Delta R = c / (2 B)$ (`m`).
+    /// Monostatic / half-bistatic range bin spacing $\Delta R = c / (2 B)$ (`m`).
     #[inline]
     pub fn range_resolution_m(&self) -> f32 {
         SPEED_OF_LIGHT_MPS / (2.0 * self.bandwidth_hz)
@@ -193,6 +232,18 @@ impl IsacRadioProfile {
     #[inline]
     pub fn velocity_resolution_mps(&self) -> f32 {
         self.wavelength_m() / (2.0 * (NUM_DOPPLER_BINS as f32) * self.symbol_interval_s)
+    }
+
+    /// Maximum unambiguous monostatic radial speed $v_{\max} = \lambda / (4 T_{\text{sym}})$ (`m/s`) before Doppler aliasing.
+    #[inline]
+    pub fn max_unambiguous_velocity_mps(&self) -> f32 {
+        self.wavelength_m() / (4.0 * self.symbol_interval_s)
+    }
+
+    /// Coherent Processing Interval duration $T_{\text{CPI}} = N_d T_{\text{sym}}$ (`s`).
+    #[inline]
+    pub fn cpi_duration_s(&self) -> f32 {
+        (NUM_DOPPLER_BINS as f32) * self.symbol_interval_s
     }
 }
 
@@ -220,6 +271,16 @@ pub struct SensingCirEcho {
     pub cell_id: u16,
     pub symbol_idx: u16,
     pub cir_taps: [Complex32; NUM_RANGE_BINS],
+}
+
+impl SensingCirEcho {
+    /// Strict RF ingress sanitizer rejecting any `NaN` or `±Inf` tap before wait-free DSP ingestion.
+    #[inline]
+    pub fn is_finite_valid(&self) -> bool {
+        self.cir_taps
+            .iter()
+            .all(|t| t.re.is_finite() && t.im.is_finite())
+    }
 }
 
 /// Mixed 6G ISAC ingress frame entering `WaitFreeIsacSplitter` (`Copy` by design to forbid `Box` heap allocation).
