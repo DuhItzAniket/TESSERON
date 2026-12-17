@@ -11,7 +11,7 @@ authors.workspace = true
 [dependencies]
 apsidal-sdk = { path = "../apsidal-sdk" }
 zevrik-fabric = { path = "../zevrik-fabric" }
-wasmtime = { version = "27", default-features = false, features = [
+wasmtime = { version = "51.0.1", default-features = false, features = [
     "cranelift",
     "runtime",
     "pooling-allocator",

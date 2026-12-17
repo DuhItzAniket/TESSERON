@@ -1,0 +1,7 @@
+num_ues,total_host_du_upf_p50_us,total_host_du_upf_p99_us,per_ue_amortized_us,fits_sub250us_fapi_pipeline
+1,0.943,27.395,0.943,true
+2,4.178,45.495,2.089,true
+4,5.659,54.868,1.415,true
+8,13.064,65.571,1.633,true
+16,42.043,136.696,2.628,true
+32,87.537,214.855,2.736,true

@@ -67,7 +67,8 @@ fn zevrik_hot_path_performs_zero_heap_allocations_across_50k_ttis() {
     ALLOC_COUNT.store(0, Ordering::SeqCst);
     ARMED_ON_THREAD.with(|c| c.set(true));
 
-    for tti in 1..=50_000u64 {
+    const TTIS: u64 = if cfg!(miri) { 32 } else { 50_000 };
+    for tti in 1..=TTIS {
         let session_id = (tti & 63) + 1;
 
         // A. Atomic 64B seqlock upsert & wait-free read
@@ -92,15 +93,17 @@ fn zevrik_hot_path_performs_zero_heap_allocations_across_50k_ttis() {
         let parsed_grant = ApsidalReflexGrant::from_le_bytes(&grant_bytes);
         assert!(parsed_grant.is_valid());
 
-        // C. ZevrikArena zero-copy slab acquire -> Wasm register pass -> read guard -> recycle
+        // C. ZevrikArena zero-copy multi-cacheline (256 B) slab acquire -> Wasm register pass -> read guard -> recycle
         let mut lease = arena.try_acquire().unwrap();
         lease.as_mut_slice()[..32].copy_from_slice(&grant_bytes);
-        let handle = lease.freeze(32, PayloadKind::SemanticTensor, 1).unwrap();
+        lease.as_mut_slice()[224..256].copy_from_slice(&grant_bytes);
+        let handle = lease.freeze(256, PayloadKind::SemanticTensor, 1).unwrap();
         let (r0, r1) = handle.to_wasm_regs();
         let guest_handle = ZevrikSlotHandle::from_wasm_regs(r0, r1);
         {
             let guard = arena.read_frozen(guest_handle).unwrap();
-            assert_eq!(guard.len(), 32);
+            assert_eq!(guard.len(), 256);
+            assert_eq!(&guard[224..256], &grant_bytes);
         }
         arena.release(guest_handle).unwrap();
 

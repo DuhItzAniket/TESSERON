@@ -1,7 +1,7 @@
-slug,configuration,crit_p50_us,crit_p99_us,kovara_p50_us,kymara_p50_us,apsidal_p50_us,oktara_p50_us,nlos_bler_pct,outage_ms,resnet18_nlos_acc_pct,vit_tiny_nlos_acc_pct,delivery_p99_ms,deadline_250us_hit_pct
-full_tesseron,Full TESSERON (All 6 Engines),184.822,270.476,0.276,164.462,0.851,19.254,1.308,1.50,91.944,82.867,0.441,97.75
-wo_kovara,w/o Kovara (Reactive CSI-Only),171.543,261.244,0.097,164.533,0.747,5.369,76.580,54.00,71.495,41.995,0.540,98.00
-wo_kymara,w/o Kymara (Static LoS PHY),184.764,253.982,0.282,164.564,0.862,19.175,24.830,69.00,85.672,63.523,0.457,99.00
-wo_apsidal,w/o Apsidal (Out-of-Proc E3/jBPF),433.120,518.835,0.290,164.612,248.893,19.296,0.052,0.00,92.275,83.263,0.423,0.00
-wo_oktara,w/o Oktara (Unpruned Reliable Stream),165.501,241.318,0.195,164.440,0.806,0.049,1.308,88.50,40.971,38.774,95.000,99.50
-wo_collima,w/o Collima (Uncalibrated Twin),183.608,218.004,0.285,164.475,0.844,18.565,6.290,3.50,88.586,72.627,0.512,100.00
+slug,configuration,num_seeds,host_cpu_p50_us,gpu_trt_p50_us,crit_p50_us,crit_p50_ci95_lo,crit_p50_ci95_hi,crit_p99_us,kovara_p50_us,kymara_p50_us,apsidal_p50_us,oktara_p50_us,raw_phy_bler_pct,nlos_bler_pct,nlos_ser_ci95_lo,nlos_ser_ci95_hi,outage_ms,max_contig_outage_ms,resnet18_nlos_acc_pct,resnet18_ci95_lo,resnet18_ci95_hi,resnet18_raw_delivered_acc_pct,vit_tiny_nlos_acc_pct,vit_tiny_ci95_lo,vit_tiny_ci95_hi,delivery_p99_ms,deadline_250us_hit_pct
+full_tesseron,Full TESSERON (All 6 Engines),50,36.208,126.800,162.667,162.579,162.748,230.789,0.881,159.120,1.449,25.769,1.182,2.186,1.694,2.703,79.34,63.02,84.125,83.312,84.958,84.125,85.285,84.507,86.090,0.782,99.58
+wo_kovara,w/o Kovara (Reactive CSI-Only),50,34.453,126.800,161.065,160.961,161.228,222.556,0.108,158.785,1.473,25.002,7.299,7.753,7.623,7.946,134.33,132.56,79.604,78.965,80.292,79.604,81.319,80.868,81.771,0.544,99.78
+wo_kymara,w/o Kymara (Static LoS PHY),50,24.074,104.200,128.274,128.086,128.470,193.672,1.011,123.930,2.088,27.891,97.490,98.861,98.762,98.939,396.25,108.25,11.264,11.076,11.451,11.264,11.375,11.229,11.542,0.541,99.87
+wo_apsidal,w/o Apsidal (Out-of-Proc E3 IPC),50,232.644,126.800,355.959,342.441,375.283,603.510,1.060,159.681,182.265,27.385,1.191,100.000,100.000,100.000,400.00,400.00,0.000,0.000,0.000,0.000,0.000,0.000,0.000,80.864,0.06
+wo_oktara,w/o Oktara (Unpruned Reliable Stream),50,34.526,126.800,161.287,161.240,161.337,204.881,0.873,159.109,1.436,0.055,1.182,1.438,1.090,1.786,186.47,177.80,70.215,67.431,72.931,94.285,70.562,67.549,73.556,114.685,99.88
+wo_collima,w/o Collima (Uncalibrated Twin),50,35.068,126.800,161.334,161.255,161.422,221.591,0.895,147.966,1.602,25.284,38.207,46.227,45.981,46.477,212.03,63.12,44.389,43.653,45.153,44.389,46.431,45.750,47.111,0.597,99.75

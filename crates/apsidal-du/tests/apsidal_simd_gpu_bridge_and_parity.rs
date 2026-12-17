@@ -72,10 +72,10 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
         };
 
         let expected_inbox =
-            ApsidalSandboxPool::build_inbox_from_zevrik(&state, None, FaultInjectMode::None, 273);
+            ApsidalSandboxPool::build_inbox_from_zevrik(&state, None, FaultInjectMode::None, 132);
         let host_ref = infer_joint_reflex(&expected_inbox);
         let wasm_out = pool
-            .invoke_reflex_slot((idx as usize) % 4, &state, None, FaultInjectMode::None, 273)
+            .invoke_reflex_slot((idx as usize) % 4, &state, None, FaultInjectMode::None, 132)
             .expect("wasm slot invocation");
 
         assert!(wasm_out.fault.is_none());
@@ -108,7 +108,7 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
         ..ZevrikLinkState::default()
     };
     let out_los = pool
-        .invoke_reflex_slot(0, &clear_los, None, FaultInjectMode::None, 273)
+        .invoke_reflex_slot(0, &clear_los, None, FaultInjectMode::None, 132)
         .unwrap();
     assert_eq!(out_los.grant.kymara_engine_id, KYMARA_ENGINE_LOS_SHALLOW);
     assert_eq!(
@@ -126,14 +126,14 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
         ..clear_los
     };
     let out_dop = pool
-        .invoke_reflex_slot(1, &uav_doppler, None, FaultInjectMode::None, 273)
+        .invoke_reflex_slot(1, &uav_doppler, None, FaultInjectMode::None, 132)
         .unwrap();
     assert_eq!(
         out_dop.grant.kymara_engine_id,
         KYMARA_ENGINE_HIGH_DOPPLER_DEEPRX
     );
 
-    // 3. Moderate SINR (<12 dB, clear TTA) -> NLoS/L2 Magnitude regime
+    // 3. Moderate SINR (<12 dB, clear TTA) -> NLoS/L2 Magnitude regime on FR2 50 MHz (66 RB)
     let mid_sinr = ZevrikLinkState {
         rbir_sinr_centidb: 750,
         sinr_ewma_centidb: 780,
@@ -141,7 +141,7 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
         ..clear_los
     };
     let out_mid = pool
-        .invoke_reflex_slot(2, &mid_sinr, None, FaultInjectMode::None, 51)
+        .invoke_reflex_slot(2, &mid_sinr, None, FaultInjectMode::None, 66)
         .unwrap();
     assert_eq!(out_mid.grant.kymara_engine_id, KYMARA_ENGINE_NLOS_DEEPRX);
     assert_eq!(out_mid.grant.oktara_policy_id, OKTARA_POLICY_L2_MAGNITUDE);
@@ -153,7 +153,7 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
         ..clear_los
     };
     let out_blk = pool
-        .invoke_reflex_slot(3, &pre_block, None, FaultInjectMode::None, 273)
+        .invoke_reflex_slot(3, &pre_block, None, FaultInjectMode::None, 132)
         .unwrap();
     assert_eq!(out_blk.grant.kymara_engine_id, KYMARA_ENGINE_NLOS_DEEPRX);
     assert_eq!(
@@ -176,17 +176,18 @@ fn aot_cwasm_simd128_matches_native_host_bit_for_bit_across_all_6g_regimes() {
 }
 
 #[test]
-fn wasm_256kib_guest_dispatches_734kib_wideband_kymara_slot_zero_copy_and_rejects_stale_handles() {
-    // 100 MHz 273-PRB x 12 subcarriers x 14 symbols x 4 RX antennas x 2 (I/Q) x 2B (FP16) = 734,208 B!
-    // That is 2.8x larger than the Wasm guest's entire 256 KiB linear memory ceiling!
-    const WIDEBAND_273RB_IQ_BYTES: usize = 273 * 12 * 14 * 4 * 2 * 2;
+fn wasm_256kib_guest_dispatches_710kib_wideband_fr2_264rb_kymara_slot_zero_copy_and_rejects_stale_handles(
+) {
+    // FR2 200 MHz 264-PRB (@ 60 kHz SCS, TS 38.101-2 Table 5.3.2-1) x 12 subcarriers x 14 symbols x 4 RX x 2 (I/Q) x 2B (FP16) = 709,632 B!
+    // That is 2.71x larger than the Wasm guest's entire 256 KiB linear memory ceiling!
+    const WIDEBAND_FR2_264RB_IQ_BYTES: usize = 264 * 12 * 14 * 4 * 2 * 2;
     let arena = Arc::new(ZevrikArena::new(8, 768 * 1024).expect("768 KiB slab arena"));
 
     let mut lease = arena.try_acquire().expect("alloc wideband slab");
-    lease.as_mut_slice()[..WIDEBAND_273RB_IQ_BYTES].fill(0x3C);
+    lease.as_mut_slice()[..WIDEBAND_FR2_264RB_IQ_BYTES].fill(0x3C);
     let live_handle = lease
-        .freeze(WIDEBAND_273RB_IQ_BYTES, PayloadKind::OfdmIqGrid, 0x01)
-        .expect("freeze 734 KiB wideband I/Q grid");
+        .freeze(WIDEBAND_FR2_264RB_IQ_BYTES, PayloadKind::OfdmIqGrid, 0x01)
+        .expect("freeze 710 KiB wideband FR2 I/Q grid");
 
     let cfg = ApsidalSandboxConfig {
         active_slots: 2,
@@ -217,7 +218,7 @@ fn wasm_256kib_guest_dispatches_734kib_wideband_kymara_slot_zero_copy_and_reject
     };
 
     let ok_tick = pool
-        .invoke_reflex_slot(0, &state, Some(live_handle), FaultInjectMode::None, 273)
+        .invoke_reflex_slot(0, &state, Some(live_handle), FaultInjectMode::None, 264)
         .expect("valid capability handle tick");
     assert!(ok_tick.fault.is_none());
     assert!(ok_tick.grant.is_valid());
@@ -230,13 +231,16 @@ fn wasm_256kib_guest_dispatches_734kib_wideband_kymara_slot_zero_copy_and_reject
         .expect("linked apsidal_gpu::dispatch_kymara_slot must record verified capability");
     assert_eq!(disp.handle, live_handle);
     assert_eq!(disp.kymara_engine_id, KYMARA_ENGINE_NLOS_DEEPRX);
-    assert_eq!(disp.verified_payload_bytes, WIDEBAND_273RB_IQ_BYTES as u32);
+    assert_eq!(
+        disp.verified_payload_bytes,
+        WIDEBAND_FR2_264RB_IQ_BYTES as u32
+    );
 
     // Release slab in ZevrikArena -> `live_handle` becomes temporally stale!
     arena.release(live_handle).expect("release wideband slab");
 
     let stale_tick = pool
-        .invoke_reflex_slot(0, &state, Some(live_handle), FaultInjectMode::None, 273)
+        .invoke_reflex_slot(0, &state, Some(live_handle), FaultInjectMode::None, 264)
         .expect("stale capability handle must be cleanly rejected, not trap");
     assert!(stale_tick.fault.is_none());
     assert!(stale_tick.gpu_dispatch.is_none());

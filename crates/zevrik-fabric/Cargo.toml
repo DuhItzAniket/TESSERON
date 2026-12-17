@@ -9,7 +9,10 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
-# Intentionally zero external crates: deterministic <2s compile, zero supply-chain/semver conflicts.
+# Intentionally zero production external crates: deterministic <2s compile, zero supply-chain conflicts.
+
+[target.'cfg(loom)'.dependencies]
+loom = "0.7"
 
 [lints]
 workspace = true

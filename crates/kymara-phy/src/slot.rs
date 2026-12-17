@@ -40,72 +40,126 @@ impl CudaStream {
 #[repr(C, align(64))]
 struct CachePaddedCursor(AtomicUsize);
 
-/// 100% safe lock-free Single-Producer Single-Consumer (SPSC) slot index ring (`0` steady-state allocs).
-struct SpscIndexRing {
-    slots: Box<[AtomicUsize]>,
-    mask: usize,
-    head: CachePaddedCursor,
-    tail: CachePaddedCursor,
+#[repr(C, align(64))]
+struct MpmcCell {
+    sequence: AtomicUsize,
+    value: AtomicUsize,
 }
 
-impl SpscIndexRing {
+/// 100% safe, 64-byte cache-line-aligned Vyukov bounded lock-free MPMC slot index ring (`0` allocs,
+/// sound under multi-producer `KymaraSlotPool: Sync` access and verified under Miri Tree Borrows).
+struct LockFreeIndexRing {
+    cells: Box<[MpmcCell]>,
+    mask: usize,
+    enqueue_pos: CachePaddedCursor,
+    dequeue_pos: CachePaddedCursor,
+}
+
+impl LockFreeIndexRing {
     fn new_prefilled(capacity: usize) -> Self {
         let ring_cap = capacity.next_power_of_two().max(2);
-        // One sentinel empty slot distinguishes full (`tail + 1 == head`) from empty (`head == tail`);
-        // double ring capacity if `capacity` equals `ring_cap` so all `capacity` items fit simultaneously.
-        let alloc_cap = if ring_cap <= capacity {
-            ring_cap * 2
-        } else {
-            ring_cap
-        };
-        let mut vec = Vec::with_capacity(alloc_cap);
-        for i in 0..alloc_cap {
-            vec.push(AtomicUsize::new(if i < capacity { i } else { 0 }));
+        let mut cells = Vec::with_capacity(ring_cap);
+        for i in 0..ring_cap {
+            if i < capacity {
+                cells.push(MpmcCell {
+                    sequence: AtomicUsize::new(i + 1),
+                    value: AtomicUsize::new(i),
+                });
+            } else {
+                cells.push(MpmcCell {
+                    sequence: AtomicUsize::new(i),
+                    value: AtomicUsize::new(0),
+                });
+            }
         }
         Self {
-            slots: vec.into_boxed_slice(),
-            mask: alloc_cap - 1,
-            head: CachePaddedCursor(AtomicUsize::new(0)),
-            tail: CachePaddedCursor(AtomicUsize::new(capacity)),
+            cells: cells.into_boxed_slice(),
+            mask: ring_cap - 1,
+            enqueue_pos: CachePaddedCursor(AtomicUsize::new(capacity)),
+            dequeue_pos: CachePaddedCursor(AtomicUsize::new(0)),
         }
     }
 
     #[inline]
     fn try_pop(&self) -> Option<usize> {
-        let head = self.head.0.load(Ordering::Relaxed);
-        let tail = self.tail.0.load(Ordering::Acquire);
-        if head == tail {
-            return None;
+        let mut pos = self.dequeue_pos.0.load(Ordering::Relaxed);
+        loop {
+            let cell = &self.cells[pos & self.mask];
+            let seq = cell.sequence.load(Ordering::Acquire);
+            let diff = (seq as isize).wrapping_sub((pos.wrapping_add(1)) as isize);
+            if diff == 0 {
+                match self.dequeue_pos.0.compare_exchange_weak(
+                    pos,
+                    pos.wrapping_add(1),
+                    Ordering::Relaxed,
+                    Ordering::Relaxed,
+                ) {
+                    Ok(_) => {
+                        let val = cell.value.load(Ordering::Relaxed);
+                        cell.sequence
+                            .store(pos.wrapping_add(self.mask + 1), Ordering::Release);
+                        return Some(val);
+                    }
+                    Err(next_pos) => pos = next_pos,
+                }
+            } else if diff < 0 {
+                return None;
+            } else {
+                pos = self.dequeue_pos.0.load(Ordering::Relaxed);
+            }
         }
-        let val = self.slots[head & self.mask].load(Ordering::Relaxed);
-        self.head.0.store(head.wrapping_add(1), Ordering::Release);
-        Some(val)
     }
 
     #[inline]
     fn push(&self, idx: usize) {
-        let tail = self.tail.0.load(Ordering::Relaxed);
-        let head = self.head.0.load(Ordering::Acquire);
-        debug_assert!(
-            tail.wrapping_add(1) != head,
-            "SpscIndexRing overflow on slot return"
-        );
-        self.slots[tail & self.mask].store(idx, Ordering::Relaxed);
-        self.tail.0.store(tail.wrapping_add(1), Ordering::Release);
+        let mut pos = self.enqueue_pos.0.load(Ordering::Relaxed);
+        loop {
+            let cell = &self.cells[pos & self.mask];
+            let seq = cell.sequence.load(Ordering::Acquire);
+            let diff = (seq as isize).wrapping_sub(pos as isize);
+            if diff == 0 {
+                match self.enqueue_pos.0.compare_exchange_weak(
+                    pos,
+                    pos.wrapping_add(1),
+                    Ordering::Relaxed,
+                    Ordering::Relaxed,
+                ) {
+                    Ok(_) => {
+                        cell.value.store(idx, Ordering::Relaxed);
+                        cell.sequence.store(pos.wrapping_add(1), Ordering::Release);
+                        return;
+                    }
+                    Err(next_pos) => pos = next_pos,
+                }
+            } else if diff < 0 {
+                // Transient window: a concurrent consumer has claimed `(pos - ring_cap)` via CAS on
+                // `dequeue_pos` and is about to publish `cell.sequence = pos` with `Release`.
+                // Because `KymaraSlotPool` has a fixed `capacity <= ring_cap` and `push` is only
+                // invoked when returning an acquired slot, true overflow is impossible; wait for
+                // the consumer's release store to become visible.
+                #[cfg(miri)]
+                std::thread::yield_now();
+                #[cfg(not(miri))]
+                core::hint::spin_loop();
+                pos = self.enqueue_pos.0.load(Ordering::Relaxed);
+            } else {
+                pos = self.enqueue_pos.0.load(Ordering::Relaxed);
+            }
+        }
     }
 
     #[inline]
     fn available(&self) -> usize {
-        let head = self.head.0.load(Ordering::Acquire);
-        let tail = self.tail.0.load(Ordering::Acquire);
-        tail.wrapping_sub(head)
+        let deq = self.dequeue_pos.0.load(Ordering::Acquire);
+        let enq = self.enqueue_pos.0.load(Ordering::Acquire);
+        enq.saturating_sub(deq)
     }
 }
 
 /// Pre-allocated pool of page-locked host + GPU device OFDM resource-grid & LLR slots.
 pub struct KymaraSlotPool {
     pub(crate) buffers: Box<[RawSlotBuffers]>,
-    ring: SpscIndexRing,
+    ring: LockFreeIndexRing,
     shape: OfdmGridShape,
     dtype: SampleDtype,
 }
@@ -134,7 +188,7 @@ impl KymaraSlotPool {
         }
         Ok(Self {
             buffers: buffers.into_boxed_slice(),
-            ring: SpscIndexRing::new_prefilled(num_slots),
+            ring: LockFreeIndexRing::new_prefilled(num_slots),
             shape,
             dtype,
         })

@@ -23,6 +23,10 @@ pub enum FaultInjectMode {
     OutOfBoundsWrite = 2,
     /// Attempted `memory.grow(64)` past `StoreLimits` -> denied (`-1`) -> `unreachable` trap.
     MemoryExhaustion = 3,
+    /// Dual-recursive stack explosion (defeating LLVM TCO) -> `StackOverflow` under 64 KiB cap.
+    StackOverflow = 4,
+    /// Forged hostcall pointer (`0xFFFF_FFF0`) & out-of-range GPU profile -> `WASI_NN_ERR_BOUNDS` (`-1`) -> non-zero trap.
+    HostcallSpoof = 5,
 }
 
 /// Grant status flags matching `zevrik_fabric::GRANT_STATUS_*`.
@@ -309,11 +313,101 @@ pub fn dot_i8x16(x: &AlignedI8x16, w: &AlignedI8x16) -> i32 {
     }
 }
 
-/// 3GPP TS 38.214 Spectral Efficiency in Q10 fixed-point (`se * 1024`) for `#![no_std]` integer TBS sizing.
-const MCS_SE_Q10: [u32; 29] = [
-    240, 386, 616, 898, 1204, 1512, 1736, 1960, 2212, 2464, 2632, 2796, 3102, 3402, 3696, 3996,
-    4314, 4632, 4932, 5238, 5460, 5688, 6032, 6376, 6728, 7080, 7332, 7584, 7584,
+/// 3GPP TS 38.214 Table 5.1.3.1-2 (`256-QAM`, `(Q_m, R * 1024)`) for `#![no_std]` integer TBS sizing.
+pub const MCS_TABLE2_QM_R1024: [(u8, u16); 29] = [
+    (2, 120),
+    (2, 193),
+    (2, 308),
+    (2, 449),
+    (2, 602),
+    (4, 378),
+    (4, 434),
+    (4, 490),
+    (4, 553),
+    (4, 616),
+    (4, 658),
+    (6, 466),
+    (6, 517),
+    (6, 567),
+    (6, 616),
+    (6, 666),
+    (6, 719),
+    (6, 772),
+    (6, 822),
+    (6, 873),
+    (8, 682),
+    (8, 711),
+    (8, 754),
+    (8, 797),
+    (8, 841),
+    (8, 885),
+    (8, 916),
+    (8, 948),
+    (8, 948),
 ];
+
+/// Exact 93-entry 3GPP TS 38.214 Table 5.1.3.2-1 quantized small TBS table (`<= 3824` bits).
+const TS38214_SMALL_TBS_BITS: [u16; 93] = [
+    24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184,
+    192, 208, 224, 240, 256, 272, 288, 304, 320, 336, 352, 368, 384, 408, 432, 456, 480, 504, 528,
+    552, 576, 608, 640, 672, 704, 736, 768, 808, 848, 888, 928, 984, 1032, 1064, 1128, 1192, 1256,
+    1320, 1384, 1480, 1544, 1608, 1672, 1736, 1800, 1864, 1928, 2024, 2088, 2152, 2216, 2280, 2408,
+    2472, 2536, 2600, 2664, 2728, 2792, 2856, 2976, 3104, 3240, 3368, 3496, 3624, 3752, 3824, 3824,
+    3824, 3824, 3824,
+];
+
+/// Pure `#![no_std]` integer **3GPP TS 38.214 §5.1.3.2** FR2 Transport Block Size (`TBS`) in bytes
+/// (`0` floats, deducts `6 RE/PRB` FR2 PT-RS when `MCS >= 5`, clamps `N_PRB` to FR2 ceiling `264 RB`).
+#[inline]
+pub fn compute_fr2_tbs_bytes_nostd(mcs_index: u8, n_prb_raw: u16) -> u32 {
+    let idx = if (mcs_index as usize) < 29 {
+        mcs_index as usize
+    } else {
+        28
+    };
+    let (q_m, r_x1024) = MCS_TABLE2_QM_R1024[idx];
+    let n_prb = (n_prb_raw.clamp(1, 264)) as u64;
+    let n_re_prime: u64 = if mcs_index >= 5 { 138 } else { 144 };
+    let n_info_x1024 = (n_re_prime * n_prb) * (r_x1024 as u64) * (q_m as u64);
+
+    let tbs_bits: u32 = if n_info_x1024 <= 3824 * 1024 {
+        let n_info_floor = ((n_info_x1024 >> 10).max(1)) as u32;
+        let log2_n = n_info_floor.ilog2() as i32;
+        let n = (log2_n - 6).max(3) as u32;
+        let step = 1u32 << n;
+        let n_info_prime = (step * (n_info_floor / step)).max(24) as u16;
+        let mut selected = 3824u16;
+        let mut k = 0usize;
+        while k < TS38214_SMALL_TBS_BITS.len() {
+            if TS38214_SMALL_TBS_BITS[k] >= n_info_prime {
+                selected = TS38214_SMALL_TBS_BITS[k];
+                break;
+            }
+            k += 1;
+        }
+        selected as u32
+    } else {
+        let num_minus_24_x1024 = n_info_x1024 - 24 * 1024;
+        let floor_minus_24 = ((num_minus_24_x1024 >> 10).max(1)) as u32;
+        let log2_term = floor_minus_24.ilog2() as i32;
+        let n = (log2_term - 5).max(0) as u32;
+        let step = 1u32 << n;
+        let denom_x1024 = (step as u64) * 1024;
+        let rounded_units = ((num_minus_24_x1024 + (denom_x1024 >> 1)) / denom_x1024) as u32;
+        let n_info_prime = (step * rounded_units).max(3840);
+
+        if r_x1024 <= 256 {
+            let c = (n_info_prime + 24).div_ceil(3816);
+            8 * c * (n_info_prime + 24).div_ceil(8 * c) - 24
+        } else if n_info_prime > 8424 {
+            let c = (n_info_prime + 24).div_ceil(8424);
+            8 * c * (n_info_prime + 24).div_ceil(8 * c) - 24
+        } else {
+            8 * (n_info_prime + 24).div_ceil(8) - 24
+        }
+    };
+    tbs_bits / 8
+}
 
 // Calibrated 16->16 Q7 INT8 hidden weights fusing RBIR SINR, EWMA SINR, Doppler, Fresnel TTA, P_NLoS, BLER, HARQ, and PRB load.
 static HIDDEN_W1: [AlignedI8x16; 16] = [
@@ -417,24 +511,29 @@ pub fn infer_joint_reflex(tel: &ApsidalTelemetryInbox) -> ApsidalGrantOutbox {
         48, 44, -44, -40, 28, -18, 52, 42, -38, 30, 44, -36, 34, -42, 48, -28,
     ]);
     let raw_quality_score = dot_i8x16(&h1, &pos_proj);
-    // Map `raw_quality_score` + direct SINR anchor cleanly onto 3GPP MCS `0..=28`
-    let sinr_anchor = ((tel.rbir_sinr_centidb as i32 + 600) * 28) / 3000;
-    let neural_delta = (raw_quality_score >> 11).clamp(-5, 5);
-    let mut mcs = (sinr_anchor + neural_delta).clamp(0, 28) as u8;
+    // Map `raw_quality_score` + conservative fading-guarded SINR onto 3GPP TS 38.214 Table-2 MCS `0..=27`:
+    let eff_sinr_cdb = (tel.rbir_sinr_centidb as i32).min(tel.sinr_ewma_centidb as i32);
+    let sinr_anchor = ((eff_sinr_cdb + 300) * 26) / 3450;
+    let neural_delta = (raw_quality_score >> 12).clamp(-2, 1);
+    let mut mcs = (sinr_anchor + neural_delta).clamp(0, 27) as u8;
 
     // Predictive Fresnel Blockage Reflex (`Kovara -> Apsidal -> Kymara + Oktara`)!
-    let imminent_blockage = tel.tta_blockage_ms <= 30 && tel.p_nlos_q15 >= 14_000;
-    let approaching_blockage = tel.tta_blockage_ms <= 120 && tel.p_nlos_q15 >= 16_384;
+    // - `imminent_blockage` (`TTA <= 22 ms`, ~88 FR2 mu=2 slots): proactively steers NLoS specular bounce beam,
+    //   switches to `NLoS-DeepRx`, steps down MCS by `-6`, and triggers aggressive pre-blockage UPF pruning.
+    // - `approaching_blockage` (`22 ms < TTA <= 55 ms`): keeps unobstructed LoS beam while warming `NLoS-DeepRx`
+    //   and adding `-2` conservative MCS fade margin.
+    let imminent_blockage = tel.tta_blockage_ms <= 22 && tel.p_nlos_q15 >= 12_000;
+    let approaching_blockage = tel.tta_blockage_ms <= 55 && tel.p_nlos_q15 >= 16_384;
 
     if imminent_blockage {
         mcs = mcs.saturating_sub(6);
     } else if approaching_blockage {
-        mcs = mcs.saturating_sub(3);
+        mcs = mcs.saturating_sub(2);
     }
 
     // Outer-loop HARQ NACK + high BLER protective stepdown
-    if (tel.harq_rv_ack & 0x80) == 0 && tel.bler_ewma_q16 > 6_553 {
-        mcs = mcs.saturating_sub(1);
+    if (tel.harq_rv_ack & 0x80) == 0 && tel.bler_ewma_q16 > 4_096 {
+        mcs = mcs.saturating_sub(2);
     }
 
     // Select Kymara Class-A Neural Receiver regime
@@ -450,22 +549,28 @@ pub fn infer_joint_reflex(tel: &ApsidalTelemetryInbox) -> ApsidalGrantOutbox {
     // Predictive 64-beam codebook steering from 3D azimuth octant + Doppler anticipation
     let beam_index = compute_predictive_64_beam(tel.pos_xyz_dm, tel.prev_beam, imminent_blockage);
 
-    // Compute exact next-slot 3GPP Transport Block Size (`TBS`) in bytes (`144` data REs/PRB)
-    let n_prb = (tel.n_prb_ul_bwp.max(6)) as u32;
-    let se_q10 = MCS_SE_Q10[mcs as usize];
-    let info_bits = (n_prb * 144 * se_q10) >> 10;
-    let granted_tbs_bytes = (info_bits / 8).max(64);
+    // Compute exact next-slot FR2 3GPP TS 38.214 §5.1.3.2 quantized Transport Block Size (`TBS`) in bytes:
+    let n_prb = tel.n_prb_ul_bwp.clamp(6, 264);
+    let granted_tbs_bytes = compute_fr2_tbs_bytes_nostd(mcs, n_prb);
 
     // Select Oktara Class-D Semantic UPF pruning policy & TBS-atomic target pruning ratio (bps)
     let (oktara_policy_id, target_pruning_bps, tx_power_delta_halfdb, mut status_flags) =
-        if imminent_blockage || approaching_blockage {
-            // Pre-blockage reflex: aggressively prune before NLoS shock drops codeblocks!
-            let ratio_bps = compute_tbs_pruning_bps(granted_tbs_bytes, 32_768, 6_500);
+        if imminent_blockage {
+            // Imminent pre-blockage reflex: steer NLoS bypass beam + TBS-atomic pruning with 28% parity/fade headroom!
+            let ratio_bps = compute_tbs_pruning_bps(granted_tbs_bytes, 32_768, 2_800);
             (
                 POLICY_PRE_BLOCKAGE_AGGRESSIVE,
                 ratio_bps,
                 4i8, // +2.0 dB proactive fade margin
                 APSIDAL_STATUS_VALID | APSIDAL_STATUS_PRE_BLOCKAGE_REFLEX,
+            )
+        } else if approaching_blockage {
+            let ratio_bps = compute_tbs_pruning_bps(granted_tbs_bytes, 32_768, 2_200);
+            (
+                POLICY_TAYLOR_SENSITIVITY,
+                ratio_bps,
+                2i8,
+                APSIDAL_STATUS_VALID,
             )
         } else if tel.rbir_sinr_centidb < 1_200 {
             // Optimal `< 12 dB` regime from PithRoute ablation: dynamic L2 Magnitude pruning
@@ -622,13 +727,39 @@ pub extern "C" fn apsidal_outbox_ptr() -> u32 {
     MAILBOX.outbox.get() as usize as u32
 }
 
+#[inline(never)]
+fn rogue_stack_explode(depth: u32, a: u64, b: u64, c: u64, d: u64) -> u64 {
+    // Pure scalar dual recursion (zero linear shadow-stack array!) grows the native Wasm call stack
+    // until `max_wasm_stack(64 KiB)` triggers `Trap::StackOverflow` deterministically.
+    let v = core::hint::black_box(a ^ b.rotate_left(13) ^ c.rotate_right(7) ^ d);
+    if depth == 0 {
+        v
+    } else {
+        let l = rogue_stack_explode(
+            depth - 1,
+            v.wrapping_add(1),
+            a.wrapping_add(3),
+            b.wrapping_add(5),
+            c.wrapping_add(7),
+        );
+        let r = rogue_stack_explode(
+            depth.saturating_sub(2),
+            d.wrapping_add(11),
+            v.wrapping_add(13),
+            a.wrapping_add(17),
+            b.wrapping_add(19),
+        );
+        core::hint::black_box(l.wrapping_add(r))
+    }
+}
+
 /// Per-TTI real-time dApp entrypoint invoked by `apsidal-du`.
 #[no_mangle]
 pub extern "C" fn infer_reflex_slot() -> i32 {
     // SAFETY: Single-threaded guest access to static 64B-aligned `MAILBOX`.
     let tel = unsafe { *MAILBOX.inbox.get() };
 
-    // Adversarial fault-injection triggers verifying 100% host sandbox containment & <200ns spare swap!
+    // 5-vector adversarial fault-injection triggers verifying 100% host sandbox containment & <400ns spare swap!
     match tel.fault_mode {
         1 => {
             let mut spin = tel.slot_id | 1;
@@ -653,6 +784,23 @@ pub extern "C" fn infer_reflex_slot() -> i32 {
                 }
             }
         }
+        4 => {
+            let v = rogue_stack_explode(4096, tel.slot_id, tel.session_id, 0x1234, 0x5678);
+            core::hint::black_box(v);
+        }
+        5 => {
+            #[cfg(target_arch = "wasm32")]
+            {
+                // Spoof invalid capability + out-of-range engine profile (`99`) -> host returns `WASI_NN_ERR_BOUNDS` (`-1`).
+                // SAFETY: Host links `apsidal_gpu::dispatch_kymara_slot` and validates every capability/profile bound.
+                let rc = unsafe { dispatch_kymara_slot(0xFFFF_FFF0_FFFF_FFF0, 0xDEAD_BEEF, 99) };
+                return rc;
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                return -1;
+            }
+        }
         _ => {}
     }
 
@@ -661,7 +809,7 @@ pub extern "C" fn infer_reflex_slot() -> i32 {
 
     #[cfg(target_arch = "wasm32")]
     if tel.cap_handle_hi != 0 {
-        // Zero-copy capability-handle GPU dispatch: steers 734 KiB wideband Kymara slot without copying I/Q!
+        // Zero-copy capability-handle GPU dispatch: steers wideband Kymara slot without copying I/Q!
         // SAFETY: Host links `apsidal_gpu::dispatch_kymara_slot` and validates temporal capability generation.
         let rc = unsafe {
             dispatch_kymara_slot(

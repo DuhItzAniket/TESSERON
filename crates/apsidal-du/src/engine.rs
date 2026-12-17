@@ -136,7 +136,8 @@ impl ApsidalEngine {
         wasm_cfg.wasm_bulk_memory(true);
         wasm_cfg.wasm_multi_value(true);
         // Eliminate backtrace frame capture overhead and `Vec<Frame>` unwinding work on traps.
-        wasm_cfg.wasm_backtrace(false);
+        wasm_cfg.wasm_backtrace_max_frames(None);
+        wasm_cfg.max_wasm_stack(64 * 1024);
         wasm_cfg.parallel_compilation(true);
 
         if config.use_pooling_allocator {

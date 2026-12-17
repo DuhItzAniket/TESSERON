@@ -1,0 +1,6 @@
+truck_speed_mps,full_effective_ser_pct,full_resnet18_acc_pct,wo_kovara_effective_ser_pct,wo_kovara_resnet18_acc_pct
+5.0,10.526,77.692,6.167,82.238
+10.0,4.386,83.819,7.215,79.167
+15.0,2.587,84.444,7.561,80.347
+20.0,2.631,84.884,8.767,79.729
+25.0,2.180,83.571,11.210,76.429

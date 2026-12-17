@@ -34,11 +34,17 @@ pub use frames::{
     SensingCirEcho, TargetClass, NUM_DOPPLER_BINS, NUM_RANGE_BINS, SPEED_OF_LIGHT_MPS,
 };
 pub use fresnel_zevrik::{
-    predict_3d_fresnel_blockage, publish_kovara_spatial_to_zevrik, FresnelBlockageForecast,
+    itu_r_p526_knife_edge_loss_db, itu_r_p526_nu, itu_r_p526_oriented_box_diffraction_loss_db,
+    normal_cdf_f32, predict_3d_fresnel_blockage, publish_kovara_spatial_to_zevrik,
+    FresnelBlockageForecast,
 };
 pub use fusion_3d::{
-    compute_3d_crlb_rmse_bound_m, default_munich_4cell_3d_anchors, solve_3d_doppler_velocity,
-    solve_3d_multistatic_position, FusedEpochBatch, FusedTarget3d, GnbAnchor3d,
+    compute_3d_crlb_rmse_bound_m, compute_3d_fim_covariance_and_crlb,
+    default_munich_4cell_3d_anchors, solve_3d_bistatic_doppler_velocity,
+    solve_3d_bistatic_ellipsoidal_position, solve_3d_doppler_velocity,
+    solve_3d_multistatic_position, FusedEpochBatch, FusedTarget3d, GnbAnchor3d, IsacTopologyMode,
     KovaraMultiTargetTracker, MAX_COOP_CELLS, MAX_SPATIAL_TRACKS, MAX_TARGETS_PER_EPOCH,
 };
-pub use ingress_dsp::{NeuralMtiRangeDopplerDsp, SplitterMetrics, WaitFreeIsacSplitter};
+pub use ingress_dsp::{
+    estimate_ofdm_pilots_to_cir, NeuralMtiRangeDopplerDsp, SplitterMetrics, WaitFreeIsacSplitter,
+};

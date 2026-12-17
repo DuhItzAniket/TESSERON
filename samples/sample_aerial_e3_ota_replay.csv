@@ -1,2 +1,2 @@
-frames_replayed,cpis_processed,e3_ring_overwrites,detected_moving_targets,ingest_to_grant_p50_us,ingest_to_grant_p99_us
-1024,32,0,32,5.061,155.604
+source_kind,frames_replayed,cpis_processed,e3_ring_overwrites,detected_moving_targets,ingest_to_grant_p50_us,ingest_to_grant_p99_us
+e3trace_file,1024,32,0,32,3.822,156.161

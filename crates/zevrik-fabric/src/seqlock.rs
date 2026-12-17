@@ -8,12 +8,14 @@
 //! 3. Allows `Kymara` (Core A L1 PHY) and `Kovara` (Core C 3D ISAC) to update disjoint telemetry fields
 //!    of the same UE session concurrently without clobbering each other (`upsert_with`).
 
+#[cfg(not(loom))]
 use std::io;
+#[cfg(not(loom))]
 use std::path::Path;
-use std::sync::atomic::{fence, AtomicU64, Ordering};
 
-#[cfg(unix)]
+#[cfg(all(unix, not(loom)))]
 use crate::shm::ShmRegion;
+use crate::sync::{fence, spin_loop_hint, AtomicU64, Ordering};
 
 /// Maximum open-addressing linear probe distance before reporting table saturation.
 pub const MAX_LINEAR_PROBES: usize = 16;
@@ -204,7 +206,9 @@ pub struct ZevrikAtomicSlot {
     words: [AtomicU64; 7],
 }
 
+#[cfg(not(loom))]
 const _: () = assert!(core::mem::size_of::<ZevrikAtomicSlot>() == 64);
+#[cfg(not(loom))]
 const _: () = assert!(core::mem::align_of::<ZevrikAtomicSlot>() == 64);
 
 impl Default for ZevrikAtomicSlot {
@@ -215,7 +219,25 @@ impl Default for ZevrikAtomicSlot {
 
 impl ZevrikAtomicSlot {
     /// Creates a zeroed unoccupied 64-byte atomic slot.
+    #[cfg(not(loom))]
     pub const fn new() -> Self {
+        Self {
+            seq_gen: AtomicU64::new(0),
+            words: [
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+                AtomicU64::new(0),
+            ],
+        }
+    }
+
+    /// Creates a zeroed unoccupied atomic slot instrumented by Loom.
+    #[cfg(loom)]
+    pub fn new() -> Self {
         Self {
             seq_gen: AtomicU64::new(0),
             words: [
@@ -236,7 +258,7 @@ impl ZevrikAtomicSlot {
         self.seq_gen.load(Ordering::Acquire)
     }
 
-    /// Owner `session_id` (`0` if unclaimed).
+    /// Owner `session_id` (`0` if unclaimed). Write-once (`0 -> session_id`) over the table lifetime.
     #[inline]
     pub fn owner_session_id(&self) -> u64 {
         self.words[0].load(Ordering::Acquire)
@@ -258,34 +280,42 @@ impl ZevrikAtomicSlot {
         }
     }
 
-    /// Multi-writer atomic seqlock update (`0` heap allocations).
+    /// Multi-writer C++11/ARMv8-sound atomic seqlock update (`0` heap allocations).
     ///
-    /// Acquires exclusive writer turn via `CAS(even -> even + 1)`, passes the previous committed
-    /// state (if any) to `f`, writes the new 7-word snapshot, and commits `even + 2` (`Release`).
+    /// Formal weak-memory synchronization (Boehm, MSPC 2012 §4 "Fence-based Seqlock"):
+    /// 1. `CAS(g -> g + 1, AcqRel)` acquires the previous writer's `Release` commit on `seq_gen`
+    ///    so reading `words[1..7]` sees all prior writer mutations.
+    /// 2. `fence(Ordering::Release)` sequenced *after* `seq_gen = g + 1` and *before* `words[1..7].store(Relaxed)`
+    ///    synchronizes with the reader's `fence(Ordering::Acquire)` (sequenced *after* `words[1..7].load(Relaxed)`
+    ///    and *before* `g2 = seq_gen.load(Relaxed)`). Under C++20/Rust `[atomics.fences]`, if a reader observes
+    ///    any new `words[i]` written here, its `g2` load is guaranteed to observe `seq_gen >= g + 1 != g`,
+    ///    preventing store-store / load-load tearing on weakly-ordered ARM64 (NVIDIA Grace) and RISC-V.
+    /// 3. `words[0]` (`owner_session_id`) is write-once during `try_claim_session` and never rewritten here.
+    /// 4. `seq_gen.store(g + 2, Ordering::Release)` publishes all `words[1..7]` before `g + 2` becomes visible
+    ///    to the reader's initial `g1 = seq_gen.load(Ordering::Acquire)`.
     #[inline]
     pub fn write_with<F>(&self, session_id: u64, f: F) -> (ZevrikLinkState, u64)
     where
         F: FnOnce(Option<ZevrikLinkState>) -> ZevrikLinkState,
     {
-        // 1. Acquire writer lock on `seq_gen` by transitioning even `g` -> odd `g + 1`.
         let g = loop {
             let cur = self.seq_gen.load(Ordering::Relaxed);
             if (cur & 1) != 0 {
-                core::hint::spin_loop();
+                spin_loop_hint();
                 continue;
             }
             if self
                 .seq_gen
-                .compare_exchange_weak(cur, cur + 1, Ordering::Acquire, Ordering::Relaxed)
+                .compare_exchange_weak(cur, cur + 1, Ordering::AcqRel, Ordering::Relaxed)
                 .is_ok()
             {
                 break cur;
             }
-            core::hint::spin_loop();
+            spin_loop_hint();
         };
 
-        // Ensure no subsequent payload reads/writes reorder before the odd `seq_gen` store is visible.
-        fence(Ordering::AcqRel);
+        // Boehm MSPC 2012 Fence A: orders `seq_gen = g + 1` before all subsequent `words[1..7]` stores.
+        fence(Ordering::Release);
 
         let prev = if g == 0 {
             None
@@ -306,8 +336,7 @@ impl ZevrikAtomicSlot {
         next.session_id = session_id;
         let packed = next.pack_words();
 
-        // `words[0]` already equals `session_id`; store remaining 6 words with `Relaxed` inside fence.
-        self.words[0].store(packed[0], Ordering::Relaxed);
+        // `words[0]` is write-once (`session_id` established by `try_claim_session`); mutate only `words[1..7]`.
         self.words[1].store(packed[1], Ordering::Relaxed);
         self.words[2].store(packed[2], Ordering::Relaxed);
         self.words[3].store(packed[3], Ordering::Relaxed);
@@ -316,12 +345,11 @@ impl ZevrikAtomicSlot {
         self.words[6].store(packed[6], Ordering::Relaxed);
 
         let committed_gen = g + 2;
-        // `Release` store guarantees all 7 payload words are visible before `seq_gen` becomes even.
         self.seq_gen.store(committed_gen, Ordering::Release);
         (next, committed_gen)
     }
 
-    /// Wait-free / lock-free optimistic seqlock read (`0` memory writes, `< 50 ns` typical).
+    /// Wait-free / lock-free optimistic seqlock read (`0` memory writes, `0` data-race UB, `< 50 ns` typical).
     #[inline]
     pub fn read_consistent(
         &self,
@@ -333,7 +361,7 @@ impl ZevrikAtomicSlot {
                 return Ok(None);
             }
             if (g1 & 1) != 0 {
-                core::hint::spin_loop();
+                spin_loop_hint();
                 continue;
             }
 
@@ -347,13 +375,14 @@ impl ZevrikAtomicSlot {
                 self.words[6].load(Ordering::Relaxed),
             ];
 
-            // Prevent `seq_gen` validation load from hoisting above any payload load.
+            // Boehm MSPC 2012 Fence B: synchronizes with writer's `fence(Release)` if any `words[i]`
+            // observed a concurrent writer's store, forcing `g2` to observe `seq_gen >= g1 + 1`.
             fence(Ordering::Acquire);
             let g2 = self.seq_gen.load(Ordering::Relaxed);
             if g1 == g2 {
                 return Ok(Some((ZevrikLinkState::unpack_words(words), g1)));
             }
-            core::hint::spin_loop();
+            spin_loop_hint();
         }
         Err(SeqlockError::ReaderSpinExhausted)
     }
@@ -361,7 +390,7 @@ impl ZevrikAtomicSlot {
 
 enum TableBacking {
     Heap(Box<[ZevrikAtomicSlot]>),
-    #[cfg(unix)]
+    #[cfg(all(unix, not(loom)))]
     Shm {
         region: ShmRegion,
         capacity: usize,
@@ -402,7 +431,7 @@ impl ZevrikStateTable {
     }
 
     /// Maps a cross-process POSIX shared-memory seqlock table of `capacity` 64-byte slots.
-    #[cfg(unix)]
+    #[cfg(all(unix, not(loom)))]
     pub fn open_or_create_shm(
         path: impl AsRef<Path>,
         capacity: usize,
@@ -432,7 +461,7 @@ impl ZevrikStateTable {
     fn slots(&self) -> &[ZevrikAtomicSlot] {
         match &self.backing {
             TableBacking::Heap(slots) => slots,
-            #[cfg(unix)]
+            #[cfg(all(unix, not(loom)))]
             TableBacking::Shm { region, capacity } => {
                 // SAFETY: `region` is OS page-aligned (`>= 4096`, satisfying `align(64)`), mapped for
                 // `capacity * 64` bytes, and `ZevrikAtomicSlot` contains solely `[AtomicU64; 8]` for

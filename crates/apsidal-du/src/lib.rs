@@ -18,15 +18,16 @@ pub mod engine;
 pub mod pool;
 
 pub use apsidal_sdk::{
-    extract_q7_features, infer_joint_reflex, ApsidalGrantOutbox, ApsidalTelemetryInbox,
-    FaultInjectMode, APSIDAL_STATUS_GPU_HANDLE_DISPATCHED, APSIDAL_STATUS_PRE_BLOCKAGE_REFLEX,
-    APSIDAL_STATUS_SAFE_FALLBACK, APSIDAL_STATUS_VALID,
+    compute_fr2_tbs_bytes_nostd, extract_q7_features, infer_joint_reflex, ApsidalGrantOutbox,
+    ApsidalTelemetryInbox, FaultInjectMode, APSIDAL_STATUS_GPU_HANDLE_DISPATCHED,
+    APSIDAL_STATUS_PRE_BLOCKAGE_REFLEX, APSIDAL_STATUS_SAFE_FALLBACK, APSIDAL_STATUS_VALID,
 };
 pub use engine::{ApsidalEngine, ApsidalError, ApsidalSandboxConfig, EMBEDDED_REFLEX_DAPP_WASM};
 pub use pool::{
-    ApsidalFaultKind, ApsidalPoolMetrics, ApsidalSandboxPool, ApsidalTickOutcome,
-    GpuCapabilityDispatch,
+    validate_guest_linear_slice, ApsidalFaultKind, ApsidalPoolMetrics, ApsidalSandboxPool,
+    ApsidalTickOutcome, GpuCapabilityDispatch, WASI_NN_ERR_BOUNDS,
 };
+pub use wasmtime::Module as ApsidalModule;
 
 use zevrik_fabric::{
     tai_now_ns, ZevrikSlotHandle, ZevrikStateTable, GRANT_STATUS_SAFE_FALLBACK,
