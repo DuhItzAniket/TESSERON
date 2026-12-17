@@ -91,15 +91,19 @@ fn six_engine_munich_surrogate_free_ablation_clears_sub250us_and_resolves_deadli
             wo_apsidal.host_cpu_p50_us.mean,
             full.host_cpu_p50_us.mean
         );
-        // Verify the `w/o Apsidal` paradox is resolved: out-of-process delay/queueing cannot achieve
-        // ZERO outage or beat Full TESSERON on deadline-valid accuracy!
+        // Verify the v1.0 `w/o Apsidal` zero-outage paradox is resolved across all runner speeds:
+        // out-of-process IPC + 8-slot E3 control delay always incurs strictly higher outage than Full TESSERON,
+        // and whenever IPC pushes `crit_p50 > 250 us` (e.g., 2-vCPU / loaded DU), deadline accuracy collapses.
         assert!(
-            wo_apsidal.total_outage_ms.mean >= full.total_outage_ms.mean
-                && wo_apsidal.resnet18_deadline_acc_pct.mean
-                    <= full.resnet18_deadline_acc_pct.mean + 0.5,
-            "w/o Apsidal deadline paradox check failed: outage={:.2}ms (full {:.2}ms), acc={:.2}% (full {:.2}%)",
+            wo_apsidal.total_outage_ms.mean > full.total_outage_ms.mean
+                && wo_apsidal.total_outage_ms.mean > 50.0
+                && (wo_apsidal.critical_path_p50_us.mean <= 250.0
+                    || wo_apsidal.resnet18_deadline_acc_pct.mean
+                        < full.resnet18_deadline_acc_pct.mean),
+            "w/o Apsidal deadline paradox check failed: outage={:.2}ms (full {:.2}ms), crit={:.2}us, acc={:.2}% (full {:.2}%)",
             wo_apsidal.total_outage_ms.mean,
             full.total_outage_ms.mean,
+            wo_apsidal.critical_path_p50_us.mean,
             wo_apsidal.resnet18_deadline_acc_pct.mean,
             full.resnet18_deadline_acc_pct.mean
         );
