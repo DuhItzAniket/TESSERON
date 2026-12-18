@@ -1,0 +1,69 @@
+Generating SQLite file /content/drive/MyDrive/BorrowPHY/evidence/borrowphy_fp16_cudagraph.sqlite from /content/drive/MyDrive/BorrowPHY/evidence/borrowphy_fp16_cudagraph.nsys-rep
+Processing [/content/drive/MyDrive/BorrowPHY/evidence/borrowphy_fp16_cudagraph.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)      Med (ns)    Min (ns)    Max (ns)    StdDev (ns)                   Name                
+ --------  ---------------  ---------  ------------  ------------  ---------  -----------  ------------  ------------------------------------
+     77.7      235,937,417         19  12,417,758.8       3,941.0        569  235,723,138  54,075,875.5  cudaFree                            
+      7.5       22,687,617          2  11,343,808.5  11,343,808.5  3,054,143   19,633,474  11,723,357.4  cuLibraryLoadData                   
+      3.7       11,261,501         48     234,614.6       4,844.5      2,097    9,352,472   1,365,231.4  cudaLaunchKernel                    
+      3.5       10,504,292        400      26,260.7      25,062.0     23,292       80,603       4,400.7  cudaGraphLaunch_v10000              
+      3.3        9,930,989        408      24,340.7       8,809.0      2,297       89,310      25,431.0  cudaEventSynchronize                
+      2.8        8,482,798          1   8,482,798.0   8,482,798.0  8,482,798    8,482,798           0.0  cudaMallocAsync_v11020              
+      0.4        1,066,660          8     133,332.5       5,780.0      4,076    1,025,489     360,490.6  cudaHostAlloc                       
+      0.2          660,731          4     165,182.8     162,343.5    104,311      231,733      53,407.0  cudaGraphInstantiateWithFlags_v11040
+      0.2          553,771          3     184,590.3     182,387.0    169,812      201,572      15,994.2  cuModuleLoadFatBinary               
+      0.1          412,090          8      51,511.3       4,852.0      4,240      373,436     130,095.6  cudaFreeHost                        
+      0.1          402,230        421         955.4         793.0        730       12,005         901.7  cudaEventRecord                     
+      0.1          363,977         48       7,582.9         162.0        131      165,251      26,199.2  cudaMemcpyAsync                     
+      0.1          310,152         80       3,876.9       4,216.5      1,496       14,286       2,163.8  cuLaunchKernelEx                    
+      0.1          169,988         12      14,165.7       4,482.0      1,305      119,930      33,483.4  cudaStreamSynchronize               
+      0.1          168,619         14      12,044.2       3,947.0      2,325      110,721      28,467.0  cudaMalloc                          
+      0.0          112,104          3      37,368.0      37,943.0     24,251       49,910      12,839.2  cuModuleUnload                      
+      0.0           99,627        113         881.7         546.0        477        4,115         725.8  cudaEventCreateWithFlags            
+      0.0           94,129        440         213.9         171.0        106        3,975         207.7  cuGetProcAddress_v2                 
+      0.0           83,645          6      13,940.8       7,473.0      2,779       48,388      17,573.4  cudaStreamCreate                    
+      0.0           81,395          4      20,348.8      19,298.5     18,420       24,378       2,718.1  cudaGraphExecDestroy_v10000         
+      0.0           66,363        113         587.3         486.0        385        4,495         476.0  cudaEventDestroy                    
+      0.0           59,458          9       6,606.4       6,019.0      3,557       13,708       3,164.2  cudaStreamDestroy                   
+      0.0           57,486         16       3,592.9         174.0        125       29,745       8,213.6  cudaMemsetAsync                     
+      0.0           53,402          1      53,402.0      53,402.0     53,402       53,402           0.0  cudaMemGetInfo                      
+      0.0           28,431          4       7,107.8       6,706.0      6,353        8,666       1,055.6  cudaGraphDestroy_v10000             
+      0.0           24,959          3       8,319.7       9,134.0      5,898        9,927       2,134.4  cudaStreamCreateWithFlags           
+      0.0           18,770         13       1,443.8         867.0        815        3,903       1,014.2  cudaStreamWaitEvent                 
+      0.0           12,762          3       4,254.0       1,968.0      1,836        8,958       4,074.3  cudaDeviceSynchronize               
+      0.0           10,311         48         214.8         177.5        133          630         115.5  cuKernelGetName                     
+      0.0            9,356          4       2,339.0       1,985.5      1,749        3,636         872.5  cudaStreamBeginCapture_v10000       
+      0.0            9,015         12         751.3         715.0        266        1,895         511.6  cudaStreamIsCapturing_v10000        
+      0.0            8,848          1       8,848.0       8,848.0      8,848        8,848           0.0  cudaFreeAsync_v11020                
+      0.0            6,832          4       1,708.0       1,519.5      1,445        2,348         431.7  cudaStreamEndCapture_v10000         
+      0.0            3,111          3       1,037.0         691.0        500        1,920         770.6  cuLibraryGetKernel                  
+      0.0            2,305          1       2,305.0       2,305.0      2,305        2,305           0.0  cuInit                              
+      0.0            1,696          5         339.2         236.0        153          899         316.0  cuModuleGetLoadingMode              
+      0.0              727          4         181.8         180.0        126          241          47.0  cuStreamGetGreenCtx                 
+      0.0              378          1         378.0         378.0        378          378           0.0  cudaGetDeviceProperties_v12000      
+
+Processing [/content/drive/MyDrive/BorrowPHY/evidence/borrowphy_fp16_cudagraph.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     66.1       29,501,099      3,232   9,127.8   9,056.0     7,360    16,480      1,119.3  sm80_xmma_fprop_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize64x32x64_stage5_warps…
+     17.3        7,710,610      1,616   4,771.4   4,688.0     3,487     7,168        673.0  void cuScale::scale<__half, __half, (bool)1, (cuScale::Mode)1, (bool)0, (bool)0, (bool)1, (unsigned…
+      6.0        2,699,653        404   6,682.3   6,624.0     4,320     9,632        676.3  sm80_xmma_gemm_f16f16_f16f16_f16_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x16_execute_k…
+      4.5        2,025,377        404   5,013.3   4,624.0     4,032     8,000        854.7  sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_sta…
+      3.3        1,494,243        404   3,698.6   3,680.0     2,528     6,272        618.0  void genericReformat::copyPackedKernel<__half, __half, (bool)1, (bool)1, genericReformat::IdentityC…
+      2.7        1,202,975        404   2,977.7   2,848.0     2,560     4,672        333.3  void genericReformat::copyPackedKernel<__half, __half, (bool)1, (bool)1, genericReformat::ArrayN<(i…
+
+Processing [/content/drive/MyDrive/BorrowPHY/evidence/borrowphy_fp16_cudagraph.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     49.9        1,056,801    405   2,609.4   2,752.0     1,888    53,952      2,605.3  [CUDA memcpy Host-to-Device]
+     49.7        1,052,256    404   2,604.6   2,528.0     2,464     4,160        250.9  [CUDA memcpy Device-to-Host]
+      0.4            8,416      3   2,805.3   2,720.0     2,688     3,008        176.2  [CUDA memset]               
+

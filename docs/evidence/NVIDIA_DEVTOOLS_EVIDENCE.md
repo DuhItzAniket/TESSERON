@@ -1,16 +1,55 @@
-# TESSERON v2.0.0 — NVIDIA DevTools & Unified 5-Repository Hardware Evidence Pack
+# TESSERON v2.0.0 — Complete NVIDIA DevTools Screenshot Proof Gallery & Hardware Evidence Pack
 
-![TESSERON NVIDIA DevTools & Formal Verification Proof Card](nvidia_devtools_proof_card.svg)
-
-This directory archives the verbatim **NVIDIA DevTools** (`nvidia-smi`, `nvcc`, `trtexec`, `nsys`, `ncu`, **NVIDIA Sionna 2.2.1**) hardware attestations and cross-repository verification ledger underpinning the **TESSERON** unified 5-repository 6G AI-RAN stack.
+This directory is the unified, self-contained **NVIDIA DevTools & Formal Verification Screenshot Proof Gallery** for **TESSERON v2.0.0** and its four production-hardened companion repositories (**`BorrowPHY v3.0.1`**, **`Ferricage v2.0.0`**, **`GlintSDF v1.0.0`**, and **`PithRoute v2.0.1`**). Every PNG proof card and raw `.txt` profiler log below is mirrored directly in this repository and archived in Google Drive (`TESSERON/docs/devtools_screenshots/`).
 
 > **Scientific Honesty & Scope Separation:**
-> - **Tier 1 (Real NVIDIA A100 GPU DevTools Proofs)** were executed on live **NVIDIA A100-SXM4-40GB** and **A100-SXM4-80GB** GPUs (`Driver 580.82.07`, `CUDA 13.0 V13.0.88`, `TensorRT 11.5.0.63`, `Nsight Systems 2025.3.1.0`, `Nsight Compute 2025.3.1.0`, `Sionna 2.2.1`) across the four vertical engine repositories (`BorrowPHY v3.0.1`, `Ferricage v2.0.0`, `GlintSDF v1.0.0`, `PithRoute v2.0.1`).
-> - **Tier 2 (Unified End-to-End Closed-Loop TESSERON v2.0 FR2 $\mu=2$ Evaluation)** executes deterministically on CPU/Linux (`Host CPU` latency measured live via `CLOCK_MONOTONIC` TAI alongside separate, explicitly disclosed GPU TensorRT stage timings) and reproduces end-to-end on NVIDIA L4/A100 GPUs via [`notebooks/tesseron_colab_l4_a100_hil.ipynb`](../../notebooks/tesseron_colab_l4_a100_hil.ipynb).
+> - **Tier 1 (Real NVIDIA A100-SXM4 GPU DevTools Proofs)** were captured on live **NVIDIA A100-SXM4-40GB** and **A100-SXM4-80GB** GPUs (`Driver 580.82.07`, `CUDA 13.0 V13.0.88`, `TensorRT 11.5.0.63`, `Nsight Systems 2025.3.1.0`, `Nsight Compute 2025.3.1.0`, `NVIDIA Sionna 2.2.1`).
+> - **Tier 2 (Unified End-to-End TESSERON v2.0 FR2 $\mu = 2$ Proofs)** capture live **Miri Tree Borrows**, **Loom**, **RustSec `0`-CVE CI**, and the official **`N = 50` Monte Carlo Release LTO** closed-loop evaluation.
+> - **Live L4/A100 Colab Capture:** Run **[`notebooks/tesseron_colab_l4_a100_hil.ipynb`](../../notebooks/tesseron_colab_l4_a100_hil.ipynb)** in Google Colab to automatically capture fresh live `nvidia-smi`, `trtexec` (`132-RB` FR2), `nsys`, and `Sionna 2.2.1` PNG screenshots straight into Google Drive (`TESSERON/docs/devtools_screenshots/`).
 
 ---
 
-## 1. Verbatim NVIDIA A100 DevTools Inventory (Captured 2026-12-17 UTC)
+## 1. TESSERON v2.0.0 Unified Proof Cards
+
+### 1.1 Unified NVIDIA DevTools & 5-Repository Summary Card
+![TESSERON NVIDIA DevTools & Formal Verification Proof Card](nvidia_devtools_proof_card.png)
+
+### 1.2 Formal Verification (Loom + Miri Tree Borrows), RustSec `0`-CVE Audit & 4/4 CI Proof
+![TESSERON Formal Verification & 4/4 CI Proof](tesseron_formal_verification_proof.png)
+
+### 1.3 Official `N = 50` Monte Carlo FR2 $\mu = 2$ (`132 RB`) Surrogate-Free Benchmark Proof
+![TESSERON Official 50-Seed FR2 Benchmark Proof](tesseron_50seed_benchmark_proof.png)
+
+---
+
+## 2. Mirrored Companion NVIDIA A100 DevTools Screenshot Proofs
+
+### 2.1 `BorrowPHY v3.0.1` → `Kymara` (Class-A Neural PHY · A100-SXM4-40GB)
+- Raw profiler logs: [`devtools_hardware_attestation.txt`](companion_proofs/borrowphy/devtools_hardware_attestation.txt) · [`nsys_fp16_cudagraph_stats.txt`](companion_proofs/borrowphy/nsys_fp16_cudagraph_stats.txt) · [`trtexec_fp16_cudagraph_profile.txt`](companion_proofs/borrowphy/trtexec_fp16_cudagraph_profile.txt)
+
+![BorrowPHY A100 Hardware Attestation](companion_proofs/borrowphy/devtools_hardware_attestation.png)
+![BorrowPHY Nsight Systems A100 CUDA Graph Proof](companion_proofs/borrowphy/nsys_a100_cudagraph_proof.png)
+![BorrowPHY Nsight Systems TF32 vs FP16 DMA Proof](companion_proofs/borrowphy/nsys_a100_tf32_vs_fp16_proof.png)
+
+### 2.2 `Ferricage v2.0.0` → `Apsidal` (Class-B Wasm DU Sandbox · A100-SXM4-80GB + Sionna 2.2.1)
+![Ferricage A100 nvidia-smi Hardware Proof](companion_proofs/ferricage/01_nvidia_smi_hardware_proof.png)
+![Ferricage NVIDIA Sionna LDPC5G Environment Proof](companion_proofs/ferricage/02_nvidia_sionna_ldpc_env_proof.png)
+![Ferricage Sionna LDPC5G Results Card](companion_proofs/ferricage/03_sionna_ldpc_bler_results_card.png)
+
+### 2.3 `GlintSDF v1.0.0` → `Kovara` (Class-C 3D ISAC · A100-SXM4-80GB + Sionna RT 2.2.1 + `nsys 2025.3`)
+- Raw profiler logs: [`gpu_env_proof.txt`](companion_proofs/glintsdf/gpu_env_proof.txt) · [`nsys_stats_summary.txt`](companion_proofs/glintsdf/nsys_stats_summary.txt)
+
+![GlintSDF Sionna RT Munich 3D Scene](companion_proofs/glintsdf/munich_3d_raytraced.png)
+![GlintSDF Sionna RT Etoile 3D Zero-Shot Scene](companion_proofs/glintsdf/etoile_3d_raytraced.png)
+
+### 2.4 `PithRoute v2.0.1` → `Oktara` (Class-D Dual-Plane Semantic UPF · A100-SXM4-40GB + Sionna 2.2.1 + `nsys 2025.3`)
+- Raw profiler logs: [`nvidia_devtools_inventory.txt`](companion_proofs/pithroute/nvidia_devtools_inventory.txt) · [`nsys_profile_stats.txt`](companion_proofs/pithroute/nsys_profile_stats.txt)
+
+![PithRoute NVIDIA DevTools & Nsight Systems Proof](companion_proofs/pithroute/nvidia_devtools_proof.png)
+
+---
+
+## 3. Verbatim NVIDIA A100 DevTools Toolchain Inventory
 
 ```text
 === nvidia-smi (A100-SXM4-40GB / BorrowPHY v3.0.1 & PithRoute v2.0.1) ===
@@ -23,26 +62,11 @@ GPU 0: NVIDIA A100-SXM4-80GB (81920 MiB, P0, ECC 0)
 
 === nvcc --version ===
 Cuda compilation tools, release 13.0, V13.0.88
-Build cuda_13.0.r13.0/compiler.36424714_0
 
 === trtexec --version ===
 11.5.0.63
 
-=== nsys --version ===
+=== nsys --version / ncu --version ===
 NVIDIA Nsight Systems version 2025.3.1.0
-
-=== ncu --version ===
 NVIDIA (R) Nsight Compute Command Line Profiler Version 2025.3.1.0 (build 36398880)
 ```
-
----
-
-## 2. Five-Repository Verified Hardware & Formal Proof Ledger
-
-| Repository & Release | TESSERON Engine | Hardware / Toolchain | Headline Verified DevTools / Formal Proof | Companion Evidence Link |
-| :--- | :--- | :--- | :--- | :--- |
-| **[`BorrowPHY v3.0.1`](https://github.com/DuhItzAniket/BorrowPHY)** | `Kymara` (Class A L1 PHY) | A100-SXM4-40GB · CUDA 13.0 · TRT 11.5 · `nsys`/`ncu` 2025.3 | **`92.5 µs` P50 / `102.8 µs` Max** CUDA Graph (`6 RB`), **`105.7 µs`** full safe L1 (`eCPRI BFP9 + Graph + HARQ + LDPC + CRC-24A`), **`8,045 → 400`** `nsys` driver calls (`20.1×` fewer), **140k-block** 4-RX MIMO OOD BLER (`89.6×` lower at `50 m/s`), `32.0×` faster than Sionna GPU LMMSE, `3.84%` unsafe TCB. | [`BorrowPHY/docs/evidence`](https://github.com/DuhItzAniket/BorrowPHY/tree/main/docs/evidence) |
-| **[`Ferricage v2.0.0`](https://github.com/DuhItzAniket/Ferricage)** | `Apsidal` (Class B Wasm DU) | A100-SXM4-80GB · Sionna 2.2.1 · `Wasmtime 51.0.1` · Linux RT | **`1.50 ± 0.24 µs` P99** SIMD128 (`177` `v128` ops) vs. WASI-P2 WIT (`2.64 µs`) and **C++20 `-O3` Docker TCP xApp (`4,236.8 µs` P99 = `2,825×` slower)**; **`344 ns`** hot-spare swap across 5 rogue attacks (`0` RT allocs/syscalls); **`123 ns`** RCU swap; `100`-UE `1.65 µs` P99 (`ru_nivcsw: 633 → 1`); **573,440** A100 LDPC5G codewords. | [`Ferricage/benchmarks`](https://github.com/DuhItzAniket/Ferricage/tree/main/benchmarks) |
-| **[`GlintSDF v1.0.0`](https://github.com/DuhItzAniket/GlintSDF)** | `Kovara` (Class C 3D ISAC) | A100-SXM4-80GB · Sionna RT 2.2.1 · `nsys 2025.3` | **`0.35 µs` P50** (`0` drops) comm isolation under `25×` sensing storms vs. `15.5 ms` P99 `Mutex`; **`89.5%` Munich / `85.5%` zero-shot Étoile** (`60 KiB` `16×16` Micro-Doppler CNN vs. `57.8%` heuristic); **`nsys` launch-wall proof** (`44.4 µs` GPU compute vs. `~106 µs` eager CUDA launches). | [`GlintSDF/docs/evidence`](https://github.com/DuhItzAniket/GlintSDF/tree/main/docs/evidence) |
-| **[`PithRoute v2.0.1`](https://github.com/DuhItzAniket/PithRoute)** | `Oktara` (Class D Semantic UPF) | A100-SXM4-40GB · Sionna 2.2.1 · `nsys 2025.3` (`5,503` kernels) | **TR 38.901 TDL-C OFDM**: INT8 Lagrangian R-D + BatchNorm mean-shift achieves **`4.9×` accuracy over FP16 IP+HARQ at `12 dB`** (`51.8%` BW saved), **`53.9×` lower P99**, **`+41.0 pp` at `3 dB`**, `18.51 µs` P50 / `12.20 Gbps` at 100 sessions, `0` allocs over 500 GTP-U/PFCP packets. | [`PithRoute/docs/devtools_proof`](https://github.com/DuhItzAniket/PithRoute/tree/main/docs/devtools_proof) |
-| **[`TESSERON v2.0.0`](https://github.com/DuhItzAniket/TESSERON)** | Full Closed-Loop 6-Engine Stack (`+ Zevrik & Collima`) | Rust `1.100` · `Wasmtime 51.0.2` · **Miri Tree Borrows** · **Loom** · **`rustsec/audit-check@v2`** | Surrogate-free **FR2 `28 GHz` $\mu=2$ (`132 RB`, `250 µs` slot)** 50-seed Monte Carlo 6-way knockout ablation (`95%` Bootstrap CIs), `0` Miri UB, `0` Loom failures, `0` CVEs, `0` RT heap allocs, and turnkey Colab L4/A100 DevTools runner. | [`notebooks/tesseron_colab_l4_a100_hil.ipynb`](../../notebooks/tesseron_colab_l4_a100_hil.ipynb) |

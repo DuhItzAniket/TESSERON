@@ -1,0 +1,210 @@
+OFDM Nsight run: McsEntry(mcs_index=12, modulation_name='16-QAM', bits_per_symbol=4, code_rate=0.5, min_snr_db=7.5) BER: 0.0
+Collecting data...
+Generating '/tmp/nsys-report-f403.qdstrm'
+[1/8] [0%                          ] pithroute_ofdm_profile.nsys-rep[1/8] [0%                          ] pithroute_ofdm_profile.nsys-rep[1/8] [11%                         ] pithroute_ofdm_profile.nsys-rep[1/8] [==21%                       ] pithroute_ofdm_profile.nsys-rep[1/8] [=====32%                    ] pithroute_ofdm_profile.nsys-rep[1/8] [=========46%                ] pithroute_ofdm_profile.nsys-rep[1/8] [=============58%            ] pithroute_ofdm_profile.nsys-rep[1/8] [========================100%] pithroute_ofdm_profile.nsys-rep[1/8] [========================100%] pithroute_ofdm_profile.nsys-rep
+[2/8] [0%                          ] pithroute_ofdm_profile.sqlite[2/8] [1%                          ] pithroute_ofdm_profile.sqlite[2/8] [2%                          ] pithroute_ofdm_profile.sqlite[2/8] [3%                          ] pithroute_ofdm_profile.sqlite[2/8] [4%                          ] pithroute_ofdm_profile.sqlite[2/8] [5%                          ] pithroute_ofdm_profile.sqlite[2/8] [6%                          ] pithroute_ofdm_profile.sqlite[2/8] [7%                          ] pithroute_ofdm_profile.sqlite[2/8] [8%                          ] pithroute_ofdm_profile.sqlite[2/8] [9%                          ] pithroute_ofdm_profile.sqlite[2/8] [10%                         ] pithroute_ofdm_profile.sqlite[2/8] [11%                         ] pithroute_ofdm_profile.sqlite[2/8] [12%                         ] pithroute_ofdm_profile.sqlite[2/8] [13%                         ] pithroute_ofdm_profile.sqlite[2/8] [14%                         ] pithroute_ofdm_profile.sqlite[2/8] [=15%                        ] pithroute_ofdm_profile.sqlite[2/8] [=16%                        ] pithroute_ofdm_profile.sqlite[2/8] [=17%                        ] pithroute_ofdm_profile.sqlite[2/8] [==18%                       ] pithroute_ofdm_profile.sqlite[2/8] [==19%                       ] pithroute_ofdm_profile.sqlite[2/8] [==20%                       ] pithroute_ofdm_profile.sqlite[2/8] [==21%                       ] pithroute_ofdm_profile.sqlite[2/8] [===22%                      ] pithroute_ofdm_profile.sqlite[2/8] [===23%                      ] pithroute_ofdm_profile.sqlite[2/8] [===24%                      ] pithroute_ofdm_profile.sqlite[2/8] [====25%                     ] pithroute_ofdm_profile.sqlite[2/8] [====26%                     ] pithroute_ofdm_profile.sqlite[2/8] [====27%                     ] pithroute_ofdm_profile.sqlite[2/8] [====28%                     ] pithroute_ofdm_profile.sqlite[2/8] [=====29%                    ] pithroute_ofdm_profile.sqlite[2/8] [=====30%                    ] pithroute_ofdm_profile.sqlite[2/8] [=====31%                    ] pithroute_ofdm_profile.sqlite[2/8] [=====32%                    ] pithroute_ofdm_profile.sqlite[2/8] [======33%                   ] pithroute_ofdm_profile.sqlite[2/8] [======34%                   ] pithroute_ofdm_profile.sqlite[2/8] [======35%                   ] pithroute_ofdm_profile.sqlite[2/8] [=======36%                  ] pithroute_ofdm_profile.sqlite[2/8] [=======37%                  ] pithroute_ofdm_profile.sqlite[2/8] [=======38%                  ] pithroute_ofdm_profile.sqlite[2/8] [=======39%                  ] pithroute_ofdm_profile.sqlite[2/8] [========40%                 ] pithroute_ofdm_profile.sqlite[2/8] [========41%                 ] pithroute_ofdm_profile.sqlite[2/8] [========42%                 ] pithroute_ofdm_profile.sqlite[2/8] [=========43%                ] pithroute_ofdm_profile.sqlite[2/8] [=========44%                ] pithroute_ofdm_profile.sqlite[2/8] [=========45%                ] pithroute_ofdm_profile.sqlite[2/8] [=========46%                ] pithroute_ofdm_profile.sqlite[2/8] [==========47%               ] pithroute_ofdm_profile.sqlite[2/8] [==========48%               ] pithroute_ofdm_profile.sqlite[2/8] [==========49%               ] pithroute_ofdm_profile.sqlite[2/8] [===========50%              ] pithroute_ofdm_profile.sqlite[2/8] [===========51%              ] pithroute_ofdm_profile.sqlite[2/8] [===========52%              ] pithroute_ofdm_profile.sqlite[2/8] [===========53%              ] pithroute_ofdm_profile.sqlite[2/8] [============54%             ] pithroute_ofdm_profile.sqlite[2/8] [============55%             ] pithroute_ofdm_profile.sqlite[2/8] [============56%             ] pithroute_ofdm_profile.sqlite[2/8] [============57%             ] pithroute_ofdm_profile.sqlite[2/8] [=============58%            ] pithroute_ofdm_profile.sqlite[2/8] [=============59%            ] pithroute_ofdm_profile.sqlite[2/8] [=============60%            ] pithroute_ofdm_profile.sqlite[2/8] [==============61%           ] pithroute_ofdm_profile.sqlite[2/8] [==============62%           ] pithroute_ofdm_profile.sqlite[2/8] [==============63%           ] pithroute_ofdm_profile.sqlite[2/8] [==============64%           ] pithroute_ofdm_profile.sqlite[2/8] [===============65%          ] pithroute_ofdm_profile.sqlite[2/8] [===============66%          ] pithroute_ofdm_profile.sqlite[2/8] [===============67%          ] pithroute_ofdm_profile.sqlite[2/8] [================68%         ] pithroute_ofdm_profile.sqlite[2/8] [================69%         ] pithroute_ofdm_profile.sqlite[2/8] [================70%         ] pithroute_ofdm_profile.sqlite[2/8] [================71%         ] pithroute_ofdm_profile.sqlite[2/8] [=================72%        ] pithroute_ofdm_profile.sqlite[2/8] [=================73%        ] pithroute_ofdm_profile.sqlite[2/8] [=================74%        ] pithroute_ofdm_profile.sqlite[2/8] [==================75%       ] pithroute_ofdm_profile.sqlite[2/8] [==================76%       ] pithroute_ofdm_profile.sqlite[2/8] [==================77%       ] pithroute_ofdm_profile.sqlite[2/8] [==================78%       ] pithroute_ofdm_profile.sqlite[2/8] [===================79%      ] pithroute_ofdm_profile.sqlite[2/8] [===================80%      ] pithroute_ofdm_profile.sqlite[2/8] [===================81%      ] pithroute_ofdm_profile.sqlite[2/8] [===================82%      ] pithroute_ofdm_profile.sqlite[2/8] [====================83%     ] pithroute_ofdm_profile.sqlite[2/8] [====================84%     ] pithroute_ofdm_profile.sqlite[2/8] [====================85%     ] pithroute_ofdm_profile.sqlite[2/8] [=====================86%    ] pithroute_ofdm_profile.sqlite[2/8] [=====================87%    ] pithroute_ofdm_profile.sqlite[2/8] [=====================88%    ] pithroute_ofdm_profile.sqlite[2/8] [=====================89%    ] pithroute_ofdm_profile.sqlite[2/8] [======================90%   ] pithroute_ofdm_profile.sqlite[2/8] [======================91%   ] pithroute_ofdm_profile.sqlite[2/8] [======================92%   ] pithroute_ofdm_profile.sqlite[2/8] [=======================93%  ] pithroute_ofdm_profile.sqlite[2/8] [=======================94%  ] pithroute_ofdm_profile.sqlite[2/8] [=======================95%  ] pithroute_ofdm_profile.sqlite[2/8] [=======================96%  ] pithroute_ofdm_profile.sqlite[2/8] [========================97% ] pithroute_ofdm_profile.sqlite[2/8] [========================98% ] pithroute_ofdm_profile.sqlite[2/8] [========================99% ] pithroute_ofdm_profile.sqlite[2/8] [========================100%] pithroute_ofdm_profile.sqlite[2/8] [========================100%] pithroute_ofdm_profile.sqlite
+[3/8] Executing 'nvtx_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)   Style                Range             
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  -------  -------------------------------
+     56.4          170,072          2  85,036.0  85,036.0    59,022   111,050     36,789.4  PushPop  CCCL:cub::DeviceSelect::Flagged
+     43.6          131,621          2  65,810.5  65,810.5    14,393   117,228     72,715.3  PushPop  CCCL:cub::DeviceReduce::Sum    
+
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls     Avg (ns)         Med (ns)        Min (ns)       Max (ns)       StdDev (ns)             Name         
+ --------  ---------------  ---------  ---------------  ---------------  -------------  -------------  ---------------  ----------------------
+     65.7   17,833,422,556          4  4,458,355,639.0  5,944,346,235.0        164,947  5,944,565,139  2,972,127,132.2  pthread_cond_wait     
+     15.5    4,218,981,221         57     74,017,214.4    100,166,477.0          3,111    310,364,989     52,186,328.3  poll                  
+     14.7    4,000,025,255          1  4,000,025,255.0  4,000,025,255.0  4,000,025,255  4,000,025,255              0.0  pthread_cond_timedwait
+      1.2      336,483,742          1    336,483,742.0    336,483,742.0    336,483,742    336,483,742              0.0  sem_clockwait         
+      1.0      283,988,048      5,253         54,062.1          4,303.0          1,000    142,325,931      2,027,822.8  read                  
+      1.0      276,137,341        823        335,525.3         13,687.0          1,098     32,544,314      1,324,691.1  ioctl                 
+      0.2       64,826,394     15,309          4,234.5          2,917.0          1,016         68,983          4,208.3  stat64                
+      0.2       50,768,019      7,028          7,223.7          6,571.5          1,469        141,939          4,986.7  open64                
+      0.1       31,206,195     20,986          1,487.0          1,453.0          1,000         22,215            657.2  lstat64               
+      0.0       10,650,080      4,258          2,501.2          2,227.0          1,010         30,691          1,637.2  close                 
+      0.0        8,721,215          8      1,090,151.9          7,591.5          2,259      8,678,644      3,066,215.1  pipe2                 
+      0.0        7,357,750      5,074          1,450.1          1,317.0          1,000         39,036          1,033.8  fstat64               
+      0.0        5,189,293        200         25,946.5         12,708.5          3,431      2,232,631        157,419.3  mmap64                
+      0.0        5,081,012          1      5,081,012.0      5,081,012.0      5,081,012      5,081,012              0.0  nanosleep             
+      0.0        2,004,361         13        154,181.6         69,387.0         62,730        738,823        213,772.6  sleep                 
+      0.0        1,373,318         15         91,554.5         96,185.0         33,943        142,757         34,843.2  sem_timedwait         
+      0.0          696,484         82          8,493.7          3,961.5          1,021         42,057          9,314.9  stat                  
+      0.0          660,404         36         18,344.6         12,792.0          1,340         94,066         17,521.2  write                 
+      0.0          639,546         38         16,830.2         13,340.5          6,472         50,836          8,242.7  munmap                
+      0.0          544,444         67          8,126.0          3,590.0          1,223         39,832          9,564.2  fopen                 
+      0.0          544,097         46         11,828.2          8,914.5          2,973         75,175         12,485.6  mmap                  
+      0.0          503,128        166          3,030.9          1,268.0          1,000         39,476          5,065.6  pthread_cond_signal   
+      0.0          419,976         21         19,998.9         11,089.0          1,065         75,695         17,789.1  fgets                 
+      0.0          394,268          1        394,268.0        394,268.0        394,268        394,268              0.0  sem_wait              
+      0.0          344,694         47          7,333.9          4,833.0          1,573         37,041          6,286.9  open                  
+      0.0          235,111          1        235,111.0        235,111.0        235,111        235,111              0.0  posix_spawn           
+      0.0          226,089          3         75,363.0         79,401.0         65,141         81,547          8,917.3  pthread_create        
+      0.0          221,355         53          4,176.5          1,487.0          1,010         32,158          5,942.1  fclose                
+      0.0          117,283         54          2,171.9          1,407.0          1,000         11,359          2,238.1  fcntl                 
+      0.0           69,235          3         23,078.3         23,697.0         11,372         34,166         11,409.6  waitpid               
+      0.0           49,318         21          2,348.5          2,594.0          1,034          3,561            894.0  fstat                 
+      0.0           48,656          6          8,109.3          2,540.0          1,964         20,168          9,024.2  fopen64               
+      0.0           34,213          2         17,106.5         17,106.5         16,611         17,602            700.7  socket                
+      0.0           17,410          2          8,705.0          8,705.0          8,502          8,908            287.1  close_range           
+      0.0           16,828          9          1,869.8          1,778.0          1,513          2,327            313.4  fflush                
+      0.0           13,802          6          2,300.3          1,172.5          1,110          7,750          2,672.9  pthread_cond_broadcast
+      0.0           13,503          1         13,503.0         13,503.0         13,503         13,503              0.0  connect               
+      0.0            9,086          5          1,817.2          1,738.0          1,428          2,619            484.3  fdopen                
+      0.0            6,064          2          3,032.0          3,032.0          2,265          3,799          1,084.7  fwrite                
+      0.0            4,856          3          1,618.7          1,405.0          1,048          2,403            702.3  sigaction             
+      0.0            3,242          2          1,621.0          1,621.0          1,118          2,124            711.3  fcntl64               
+      0.0            2,950          1          2,950.0          2,950.0          2,950          2,950              0.0  bind                  
+      0.0            2,345          2          1,172.5          1,172.5          1,093          1,252            112.4  pthread_mutex_trylock 
+      0.0            2,292          2          1,146.0          1,146.0          1,096          1,196             70.7  dup2                  
+      0.0            2,169          1          2,169.0          2,169.0          2,169          2,169              0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)    Max (ns)   StdDev (ns)                   Name                  
+ --------  ---------------  ---------  -----------  -----------  ---------  ----------  -----------  ---------------------------------------
+     58.1      360,184,525         39  9,235,500.6  8,724,284.0  1,007,365  40,586,324  8,011,936.5  cuLibraryLoadData                      
+     39.9      247,138,541      5,503     44,909.8      6,964.0      5,002  28,361,385    598,934.1  cudaLaunchKernel                       
+      0.5        3,169,207        107     29,618.8     21,626.0      5,102     149,239     26,405.2  cudaMemcpyAsync                        
+      0.4        2,660,494         15    177,366.3    194,944.0      5,503     335,741    115,354.7  cudaMalloc                             
+      0.2        1,188,920          3    396,306.7     27,611.0     25,209   1,136,100    640,680.9  cudaHostAlloc                          
+      0.2        1,093,235      5,503        198.7        149.0         97      22,142        332.5  cuKernelGetName                        
+      0.2        1,010,405         73     13,841.2     12,922.0      7,922      22,108      4,487.4  cudaStreamSynchronize                  
+      0.2          996,377          4    249,094.3    252,034.0    236,797     255,512      8,469.9  cuModuleLoadData                       
+      0.2          993,039        117      8,487.5      7,071.0      5,616      73,549      6,994.6  cuLaunchKernel                         
+      0.1          409,151          7     58,450.1     23,249.0      1,257     253,253     89,329.8  cudaFree                               
+      0.0          275,007      1,320        208.3        172.0        110         996        106.4  cuGetProcAddress_v2                    
+      0.0          238,224         91      2,617.8      1,558.0        497      17,517      2,988.1  cuLibraryGetKernel                     
+      0.0          207,076         76      2,724.7      2,173.5        599      23,783      2,824.4  cudaStreamIsCapturing_v10000           
+      0.0           55,505         54      1,027.9        528.0        314       3,458        924.3  cudaStreamGetCaptureInfo_v12030        
+      0.0           54,332          4     13,583.0      5,302.0      1,739      41,989     19,192.6  cudaDeviceSynchronize                  
+      0.0           36,660         36      1,018.3        448.0        399      11,090      1,896.8  cudaEventCreateWithFlags               
+      0.0           29,119         38        766.3        584.0        307       6,215        933.8  cudaGetDriverEntryPointByVersion_v12050
+      0.0           28,455          1     28,455.0     28,455.0     28,455      28,455          0.0  cuLogsRegisterCallback                 
+      0.0           16,284         18        904.7        582.5        361       6,246      1,348.3  cudaEventDestroy                       
+      0.0           13,033          5      2,606.6      2,660.0      1,869       2,941        437.7  cuInit                                 
+      0.0            4,666          1      4,666.0      4,666.0      4,666       4,666          0.0  cuLogsUnregisterCallback               
+      0.0            2,760          3        920.0        948.0        656       1,156        251.2  cudaGetDeviceProperties_v12000         
+      0.0            1,438          4        359.5        240.5        130         827        316.8  cuModuleGetLoadingMode                 
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     15.6        4,018,314        512   7,848.3   7,664.0     6,464     9,728        760.7  void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void …
+     12.4        3,202,698        671   4,773.0   4,896.0     2,400     5,664        462.7  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+     11.4        2,944,361        580   5,076.5   4,864.0     1,952     6,272        657.1  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      6.7        1,727,940        184   9,391.0   8,624.0     4,672    11,136      1,669.9  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::func_wrapp…
+      5.5        1,412,322        412   3,428.0   3,456.0     2,368     4,544        538.6  void at::native::vectorized_elementwise_kernel<(int)4, at::native::<unnamed>::launch_clamp_scalar(a…
+      5.1        1,325,286        260   5,097.3   4,864.0     1,984     6,048        657.7  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      4.6        1,184,165        328   3,610.3   3,616.0     2,688     3,744        148.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::log_kernel_cuda(at::TensorIterat…
+      4.4        1,139,008        160   7,118.8   7,072.0     6,912     7,552        140.9  void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void …
+      4.0        1,033,857        328   3,152.0   3,136.0     3,040     3,680         82.4  void at::native::vectorized_elementwise_kernel<(int)4, at::native::exp_kernel_cuda(at::TensorIterat…
+      3.8          978,754        328   2,984.0   2,976.0     2,112     3,168        141.9  void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctorOnSelf_add<float>, st…
+      3.1          804,643        260   3,094.8   3,296.0     1,568     3,584        419.4  void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<float>, std::arr…
+      2.6          678,688        284   2,389.7   2,464.0     1,408     2,752        366.8  void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<float>, std::array<c…
+      2.5          639,009         80   7,987.6   7,968.0     7,680     8,160         71.7  reduction_prod_kernel                                                                               
+      2.1          537,632         20  26,881.6  26,880.0    26,496    27,136        195.5  void gemmk1_kernel<int, float2, (int)256, (int)5, (bool)0, (bool)0, (bool)0, (bool)0, cublasGemvTen…
+      1.1          295,650         80   3,695.6   3,712.0     3,584     3,776         32.2  void at::native::vectorized_elementwise_kernel<(int)4, at::native::<unnamed>::where_kernel_impl(at:…
+      1.1          283,841         82   3,461.5   3,488.0     1,632     3,616        281.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<float, float, floa…
+      1.1          282,496          8  35,312.0  35,312.0    35,232    35,424         56.7  void potrf_cta_lower_batch<float2, float, (int)16>(int, int, int, T1 **, unsigned long, int *)      
+      1.1          276,480         92   3,005.2   3,072.0     2,368     3,136        217.2  void at::native::vectorized_elementwise_kernel<(int)4, at::native::AbsFunctor<float>, std::array<ch…
+      1.1          276,352         96   2,878.7   2,976.0     2,144     3,072        271.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<float, float, bool…
+      1.0          265,089         80   3,313.6   3,328.0     3,200     3,456         49.3  void at::native::vectorized_elementwise_kernel<(int)4, at::native::sign_kernel_cuda(at::TensorItera…
+      0.7          175,745         80   2,196.8   2,208.0     2,176     2,208         15.3  void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctorOnOther_add<float>, s…
+      0.5          140,864         20   7,043.2   6,304.0     5,888     8,896      1,212.5  void at::native::_scatter_gather_elementwise_kernel<(int)128, (int)8, void at::native::_cuda_scatte…
+      0.4          113,696         41   2,773.1   2,048.0     1,888     4,288        882.8  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.4           94,528          8  11,816.0  11,792.0    11,456    12,160        254.1  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::func_wrapp…
+      0.3           84,097         13   6,469.0   6,688.0     3,680     6,753        839.7  void at::native::index_elementwise_kernel<(int)128, (int)4, void at::native::gpu_index_kernel<void …
+      0.3           79,584         41   1,941.1   1,888.0     1,568     2,400        288.5  void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<float, float, floa…
+      0.3           76,448         34   2,248.5   2,272.0     1,952     2,336         80.1  void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &,…
+      0.3           72,608         29   2,503.7   2,240.0     1,952     4,000        645.6  abs_kernel_vectorized2_kernel                                                                       
+      0.3           65,728         40   1,643.2   1,488.0     1,344     2,272        290.9  void at::native::vectorized_elementwise_kernel<(int)2, at::native::FillFunctor<c10::complex<float>>…
+      0.2           58,176         21   2,770.3   2,912.0     2,048     3,552        666.6  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.2           58,112         13   4,470.2   3,648.0     2,976     6,592      1,477.2  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::MeanOps<fl…
+      0.2           55,456         16   3,466.0   3,424.0     3,392     3,616         91.8  void at::native::<unnamed>::CatArrayBatchedCopy_alignedK_contig<at::native::<unnamed>::OpaqueType<(…
+      0.2           55,136          8   6,892.0   6,912.0     6,784     6,944         59.1  void at::native::_scatter_gather_elementwise_kernel<(int)128, (int)8, void at::native::_cuda_scatte…
+      0.2           48,800          9   5,422.2   5,248.0     3,328     6,176        914.4  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<c10::complex<float>, at::nati…
+      0.2           46,400         12   3,866.7   3,600.0     3,456     4,608        486.8  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.2           42,784         17   2,516.7   2,112.0     2,016     3,776        713.6  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+      0.2           42,368          8   5,296.0   5,376.0     2,560     7,648      2,292.6  void at::native::_scatter_gather_elementwise_kernel<(int)128, (int)8, void at::native::_cuda_scatte…
+      0.2           42,209         21   2,010.0   1,664.0     1,536     3,040        557.3  void at::native::vectorized_elementwise_kernel<(int)4, void at::native::<unnamed>::pow_tensor_scala…
+      0.2           41,985          8   5,248.1   5,072.0     4,448     6,176        821.2  void at::native::reduce_kernel<(int)128, (int)4, at::native::ReduceOp<c10::complex<float>, at::nati…
+      0.2           40,704         12   3,392.0   3,392.0     3,168     3,648        166.6  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.2           39,585         21   1,885.0   1,856.0     1,824     1,953         55.4  void at::native::vectorized_elementwise_kernel<(int)4, at::native::sqrt_kernel_cuda(at::TensorItera…
+      0.2           38,816          8   4,852.0   4,864.0     4,608     5,056        211.5  void at::native::<unnamed>::CatArrayBatchedCopy<at::native::<unnamed>::OpaqueType<(unsigned int)4>,…
+      0.1           37,280         10   3,728.0   3,280.0     2,240     4,800        896.9  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+      0.1           34,688         16   2,168.0   2,064.0     1,536     3,072        631.4  void at::native::vectorized_elementwise_kernel<(int)2, at::native::<unnamed>::complex_kernel_cuda(a…
+      0.1           34,496          4   8,624.0   8,608.0     8,320     8,960        282.0  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<bool, at::native::func_wrappe…
+      0.1           33,920          9   3,768.9   3,648.0     2,528     4,480        627.0  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1           30,656          8   3,832.0   3,936.0     3,616     4,032        173.4  void at::native::triu_tril_kernel<c10::complex<float>, int, (bool)0, (int)1, (bool)1>(at::cuda::det…
+      0.1           30,432         12   2,536.0   2,688.0     2,112     2,912        297.4  void at::native::<unnamed>::distribution_elementwise_grid_stride_kernel<float, (int)4, void at::nat…
+      0.1           29,888          8   3,736.0   3,728.0     3,616     3,872        113.1  void at::native::<unnamed>::CatArrayBatchedCopy_vectorized<at::native::<unnamed>::OpaqueType<(unsig…
+      0.1           29,152          4   7,288.0   7,296.0     7,264     7,296         16.0  ampere_cgemm_64x32_nt                                                                               
+      0.1           28,544          8   3,568.0   3,568.0     3,488     3,680         72.6  void trsm_batch_right_upper_kernel_small<float2, (int)1, (int)1, (int)64>(cublasTrsmBatchParams<T1>…
+      0.1           28,384         12   2,365.3   2,320.0     2,272     2,496         86.8  void at::native::vectorized_elementwise_kernel<(int)2, at::native::conj_kernel_cuda(at::TensorItera…
+      0.1           28,096          8   3,512.0   3,504.0     3,456     3,584         61.1  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1           27,968          6   4,661.3   5,136.0     3,584     5,216        786.6  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<long, at::native::func_wrappe…
+      0.1           26,785          8   3,348.1   3,376.0     3,168     3,488        140.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::cos_kernel_cuda(at::TensorIterat…
+      0.1           25,824          8   3,228.0   3,248.0     1,952     4,480      1,321.7  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1           24,928          8   3,116.0   3,120.0     3,072     3,168         33.9  void at::native::<unnamed>::distribution_elementwise_grid_stride_kernel<float, (int)4, void at::nat…
+      0.1           24,800         13   1,907.7   1,952.0     1,856     1,952         49.8  void at::native::vectorized_elementwise_kernel<(int)4, at::native::reciprocal_kernel_cuda(at::Tenso…
+      0.1           23,937          5   4,787.4   5,056.0     3,776     5,057        566.1  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIterator…
+      0.1           23,744         12   1,978.7   1,760.0     1,664     2,496        373.1  void at::native::vectorized_elementwise_kernel<(int)4, void at::native::compare_scalar_kernel<float…
+      0.1           23,584          4   5,896.0   6,016.0     5,472     6,080        284.3  exp_kernel_vectorized2_kernel                                                                       
+      0.1           23,456          1  23,456.0  23,456.0    23,456    23,456          0.0  void at::native::radixSortKVInPlace<(int)-2, (int)-1, (int)32, (int)32, float, long, unsigned int>(…
+      0.1           22,784          1  22,784.0  22,784.0    22,784    22,784          0.0  void at::native::radixSortKVInPlace<(int)-2, (int)-1, (int)32, (int)32, int, long, unsigned int>(at…
+      0.1           21,024          8   2,628.0   2,640.0     2,592     2,656         31.7  void at::native::vectorized_elementwise_kernel<(int)2, at::native::CUDAFunctor_add<c10::complex<flo…
+      0.1           19,680          4   4,920.0   4,976.0     4,640     5,088        204.7  void at::native::vectorized_elementwise_kernel<(int)2, at::native::reciprocal_kernel_cuda(at::Tenso…
+      0.1           19,072          8   2,384.0   2,384.0     2,368     2,400         17.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::<unnamed>::masked_fill_kernel(at…
+      0.1           18,114          5   3,622.8   3,808.0     2,881     3,840        415.3  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1           17,984          4   4,496.0   4,800.0     3,520     4,864        651.9  sqrt_kernel_vectorized2_kernel                                                                      
+      0.1           17,440          4   4,360.0   4,448.0     4,064     4,480        199.6  void at::native::vectorized_elementwise_kernel<(int)2, at::native::BinaryFunctor<c10::complex<float…
+      0.1           17,088          8   2,136.0   2,144.0     2,080     2,176         33.1  void potrf_reset_info<(int)256>(int, int *)                                                         
+      0.1           15,776          4   3,944.0   3,952.0     3,872     4,000         54.7  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BUnaryFunctor<float, float, floa…
+      0.1           15,712          8   1,964.0   1,984.0     1,920     1,984         29.3  void potrf_set_info<(int)256>(int, int, int *)                                                      
+      0.1           14,816          4   3,704.0   3,680.0     3,488     3,968        197.9  void at::native::vectorized_elementwise_kernel<(int)4, at::native::sin_kernel_cuda(at::TensorIterat…
+      0.1           14,272          4   3,568.0   3,568.0     3,552     3,584         18.5  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.1           14,176          4   3,544.0   3,552.0     3,520     3,552         16.0  void trsm_batch_right_lower_kernel_small<float2, (int)1, (int)1, (int)64>(cublasTrsmBatchParams<T1>…
+      0.0           11,552          4   2,888.0   2,880.0     2,880     2,912         16.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::neg_kernel_cuda(at::TensorIterat…
+      0.0           10,912          4   2,728.0   2,736.0     2,688     2,752         30.6  void at::native::vectorized_elementwise_kernel<(int)4, at::native::round_kernel_cuda(at::TensorIter…
+      0.0           10,656          4   2,664.0   2,752.0     2,304     2,848        245.6  void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl<at::native::…
+      0.0           10,464          4   2,616.0   2,608.0     2,592     2,656         30.6  void at::native::vectorized_elementwise_kernel<(int)2, at::native::BinaryFunctor<c10::complex<float…
+      0.0            9,696          6   1,616.0   1,600.0     1,568     1,696         44.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BUnaryFunctor<float, float, floa…
+      0.0            9,600          4   2,400.0   2,400.0     2,400     2,400          0.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::CUDAFunctorOnSelf_add<c10::compl…
+      0.0            9,568          4   2,392.0   2,400.0     2,368     2,400         16.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::AUnaryFunctor<c10::complex<float…
+      0.0            8,832          4   2,208.0   2,208.0     2,208     2,208          0.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<bool, bool, bool, …
+      0.0            8,672          4   2,168.0   2,144.0     2,144     2,240         48.0  void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::n…
+      0.0            8,096          6   1,349.3   1,344.0     1,312     1,440         47.1  void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &,…
+      0.0            7,712          4   1,928.0   1,920.0     1,920     1,952         16.0  void at::native::vectorized_elementwise_kernel<(int)2, at::native::<unnamed>::where_kernel_impl(at:…
+      0.0            6,912          2   3,456.0   3,456.0     3,072     3,840        543.1  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<long, at::native::func_wrappe…
+      0.0            5,760          1   5,760.0   5,760.0     5,760     5,760          0.0  void at::native::<unnamed>::CatArrayBatchedCopy<at::native::<unnamed>::OpaqueType<(unsigned int)4>,…
+      0.0            5,568          2   2,784.0   2,784.0     2,752     2,816         45.3  void at_cuda_detail::cub::detail::select::DeviceSelectSweepKernel<at_cuda_detail::cub::detail::sele…
+      0.0            5,312          3   1,770.7   1,920.0     1,376     2,016        345.1  void <unnamed>::elementwise_kernel_with_index<int, at::native::arange_cuda_out(const c10::Scalar &,…
+      0.0            4,928          2   2,464.0   2,464.0     2,464     2,464          0.0  void at_cuda_detail::cub::detail::reduce::DeviceReduceSingleTileKernel<at_cuda_detail::cub::detail:…
+      0.0            3,648          2   1,824.0   1,824.0     1,824     1,824          0.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::AUnaryFunctor<int, int, bool, at…
+      0.0            3,040          1   3,040.0   3,040.0     3,040     3,040          0.0  void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<long, at::native::func_wrappe…
+      0.0            2,976          1   2,976.0   2,976.0     2,976     2,976          0.0  void at::native::<unnamed>::distribution_elementwise_grid_stride_kernel<unsigned int, (int)4, void …
+      0.0            2,880          2   1,440.0   1,440.0     1,440     1,440          0.0  void at_cuda_detail::cub::detail::scan::DeviceCompactInitKernel<at_cuda_detail::cub::ScanTileState<…
+      0.0            1,888          1   1,888.0   1,888.0     1,888     1,888          0.0  void at::native::vectorized_elementwise_kernel<(int)4, at::native::BinaryFunctor<long, long, bool, …
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ------------------------------
+     60.5          199,648     58   3,442.2   1,264.0     1,120    14,240      3,789.8  [CUDA memcpy Host-to-Device]  
+     22.7           75,040     34   2,207.1   2,336.0     1,472     2,496        280.5  [CUDA memcpy Device-to-Device]
+     16.8           55,392     15   3,692.8   2,336.0     1,920     7,968      2,425.4  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+      3.663     34     0.108     0.158     0.000     0.270        0.095  [CUDA memcpy Device-to-Device]
+      1.341     58     0.023     0.001     0.000     0.135        0.038  [CUDA memcpy Host-to-Device]  
+      0.546     15     0.036     0.000     0.000     0.135        0.062  [CUDA memcpy Device-to-Host]  
+
+Generated:
+	/tmp/pithroute_ofdm_profile.nsys-rep
+	/tmp/pithroute_ofdm_profile.sqlite
