@@ -1,0 +1,2 @@
+PyTorch: 2.14.1+cu130 CUDA: True NVIDIA A100-SXM4-40GB
+Sionna: 2.2.1
