@@ -36,6 +36,7 @@ class GridPreset:
 PRESETS: dict[str, GridPreset] = {
     "compact": GridPreset("compact", c_in=4, n_sym=14, n_sc=72, bits_per_sym=4),
     "51rb": GridPreset("51rb", c_in=8, n_sym=14, n_sc=612, bits_per_sym=4),
+    "132rb": GridPreset("132rb", c_in=2, n_sym=14, n_sc=1584, bits_per_sym=6),
     "273rb": GridPreset("273rb", c_in=8, n_sym=14, n_sc=3276, bits_per_sym=6),
 }
 
@@ -118,15 +119,17 @@ def export_profile(
     onnx_path = out_dir / f"kymara_{preset.name}_{profile_name}_fp16.onnx"
 
     with torch.no_grad():
-        torch.onnx.export(
-            model,
-            (dummy_iq,),
-            str(onnx_path),
-            input_names=["iq_grid"],
-            output_names=["llrs"],
-            opset_version=18,
-            do_constant_folding=True,
-        )
+        import inspect
+
+        export_kwargs: dict[str, object] = {
+            "input_names": ["iq_grid"],
+            "output_names": ["llrs"],
+            "opset_version": 18,
+            "do_constant_folding": True,
+        }
+        if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+            export_kwargs["dynamo"] = False
+        torch.onnx.export(model, (dummy_iq,), str(onnx_path), **export_kwargs)
     print(f"[Kymara] Exported strongly-typed FP16 ONNX -> {onnx_path}")
 
     if compile_trt:
@@ -152,8 +155,10 @@ def main() -> None:
     )
     parser.add_argument(
         "--preset",
-        choices=["compact", "51rb", "273rb", "all"],
-        default="compact",
+        "--grid",
+        dest="preset",
+        choices=["compact", "51rb", "132rb", "273rb", "all"],
+        default="132rb",
         help="5G/6G NR PUSCH resource-grid preset",
     )
     parser.add_argument(
