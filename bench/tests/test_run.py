@@ -32,10 +32,12 @@ def call(tmp_path, monkeypatch):
     (lls / "marker").touch()
     fake = tmp_path / "fake.py"
     fake.write_text(FAKE)
-    monkeypatch.setattr(runner, "_commit", lambda folder: {"commit": "abc", "clean": False})
     out = tmp_path / "results" / "r.json"
 
-    def go(phase="exploration", args=("--seeds", "2", "--seed0", "10", "--slots", "2")):
+    def go(phase="exploration", args=("--seeds", "2", "--seed0", "10", "--slots", "2"), clean=True, problems=None):
+        found = {"benchmark": {"commit": "abc", "clean": clean}, "aerial": {"commit": "def", "clean": False},
+                 "environment": {"gpu": "test"}, "gpu_driver": "1"}
+        monkeypatch.setattr(runner, "collect_provenance", lambda lls_dir, python: (found, problems or {}))
         runner.run(lls, sys.executable, phase, out, list(args), harness=fake)
         return json.loads(out.read_text())
 
@@ -66,9 +68,54 @@ def test_phase_must_match_the_seeds(call):
         call(args=("--seeds", "3"))
 
 
+FRESH = ("--seeds", "2", "--seed0", "100000", "--slots", "1")
+
+
+def test_confirmation_runs_when_everything_is_recorded(call):
+    assert call("confirmation", FRESH)["provenance"]["problems"] == {}
+
+
 def test_confirmation_needs_committed_code(call):
-    with pytest.raises(RuntimeError, match="clean"):
-        call("confirmation", ("--seeds", "2", "--seed0", "100000", "--slots", "1"))
+    with pytest.raises(RuntimeError, match="has changes"):
+        call("confirmation", FRESH, clean=False)
+
+
+def test_failed_check_stops_confirmation_and_is_kept_for_exploration(call, capsys):
+    broken = {"benchmark": "git exited with 128: detected dubious ownership"}
+    with pytest.raises(RuntimeError, match="benchmark: git exited with 128: detected dubious ownership"):
+        call("confirmation", FRESH, problems=broken)
+    assert call(problems=broken)["provenance"]["problems"] == broken
+    assert "could not record benchmark: git exited with 128" in capsys.readouterr().err
+
+
+def test_command_failures_keep_their_reason(tmp_path):
+    with pytest.raises(runner.ProbeError, match="exited with 3: the reason"):
+        runner._output(sys.executable, "-c", "import sys; sys.stderr.write('the reason'); sys.exit(3)")
+    with pytest.raises(runner.ProbeError, match="could not run"):
+        runner._output("no-such-program-here")
+    with pytest.raises(runner.ProbeError, match="(?i)not a git repository"):
+        runner._commit(tmp_path)
+
+
+def test_missing_checks_are_all_reported(tmp_path):
+    found, problems = runner.collect_provenance(tmp_path, "no-such-python-here")
+    assert found["aerial"] is None and "not a git repository" in problems["aerial"].lower()
+    assert found["environment"] is None and "could not run" in problems["environment"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows handle behaviour")
+def test_commands_start_when_the_stdin_handle_is_invalid():
+    """pytest's output capture can leave such a handle; git then failed to start and looked merely 'not clean'."""
+    code = (
+        "import ctypes\n"
+        "k = ctypes.WinDLL('kernel32'); k.SetStdHandle.argtypes = [ctypes.c_ulong, ctypes.c_void_p]\n"
+        "k.SetStdHandle(-10 & 0xFFFFFFFF, 0xDEAD0)\n"
+        "from bench import run\n"
+        "print(run._output('git', '--version'))\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], cwd=runner.REPO, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+    assert done.returncode == 0 and "git version" in done.stdout, done.stdout
 
 
 def test_harness_that_changes_phase_is_caught(call):
@@ -78,7 +125,7 @@ def test_harness_that_changes_phase_is_caught(call):
 
 def test_saved_results_do_not_make_the_checkout_dirty(tmp_path):
     def git(*args):
-        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=tmp_path, check=True)
+        runner._output("git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args, cwd=tmp_path)
 
     code = tmp_path / "code.py"
     code.write_text("a = 1\n")

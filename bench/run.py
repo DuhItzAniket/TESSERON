@@ -6,7 +6,8 @@
 
 Everything after `--` goes to the harness unchanged. The wrapper refuses to overwrite a
 result, to mix exploration and confirmation seeds, and to run a confirmation from
-uncommitted code.
+uncommitted code or without full provenance. Checks that fail are reported and stored
+under `provenance.problems`.
 """
 
 from __future__ import annotations
@@ -32,21 +33,57 @@ def harness_sha256(path: Path = HARNESS) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def _output(*cmd, cwd=None) -> str | None:
+class ProbeError(RuntimeError):
+    """A provenance command could not run or failed. The message says why."""
+
+
+def _output(*cmd, cwd=None) -> str:
+    """Standard output of a command, or ProbeError with the system's or the command's own reason."""
     try:
-        done = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, timeout=120)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return done.stdout.strip() if done.returncode == 0 else None
+        # No stdin: these commands must never prompt. It also avoids inheriting a stdin handle
+        # that is already closed, which on Windows stops the command from starting (WinError 6).
+        done = subprocess.run(
+            [str(c) for c in cmd], cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
+            encoding="utf-8", errors="replace", timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ProbeError(f"{cmd[0]} could not run: {exc}") from exc
+    if done.returncode != 0:
+        raise ProbeError(f"{cmd[0]} exited with {done.returncode}: {done.stderr.strip() or 'no message'}")
+    return done.stdout.strip()
 
 
 def _commit(folder: Path) -> dict:
     # Untracked files are ignored: saved results must not block the next confirmation run.
-    status = _output("git", "status", "--porcelain", "--untracked-files=no", cwd=folder)
     return {
         "commit": _output("git", "rev-parse", "HEAD", cwd=folder),
-        "clean": None if status is None else status == "",
+        "clean": _output("git", "status", "--porcelain", "--untracked-files=no", cwd=folder) == "",
     }
+
+
+_ENVIRONMENT = """
+import json, platform, torch
+print(json.dumps({"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
+                  "gpu": torch.cuda.get_device_name(0)}))
+"""
+
+
+def collect_provenance(lls_dir: Path, python: str) -> tuple[dict, dict[str, str]]:
+    """Return what could be recorded, and the reason for everything that could not."""
+    checks = {
+        "benchmark": lambda: _commit(REPO),
+        "aerial": lambda: _commit(lls_dir),
+        "environment": lambda: json.loads(_output(python, "-c", _ENVIRONMENT)),
+        "gpu_driver": lambda: _output("nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"),
+    }
+    found, problems = {}, {}
+    for name, check in checks.items():
+        try:
+            found[name] = check()
+        except ProbeError as exc:
+            found[name] = None
+            problems[name] = str(exc).replace(str(Path.home()), "~").replace(Path.home().as_posix(), "~")
+    return found, problems
 
 
 def planned_phase(harness_args: list[str]) -> str:
@@ -68,21 +105,22 @@ def run(lls_dir: Path, python: str, phase: str, out: Path, harness_args: list[st
         raise FileExistsError(f"{out} exists; results are never overwritten")
     if planned_phase(harness_args) != phase:
         raise ValueError(f"seeds do not match --phase {phase} (confirmation starts at {CONFIRMATION_SEED_START})")
-    benchmark = _commit(REPO)
-    if phase == "confirmation" and not benchmark["clean"]:
-        raise RuntimeError("confirmation runs need a committed, clean benchmark checkout")
+    found, problems = collect_provenance(lls_dir, python)
+    for name, reason in problems.items():
+        print(f"warning: could not record {name}: {reason}", file=sys.stderr)
+    if phase == "confirmation":
+        if problems:
+            details = "; ".join(f"{name}: {reason}" for name, reason in problems.items())
+            raise RuntimeError(f"confirmation runs need full provenance. {details}")
+        if not found["benchmark"]["clean"]:
+            raise RuntimeError("confirmation runs need committed code: the benchmark checkout has changes")
 
     provenance = {
         "phase": phase,
         "harness_sha256": harness_sha256(harness),
         "command": ["paired_chest.py", *harness_args],
-        "benchmark": benchmark,
-        "aerial": _commit(lls_dir),
-        "gpu": _output("nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"),
-        "versions": _output(
-            python, "-c", "import sys, torch; print(sys.version.split()[0], torch.__version__, torch.version.cuda)"
-        ),
-        "versions_order": "python, torch, cuda",
+        **found,
+        "problems": problems,
     }
     now = lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory() as tmp:
