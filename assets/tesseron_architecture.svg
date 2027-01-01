@@ -1,139 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="TESSERON Six-Engine Closed-Loop Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="How the benchmark works: one channel draw feeds five estimators, one receiver decodes them all, and paired statistics give a verdict">
   <defs>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#76B900"/>
-    </marker>
-    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
-    </marker>
-    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
-    </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
-    </marker>
-    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DB2777"/>
-    </marker>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050709"/>
+      <stop offset="52%" stop-color="#0B0F14"/>
+      <stop offset="100%" stop-color="#070B07"/>
+    </linearGradient>
+    <radialGradient id="nvGlow" cx="78%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#76B900" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#00D4FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#050709" stop-opacity="0.0"/>
+    </radialGradient>
+    <radialGradient id="leftGlow" cx="14%" cy="18%" r="38%">
+      <stop offset="0%" stop-color="#76B900" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050709" stop-opacity="0.0"/>
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#76B900"/>
+      <stop offset="35%" stop-color="#00D4FF"/>
+      <stop offset="68%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="nvGreenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#76B900"/>
+      <stop offset="100%" stop-color="#9BE12B"/>
+    </linearGradient>
+    <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#76B900"/></marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#00D4FF"/></marker>
+    <marker id="av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A855F7"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
   </defs>
-
-  <!-- Clean White Background for Both Light/Dark GitHub & Paper Reproduction -->
-  <rect width="1200" height="620" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-
-  <!-- Header Bar -->
-  <rect x="0" y="0" width="1200" height="48" rx="10" fill="#0B0F14"/>
-  <rect x="0" y="38" width="1200" height="10" fill="#0B0F14"/>
-  <rect x="0" y="45" width="1200" height="3" fill="#76B900"/>
-  <text x="24" y="30" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">TESSERON v2.0 SIX-ENGINE ARCHITECTURE &#8212; <tspan fill="#76B900">FR2 &#181;=2 (132 RB) SPATIAL-TO-SEMANTIC LOOP</tspan></text>
-  <text x="1176" y="30" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94A3B8">Slot P50: 162.67 &#181;s (Host 36.2 &#181;s + GPU 126.8 &#181;s)</text>
-
-  <!-- TIER 1 (LEFT): RF Fronthaul & NVIDIA Aerial E3 Ingress -->
-  <rect x="24" y="72" width="230" height="232" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
-  <rect x="24" y="72" width="230" height="28" rx="8" fill="#1E293B"/>
-  <text x="139" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">O-RAN SPLIT 7.2x / AERIAL E3</text>
-  <text x="139" y="122" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#0F172A">crates/zevrik-e3</text>
-  <text x="139" y="144" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">28 GHz FR2 &#181;=2 (100 MHz, 132 RB)</text>
-  <text x="139" y="162" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" fill="#334155">eCPRI BFP9 + Half-Slot SRS (125 &#181;s)</text>
-  <rect x="40" y="178" width="198" height="52" rx="6" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.2"/>
-  <text x="139" y="198" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#0E7490">SharedMemoryHeader v1.1.0</text>
-  <text x="139" y="216" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#155E75">/dev/shm/e3_ran_buffers (Miri OK)</text>
-  <text x="139" y="254" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0F766E">4-Cell .e3trace Replay (0 Overwrites)</text>
-  <text x="139" y="272" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#475569">0 Heap Allocs &#183; 3.82 &#181;s OTA P50</text>
-
-  <!-- TIER 2 (CENTER SPINE): ZEVRIK Zero-Copy Fabric -->
-  <rect x="296" y="242" width="584" height="126" rx="10" fill="#0F172A" stroke="#0284C7" stroke-width="2.2"/>
-  <text x="588" y="266" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#38BDF8">1. ZEVRIK &#8212; MIRI + LOOM VERIFIED SUBSTRATE (crates/zevrik-fabric)</text>
-  <!-- Left sub-box: ZevrikArena -->
-  <rect x="314" y="278" width="264" height="76" rx="6" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
-  <text x="446" y="298" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">ZevrikArena (64-bit Cap Handles)</text>
-  <text x="446" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Box&lt;[UnsafeCell&lt;AlignedBlock&gt;]&gt;</text>
-  <text x="446" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#7DD3FC">Tree Borrows + Loom Verified</text>
-  <!-- Right sub-box: ZevrikStateTable -->
-  <rect x="598" y="278" width="264" height="76" rx="6" fill="#1E293B" stroke="#76B900" stroke-width="1.2"/>
-  <text x="730" y="298" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#9BE12B">ZevrikLinkState (64 B, align(64))</text>
-  <text x="730" y="317" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Boehm MSPC-2012 Atomic Seqlock</text>
-  <text x="730" y="336" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#BBF7D0">&lt; 50 ns Read &#183; 0 UB / 0 Torn Reads</text>
-
-  <!-- ENGINE 2 (TOP CENTER-LEFT): KYMARA Class-A Neural PHY -->
-  <rect x="296" y="72" width="276" height="134" rx="8" fill="#F3FAF0" stroke="#76B900" stroke-width="2"/>
-  <rect x="296" y="72" width="276" height="26" rx="6" fill="#3F6212"/>
-  <text x="434" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">2. KYMARA (BorrowPHY) &#8212; CLASS A PHY</text>
-  <text x="434" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">Affine DMA + Vyukov MPMC + CUDA Graph</text>
-  <text x="434" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.0" fill="#365314">Pinned &#8594; InFlight &#8594; Completed (5 compile_fail)</text>
-  <text x="434" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">eCPRI BFP9 + TRT 11.5 FP16 + 5G QC-LDPC</text>
-  <text x="434" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">Gray-M-QAM RBIR LUT + 16-Proc HARQ-IR</text>
-  <text x="434" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" font-weight="700" fill="#3F6212">92.5 &#181;s A100 Graph &#183; 1.18% NLoS BLER</text>
-
-  <!-- ENGINE 4 (TOP CENTER-RIGHT): APSIDAL Class-B Wasm DU -->
-  <rect x="604" y="72" width="276" height="134" rx="8" fill="#FAF5FF" stroke="#7C3AED" stroke-width="2"/>
-  <rect x="604" y="72" width="276" height="26" rx="6" fill="#5B21B6"/>
-  <text x="742" y="89" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">4. APSIDAL (Ferricage) &#8212; CLASS B DU</text>
-  <text x="742" y="116" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1E293B">Wasmtime 51.0.2 AOT (0 CVEs) + SIMD128</text>
-  <text x="742" y="135" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.0" fill="#5B21B6">max_wasm_stack(64KiB) + checked_add Guard</text>
-  <text x="742" y="153" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">5-Vector Rogue Containment (200/200, 0 Alloc)</text>
-  <text x="742" y="171" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">32 B Integer Q10 TS 38.214 TBS Grant</text>
-  <text x="742" y="191" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" font-weight="700" fill="#5B21B6">1.45 &#181;s P50 (vs 182.3 &#181;s UnixStream IPC)</text>
-
-  <!-- ENGINE 5 (RIGHT): OKTARA Class-D Semantic UPF -->
-  <rect x="920" y="72" width="256" height="296" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
-  <rect x="920" y="72" width="256" height="28" rx="6" fill="#B45309"/>
-  <text x="1048" y="90" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">5. OKTARA (PithRoute) &#8212; CLASS D UPF</text>
-  <text x="1048" y="118" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#78350F">#![forbid(unsafe_code)] &#183; 0 Allocs</text>
-  <text x="1048" y="140" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Dual-Plane N3 / N6 Semantic UPF</text>
-  <text x="1048" y="159" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#334155">N3: 3GPP GTP-U/QFI + PFCP + INT8 R-D</text>
-  <rect x="936" y="174" width="224" height="50" rx="6" fill="#FEF3C7" stroke="#D97706"/>
-  <text x="1048" y="194" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400E">BatchNorm Mean-Shift + INT8</text>
-  <text x="1048" y="212" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" fill="#78350F">4.9x OFDM Acc @ 12 dB (51.8% BW)</text>
-  <rect x="936" y="234" width="224" height="62" rx="6" fill="#FFFFFF" stroke="#D97706"/>
-  <text x="1048" y="253" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill="#92400E">N6: mTLS 1.3 QUIC RFC 9221</text>
-  <text x="1048" y="270" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.8" fill="#334155">WebPkiClientVerifier + 0-RTT XOR Parity</text>
-  <text x="1048" y="286" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.8" fill="#334155">&lt;= 1280 B MTU Tiles + u128 Replay Map</text>
-  <text x="1048" y="322" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.6" font-weight="700" fill="#B45309">84.1% ResNet / 85.3% ViT @ 0.78 ms</text>
-  <text x="1048" y="342" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#475569">(vs 114.7 ms P99 Reliable Stream HoL)</text>
-
-  <!-- ENGINE 3 (BOTTOM LEFT): KOVARA Class-C 3D Multi-Static ISAC -->
-  <rect x="24" y="408" width="548" height="184" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
-  <rect x="24" y="408" width="548" height="28" rx="6" fill="#0369A1"/>
-  <text x="298" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="800" fill="#FFFFFF">3. KOVARA (GlintSDF) &#8212; CLASS C WAIT-FREE 3D REL-19 ISAC (#![forbid(unsafe_code)])</text>
-  <text x="298" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">0.35 &#181;s Wait-Free Comm Isolation (25x Storm) &#183; NaN/Inf Sanitizer &#183; Reciprocal OFDM Pilot IFFT</text>
-  <text x="298" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">O(1) SAT 2D CA-CFAR + 60 KiB Micro-Doppler CNN (89.5% Munich / 85.5% Zero-Shot Etoile)</text>
-  <text x="298" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">Rel-19 Monostatic+3-Bistatic 3D FIM-EKF &#8594; ITU-R P.526-15 Oriented 3D Box Fresnel Diffraction</text>
-  <rect x="44" y="518" width="508" height="54" rx="6" fill="#E0F2FE" stroke="#0284C7"/>
-  <text x="298" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.4" font-weight="700" fill="#0369A1">16-Slot (4.0 ms) Half-Slot SRS CPI &#8594; Zevrik (pos_xyz_dm, tta_ms, p_nlos_q15)</text>
-  <text x="298" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#0C4A6E">Cuts FR2 NLoS PHY BLER 6.2x (7.30% &#8594; 1.18%) &amp; Outage 41% Before 25 ms 3GPP BFR Sweep</text>
-
-  <!-- ENGINE 6 (BOTTOM RIGHT): COLLIMA Async Sionna RT 2.2 DTIL & RCU Hot-Swap -->
-  <rect x="604" y="408" width="572" height="184" rx="8" fill="#FDF2F8" stroke="#DB2777" stroke-width="2"/>
-  <rect x="604" y="408" width="572" height="28" rx="6" fill="#9D174D"/>
-  <text x="890" y="426" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="800" fill="#FFFFFF">6. COLLIMA &#8212; ASYNC SIONNA RT 2.2.1 DTIL &amp; ZERO-DROP RCU (#![forbid(unsafe_code)])</text>
-  <text x="890" y="456" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F172A">ITU-R P.2040-3 28 GHz Fresnel &amp; NVIDIA Sionna 2.2.1 (Mitsuba 3.9 / Dr.Jit / RCSSolver) Twin Forge</text>
-  <text x="890" y="478" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">Damped Gauss-Newton EM Permittivity/Conductivity Solver + Pilotless Post-HARQ-IR Calibration</text>
-  <text x="890" y="500" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.1" fill="#334155">EM Residual: 0.8207 &#8594; 0.0067 dB &#183; Cuts NLoS PHY BLER 32.4x (38.21% &#8594; 1.18%)</text>
-  <rect x="626" y="518" width="528" height="54" rx="6" fill="#FCE7F3" stroke="#DB2777"/>
-  <text x="890" y="539" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill="#9D174D">CollimaHotSwapManager: Cross-Layer Atomic RCU Epoch Coordinator</text>
-  <text x="890" y="558" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" fill="#831843">0 / 802,048 Dropped Slots Across Live .engine &amp; .cwasm Upgrades (123 ns Bank Swap)</text>
-
-  <!-- DATA & CONTROL FLOW ARROWS -->
-  <!-- Ingress -> Zevrik -->
-  <line x1="254" y1="274" x2="292" y2="274" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
-  <!-- Ingress -> Kovara wait-free tap -->
-  <line x1="139" y1="304" x2="139" y2="404" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrowCyan)"/>
-  <!-- Zevrik <-> Kymara -->
-  <line x1="400" y1="242" x2="400" y2="210" stroke="#76B900" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
-  <line x1="468" y1="206" x2="468" y2="238" stroke="#76B900" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
-  <!-- Zevrik <-> Apsidal -->
-  <line x1="708" y1="242" x2="708" y2="210" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arrowPurple)"/>
-  <line x1="776" y1="206" x2="776" y2="238" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arrowPurple)"/>
-  <!-- Apsidal -> Kymara 32B Grant -->
-  <line x1="604" y1="138" x2="576" y2="138" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
-  <!-- Apsidal -> Oktara TBS Grant -->
-  <line x1="880" y1="138" x2="916" y2="138" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
-  <!-- Zevrik -> Oktara Zero-Copy Slab + CSI -->
-  <line x1="880" y1="304" x2="916" y2="304" stroke="#D97706" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
-  <!-- Kovara -> Zevrik 3D Track & Fresnel TTA -->
-  <line x1="434" y1="408" x2="434" y2="372" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
-  <!-- Kovara -> Collima Spatial Residuals -->
-  <line x1="572" y1="496" x2="600" y2="496" stroke="#DB2777" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrowRose)"/>
-  <!-- Zevrik/Collima RCU Hot-Swap -->
-  <line x1="742" y1="408" x2="742" y2="372" stroke="#DB2777" stroke-width="2.4" marker-end="url(#arrowRose)"/>
+  <rect width="1200" height="620" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1200" height="620" rx="14" fill="url(#techGrid)"/>
+  <rect width="1200" height="620" rx="14" fill="url(#nvGlow)"/>
+  <rect width="1200" height="620" rx="14" fill="url(#leftGlow)"/>
+  <rect x="1" y="1" width="1198" height="618" rx="13" fill="none" stroke="#263241" stroke-width="1.5"/>
+  <rect x="44" y="0" width="360" height="3.5" fill="url(#nvGreenGrad)"/>
+  <rect x="44" y="616.5" width="1112" height="3.5" fill="url(#accentBar)" opacity="0.85"/>
+  <text x="44" y="48" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="900" fill="#FFFFFF" text-anchor="start">How the <tspan fill="#76B900">benchmark</tspan> works</text>
+  <text x="44" y="72" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#94A3B8" text-anchor="start">Every method gets the same signal. Only the channel estimator changes.</text>
+  <text x="44" y="112" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="start"><tspan fill="#76B900">1</tspan>  ONE CHANNEL DRAW</text>
+  <text x="324" y="112" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="start"><tspan fill="#76B900">2</tspan>  FIVE ESTIMATORS</text>
+  <text x="624" y="112" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="start"><tspan fill="#76B900">3</tspan>  ONE RECEIVER</text>
+  <text x="884" y="112" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="start"><tspan fill="#76B900">4</tspan>  PAIRED STATISTICS</text>
+  <rect x="44" y="128" width="210" height="316" rx="8" fill="#0B131B" stroke="#00D4FF" stroke-width="1.5"/>
+  <rect x="62" y="150" width="174" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="149" y="173" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Same data bits</text>
+  <text x="149" y="191" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">sent by the phone</text>
+  <rect x="62" y="218" width="174" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="149" y="241" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Same echoes</text>
+  <text x="149" y="259" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">and same movement</text>
+  <rect x="62" y="286" width="174" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="149" y="309" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Same noise</text>
+  <text x="149" y="327" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">added at the antennas</text>
+  <text x="149" y="378" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#67E8F9" text-anchor="middle">received slot</text>
+  <text x="149" y="400" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1" text-anchor="middle">identical for every</text>
+  <text x="149" y="416" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1" text-anchor="middle">method</text>
+  <path d="M 254 286 C 290 286, 286 154, 320 154" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#ac)"/>
+  <path d="M 554 154 C 590 154, 586 286, 620 286" fill="none" stroke="#76B900" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="324" y="128" width="230" height="52" rx="7" fill="#0D190B" stroke="#76B900" stroke-width="1.8"/>
+  <text x="439" y="151" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#9BE12B" text-anchor="middle">ML CHEST</text>
+  <text x="439" y="169" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle">NVIDIA neural estimator</text>
+  <path d="M 254 286 C 290 286, 286 220, 320 220" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#ac)"/>
+  <path d="M 554 220 C 590 220, 586 286, 620 286" fill="none" stroke="#00D4FF" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="324" y="194" width="230" height="52" rx="7" fill="#0B191E" stroke="#00D4FF" stroke-width="1.8"/>
+  <text x="439" y="217" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#67E8F9" text-anchor="middle">MMSE</text>
+  <text x="439" y="235" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle">Classical, Aerial default</text>
+  <path d="M 254 286 C 290 286, 286 286, 320 286" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#ac)"/>
+  <path d="M 554 286 C 590 286, 586 286, 620 286" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="324" y="260" width="230" height="52" rx="7" fill="#0B1622" stroke="#38BDF8" stroke-width="1.8"/>
+  <text x="439" y="283" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#7DD3FC" text-anchor="middle">DFT</text>
+  <text x="439" y="301" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle">Classical</text>
+  <path d="M 254 286 C 290 286, 286 352, 320 352" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#ac)"/>
+  <path d="M 554 352 C 590 352, 586 286, 620 286" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="324" y="326" width="230" height="52" rx="7" fill="#170E24" stroke="#A855F7" stroke-width="1.8"/>
+  <text x="439" y="349" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#D8B4FE" text-anchor="middle">RKHS</text>
+  <text x="439" y="367" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle">Classical</text>
+  <path d="M 254 286 C 290 286, 286 418, 320 418" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#ac)"/>
+  <path d="M 554 418 C 590 418, 586 286, 620 286" fill="none" stroke="#EC4899" stroke-width="1.8" stroke-opacity="0.85"/>
+  <rect x="324" y="392" width="230" height="52" rx="7" fill="#210D18" stroke="#EC4899" stroke-width="1.8"/>
+  <text x="439" y="415" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#F9A8D4" text-anchor="middle">TRUE CHANNEL</text>
+  <text x="439" y="433" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle">Reference, not a real option</text>
+  <rect x="624" y="128" width="200" height="316" rx="8" fill="#0D131A" stroke="#76B900" stroke-width="1.5"/>
+  <rect x="642" y="150" width="164" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="724" y="173" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Equalise</text>
+  <text x="724" y="191" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">undo the distortion</text>
+  <line x1="724" y1="204" x2="724" y2="226" stroke="#76B900" stroke-width="1.8" marker-end="url(#ag)"/>
+  <rect x="642" y="230" width="164" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="724" y="253" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Decode</text>
+  <text x="724" y="271" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">correct bit errors</text>
+  <line x1="724" y1="284" x2="724" y2="306" stroke="#76B900" stroke-width="1.8" marker-end="url(#ag)"/>
+  <rect x="642" y="310" width="164" height="54" rx="6" fill="#131B24" stroke="#334155" stroke-width="1"/>
+  <text x="724" y="333" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#F8FAFC" text-anchor="middle">Check</text>
+  <text x="724" y="351" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#94A3B8" text-anchor="middle">did the block arrive?</text>
+  <text x="724" y="400" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#CBD5E1" text-anchor="middle">same for every method</text>
+  <text x="724" y="418" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#9BE12B" text-anchor="middle">block passed or failed</text>
+  <line x1="824" y1="286" x2="878" y2="286" stroke="#76B900" stroke-width="2" marker-end="url(#ag)"/>
+  <rect x="884" y="128" width="272" height="316" rx="8" fill="#0D131A" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="904" y="156" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start"><tspan fill="#FBBF24" font-family="JetBrains Mono, Consolas, monospace" font-weight="800">a</tspan>  Average the slots of each draw</text>
+  <text x="904" y="182" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start"><tspan fill="#FBBF24" font-family="JetBrains Mono, Consolas, monospace" font-weight="800">b</tspan>  Subtract: classical minus neural</text>
+  <text x="904" y="208" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start"><tspan fill="#FBBF24" font-family="JetBrains Mono, Consolas, monospace" font-weight="800">c</tspan>  Resample the draws for intervals</text>
+  <text x="904" y="234" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start"><tspan fill="#FBBF24" font-family="JetBrains Mono, Consolas, monospace" font-weight="800">d</tspan>  Correct for testing many points</text>
+  <line x1="904" y1="250" x2="1136" y2="250" stroke="#334155"/>
+  <text x="904" y="273" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="800" fill="#FCD34D" text-anchor="start">VERDICT AT EACH POINT</text>
+  <rect x="904" y="284" width="104" height="28" rx="5" fill="#131B24" stroke="#76B900" stroke-width="1.2"/>
+  <text x="956" y="302.5" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#9BE12B" text-anchor="middle">HELP</text>
+  <text x="1020" y="302.5" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#E2E8F0" text-anchor="start">neural delivers more</text>
+  <rect x="904" y="322" width="104" height="28" rx="5" fill="#131B24" stroke="#00D4FF" stroke-width="1.2"/>
+  <text x="956" y="340.5" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#67E8F9" text-anchor="middle">TIE</text>
+  <text x="1020" y="340.5" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#E2E8F0" text-anchor="start">too close to matter</text>
+  <rect x="904" y="360" width="104" height="28" rx="5" fill="#131B24" stroke="#EC4899" stroke-width="1.2"/>
+  <text x="956" y="378.5" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#F9A8D4" text-anchor="middle">HARM</text>
+  <text x="1020" y="378.5" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#E2E8F0" text-anchor="start">neural delivers less</text>
+  <rect x="904" y="398" width="104" height="28" rx="5" fill="#131B24" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="956" y="416.5" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="800" fill="#CBD5E1" text-anchor="middle">INCONCLUSIVE</text>
+  <text x="1020" y="416.5" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#E2E8F0" text-anchor="start">needs more draws</text>
+  <text x="44" y="484" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="start">HOW WE AVOID FOOLING OURSELVES</text>
+  <rect x="44" y="498" width="242" height="88" rx="8" fill="#0D131A" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="62" y="522" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#7DD3FC" text-anchor="start">EXPLORE</text>
+  <text x="62" y="545" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">Small runs to choose</text>
+  <text x="62" y="563" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">where to look</text>
+  <line x1="286" y1="542" x2="328" y2="542" stroke="#38BDF8" stroke-width="2" marker-end="url(#ac)"/>
+  <rect x="334" y="498" width="242" height="88" rx="8" fill="#0D131A" stroke="#A855F7" stroke-width="1.5"/>
+  <text x="352" y="522" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#D8B4FE" text-anchor="start">FREEZE</text>
+  <text x="352" y="545" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">Fix settings, margins</text>
+  <text x="352" y="563" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">and test points</text>
+  <line x1="576" y1="542" x2="618" y2="542" stroke="#A855F7" stroke-width="2" marker-end="url(#av)"/>
+  <rect x="624" y="498" width="242" height="88" rx="8" fill="#0D131A" stroke="#76B900" stroke-width="1.5"/>
+  <text x="642" y="522" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#9BE12B" text-anchor="start">CONFIRM</text>
+  <text x="642" y="545" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">Fresh random seeds,</text>
+  <text x="642" y="563" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">never used before</text>
+  <line x1="866" y1="542" x2="908" y2="542" stroke="#76B900" stroke-width="2" marker-end="url(#ag)"/>
+  <rect x="914" y="498" width="242" height="88" rx="8" fill="#0D131A" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="932" y="522" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="800" fill="#FCD34D" text-anchor="start">TRIGGER (PLANNED)</text>
+  <text x="932" y="545" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">A rule that picks the method,</text>
+  <text x="932" y="563" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#E2E8F0" text-anchor="start">only if harm is confirmed</text>
 </svg>
