@@ -2,7 +2,7 @@ name: TESSERON CI
 
 on:
   push:
-    branches: ["main", "feat/**"]
+    branches: ["main", "develop"]
   pull_request:
     branches: ["main"]
 
