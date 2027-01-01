@@ -23,14 +23,16 @@ We fixed [the plan](bench/preregistration/confirmation_1.md) before collecting t
 | Against | What we found for the neural estimator |
 |---|---|
 | **MMSE**, Aerial's standard method | Better at five of six points; the sixth is inconclusive |
-| **DFT** | Better on a small, weak signal (E) and with fast movement (F, borderline). Tied at B. Inconclusive at A, C and D |
+| **DFT** | Better on a small, weak signal (E). Tied at B. Inconclusive at A, C and D. Too close to call with fast movement (F) |
 | **RKHS** | Better at D. Inconclusive at the other five |
 
 - **The choice of rival matters.** With long echoes on wide signals (B, C, D), DFT recovered 91 to 96% of the gain over MMSE.
 - **No point showed it beating all three classical methods.** We set a high bar: a gain counts only if it is clearly more than 2 percentage points. The neural estimator still had the lowest error rate of the four at every point.
 - **We found no harm**, but six points cannot rule it out elsewhere.
 
-All numbers, intervals, limits and raw files are in [the results](bench/results/confirmation_1/).
+- **The results hold on a second GPU.** We repeated the whole run on an A100: 8 of 36,000 decoded blocks changed. One verdict changed with them: F against DFT, which was borderline on the laptop, became inconclusive.
+
+All numbers, intervals, limits and raw files are in [the results](bench/results/confirmation_1/) and [the second GPU check](bench/results/second_gpu/).
 
 ## Why it matters
 
@@ -64,9 +66,9 @@ At every test point the answer is *help*, *tie*, *harm* or *inconclusive*. Too l
 
 | Known so far | Not known yet |
 |---|---|
-| NVIDIA's estimator runs on a laptop GPU (RTX 4050) under WSL2 | Where it helps, ties or harms beyond six test points |
+| NVIDIA's estimator gives nearly the same results on a laptop GPU (RTX 4050) and an A100 | Where it helps, ties or harms beyond six test points |
 | All methods see identical received signals, checked bit for bit | Whether its edge over RKHS is large enough to matter |
-| One of NVIDIA's reference checks failed on this GPU. We have not settled why; the software versions and GPU differ from NVIDIA's | Whether a simple rule can choose the method in time |
+| One of NVIDIA's reference checks fails on both GPUs, even with NVIDIA's own software versions. [Details](bench/results/second_gpu/) | Whether a simple rule can choose the method in time |
 | The statistics give the expected error rate on synthetic data | Whether the PyTorch model matches the version inside Aerial |
 
 **This study will not show** how the estimator behaves with real radios, or how fast it runs on a base station. It does not test the native version inside Aerial.

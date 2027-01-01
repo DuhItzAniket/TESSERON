@@ -1,5 +1,7 @@
 # Confirmation run 1: results
 
+> **Later check:** [the same run on an A100](../second_gpu/) changed one verdict. F against DFT, marked borderline below, became inconclusive there, so we no longer count it as a shown advantage. This page keeps the original laptop results.
+
 Run on 2027-01-01, following [the plan committed beforehand](../../preregistration/confirmation_1.md). All 24 blocks finished on the first attempt. Nothing was rerun, dropped or added.
 
 <img src="../../../assets/confirmation_1.svg" alt="Block error rate of each estimator at six test points. The table below has the same numbers." width="100%"/>
