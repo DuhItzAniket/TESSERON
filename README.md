@@ -116,4 +116,4 @@ Version 2 reported a latency, error rates and accuracies that its code did not s
 
 ## About
 
-An independent research project by [Aniket](https://github.com/DuhItzAniket). It uses NVIDIA Aerial but is not affiliated with or endorsed by NVIDIA. Rust and Python code: Apache-2.0.
+An independent research project by [Aniket](https://github.com/DuhItzAniket). It uses NVIDIA Aerial but is not affiliated with or endorsed by NVIDIA. Licensed under [Apache-2.0](LICENSE).

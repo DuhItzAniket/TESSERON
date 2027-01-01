@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tesseron-bench"
-version = "3.0.0.dev0"
+version = "0.1.0"
 description = "Paired benchmark of classical and neural 5G channel estimators in NVIDIA Aerial's link-level simulator"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
