@@ -121,6 +121,16 @@ def test_nmse_gain_is_paired_and_hidden_for_the_genie():
     assert report["comparisons"][0]["nmse_gain_db"] is None
 
 
+def test_self_reported_sinr_is_refused_as_an_outcome(tmp_path):
+    with pytest.raises(ValueError, match="own channel estimate"):
+        settings(outcome="post_eq_sinr_db")
+    with pytest.raises(ValueError, match="only block errors"):
+        settings(outcome="h_err")
+    with pytest.raises(FileNotFoundError):  # the default outcome gets as far as reading files
+        missing = str(tmp_path / "none.json")
+        analysis.main([missing, "--baselines", "mmse", "--margin", "0.1", "--genie-max-bler", "0.1"])
+
+
 def test_margins_are_mandatory_and_resolution_is_checked():
     with pytest.raises(TypeError):
         Settings()

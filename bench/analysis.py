@@ -40,6 +40,20 @@ POINT_ARGS = ("case", "mcs", "mcs_table", "delay_scale", "slots", "precision")
 POINT_INFO = ("profile", "doppler_hz", "rms_delay_ns", "cfo_hz", "delay_s", "rx", "layers", "prb", "qm", "tbs")
 
 
+# Recorded fields that must not be used to rank arms, and why.
+NOT_COMPARABLE = {
+    "post_eq_sinr_db": "each arm computes it from its own channel estimate, so a worse arm can report a higher value",
+}
+
+
+def require_outcome(name: str) -> str:
+    """Only block errors decide a verdict. Anything else is refused with the reason."""
+    if name != "tb_error":
+        reason = NOT_COMPARABLE.get(name, "only block errors (tb_error) can decide a verdict")
+        raise ValueError(f"{name!r} cannot be used to compare arms: {reason}")
+    return name
+
+
 @dataclass
 class Settings:
     """Every choice that can change a verdict. Fix these before a confirmation run."""
@@ -50,8 +64,10 @@ class Settings:
     resamples: int = 100_000
     min_seeds: int = 30
     bootstrap_seed: int = 0
+    outcome: str = "tb_error"
 
     def __post_init__(self) -> None:
+        require_outcome(self.outcome)
         if not 0 < self.margin < 1:
             raise ValueError("margin must be between 0 and 1 (a block error rate difference)")
         if not 0 <= self.genie_max_bler <= 1:
@@ -64,7 +80,10 @@ class Settings:
 
 @dataclass
 class Point:
-    """One test condition at one SNR. Arrays are (draws, slots), in the same order for every arm."""
+    """One test condition at one SNR. Arrays are (draws, slots), in the same order for every arm.
+
+    `h_err` and `h_ref` leave out the genie arm: the harness stores the MMSE estimator's error there.
+    """
 
     key: dict
     seeds: list[int]
@@ -147,6 +166,11 @@ def holm(p: list[float]) -> list[float]:
     return adjusted
 
 
+def expand(patterns: list[str]) -> list[str]:
+    """File names from names and glob patterns (Windows shells do not expand them)."""
+    return sorted({p for pattern in patterns for p in (glob.glob(pattern) or [pattern])})
+
+
 # --- data -------------------------------------------------------------------------------
 
 
@@ -174,22 +198,33 @@ def collect(runs: list[dict]) -> tuple[str, list[Point]]:
     for entry in table.values():
         rows = entry["rows"]
         arms = sorted({a for a, _, _ in rows})
+        estimating = [a for a in arms if a != "genie"]
         seeds = sorted({s for _, s, _ in rows})
         slots = sorted({t for _, _, t in rows})
         if len(rows) != len(arms) * len(seeds) * len(slots):
             raise ResultError(f"arms do not share the same draws and slots at {entry['key']}")
 
-        def grid(name: str) -> dict[str, np.ndarray]:
-            return {a: np.array([[rows[a, s, t][name] for t in slots] for s in seeds], dtype=float) for a in arms}
+        def grid(name: str, which: list[str]) -> dict[str, np.ndarray]:
+            return {a: np.array([[rows[a, s, t][name] for t in slots] for s in seeds], dtype=float) for a in which}
 
-        points.append(Point(entry["key"], seeds, grid("tb_error"), grid("h_err"), grid("h_ref")))
+        points.append(
+            Point(entry["key"], seeds, grid("tb_error", arms), grid("h_err", estimating), grid("h_ref", estimating))
+        )
     return phase, points
+
+
+def channel_error_db(point: Point, arm: str) -> float | None:
+    """Channel error relative to channel power, in dB. None for the genie, which has no recorded error."""
+    if arm not in point.h_err:
+        return None
+    error, reference = point.h_err[arm].sum(), point.h_ref[arm].sum()
+    return float(10 * np.log10(error / reference)) if error > 0 and reference > 0 else None
 
 
 def _nmse_gain_db(point: Point, candidate: str, baseline: str) -> float | None:
     """Mean over draws of the paired channel-error gain in dB. Descriptive only."""
-    if "genie" in (candidate, baseline):
-        return None  # the harness does not record the genie's own channel error
+    if candidate not in point.h_err or baseline not in point.h_err:
+        return None
     with np.errstate(all="ignore"):
         per_draw = 10 * np.log10(point.h_err[baseline].sum(1) / point.h_err[candidate].sum(1))
     return float(per_draw.mean()) if np.isfinite(per_draw).all() else None
@@ -306,13 +341,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--resamples", type=int, default=100_000)
     ap.add_argument("--min-seeds", type=int, default=30)
+    ap.add_argument("--outcome", default="tb_error", help="only tb_error is accepted; others are refused")
     ap.add_argument("--out", type=Path, help="write the full report as JSON")
     args = ap.parse_args(argv)
 
-    paths = sorted({p for pattern in args.runs for p in (glob.glob(pattern) or [pattern])})
+    paths = expand(args.runs)
     settings = Settings(
         margin=args.margin, genie_max_bler=args.genie_max_bler, alpha=args.alpha,
-        resamples=args.resamples, min_seeds=args.min_seeds,
+        resamples=args.resamples, min_seeds=args.min_seeds, outcome=args.outcome,
     )
     report = analyse([schema.load(p) for p in paths], args.candidate, args.baselines.split(","), settings)
     report["sources"] = [Path(p).name for p in paths]
