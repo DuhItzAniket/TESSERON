@@ -24,6 +24,7 @@ compile_error!(
 );
 
 use std::io::{self, Read, Write};
+#[cfg(unix)]
 use std::path::Path;
 use std::sync::atomic::{fence, AtomicU16, AtomicU32, AtomicU64, Ordering};
 

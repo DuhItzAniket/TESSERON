@@ -9,8 +9,10 @@
 //!    of the same UE session concurrently without clobbering each other (`upsert_with`).
 
 #[cfg(not(loom))]
+#[cfg(unix)]
 use std::io;
 #[cfg(not(loom))]
+#[cfg(unix)]
 use std::path::Path;
 
 #[cfg(all(unix, not(loom)))]
