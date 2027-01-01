@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-label="Block error rate of each channel estimator at each test point. Lower is better.">
+<rect width="1280" height="560" rx="12" fill="#0B0F14"/>
+<text x="44" y="46" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">Blocks lost with each estimator</text>
+<text x="44" y="71" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#94A3B8">Further left is better. Same received signals for every method, 600 channel draws per row.</text>
+<circle cx="50.0" cy="105" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title></title></circle>
+<text x="66" y="110" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#E2E8F0">True channel (not possible in practice)</text>
+<polygon points="389.4,98 403.4,98 403.4,112 389.4,112" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title></title></polygon>
+<text x="412.4" y="110" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#E2E8F0">MMSE</text>
+<polygon points="476.8,96 485.8,105 476.8,114 467.8,105" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title></title></polygon>
+<text x="492.79999999999995" y="110" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#E2E8F0">RKHS</text>
+<polygon points="557.2,96 566.2,112 548.2,112" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title></title></polygon>
+<text x="573.1999999999999" y="110" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#E2E8F0">DFT</text>
+<circle cx="630.0" cy="105" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title></title></circle>
+<text x="645.9999999999999" y="110" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" fill="#E2E8F0">ML ChEst (neural)</text>
+<line x1="330.0" y1="138" x2="330.0" y2="498" stroke="#1E293B"/>
+<text x="330.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">0%</text>
+<line x1="475.0" y1="138" x2="475.0" y2="498" stroke="#1E293B"/>
+<text x="475.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">10%</text>
+<line x1="620.0" y1="138" x2="620.0" y2="498" stroke="#1E293B"/>
+<text x="620.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">20%</text>
+<line x1="765.0" y1="138" x2="765.0" y2="498" stroke="#1E293B"/>
+<text x="765.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">30%</text>
+<line x1="910.0" y1="138" x2="910.0" y2="498" stroke="#1E293B"/>
+<text x="910.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">40%</text>
+<line x1="1055.0" y1="138" x2="1055.0" y2="498" stroke="#1E293B"/>
+<text x="1055.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">50%</text>
+<line x1="1200.0" y1="138" x2="1200.0" y2="498" stroke="#1E293B"/>
+<text x="1200.0" y="520" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">60%</text>
+<text x="765.0" y="544" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" fill="#94A3B8" text-anchor="middle">Share of data blocks lost (block error rate)</text>
+<text x="44" y="176" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">A  30 ns echoes, 10 Hz</text>
+<text x="64" y="195" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">100 PRB, MCS 19, 7.5 dB</text>
+<line x1="581.3" y1="179" x2="630.9" y2="179" stroke="#334155" stroke-width="2"/>
+<circle cx="581.3" cy="179" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 17.33%</title></circle>
+<polygon points="623.9,172 637.9,172 637.9,186 623.9,186" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 20.75%</title></polygon>
+<polygon points="601.9,170 610.9,179 601.9,188 592.9,179" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 18.75%</title></polygon>
+<polygon points="622.4,170 631.4,186 613.4,186" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 20.17%</title></polygon>
+<circle cx="591.0" cy="179" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 18.00%</title></circle>
+<text x="44" y="234" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">B  300 ns echoes, 100 Hz</text>
+<text x="64" y="253" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">100 PRB, MCS 19, 7.5 dB</text>
+<line x1="455.7" y1="237" x2="702.2" y2="237" stroke="#334155" stroke-width="2"/>
+<circle cx="455.7" cy="237" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 8.67%</title></circle>
+<polygon points="695.2,230 709.2,230 709.2,244 695.2,244" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 25.67%</title></polygon>
+<polygon points="536.6,228 545.6,237 536.6,246 527.6,237" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 14.25%</title></polygon>
+<polygon points="498.0,228 507.0,244 489.0,244" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 11.58%</title></polygon>
+<circle cx="489.5" cy="237" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 11.00%</title></circle>
+<text x="44" y="292" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">C  900 ns echoes, 100 Hz</text>
+<text x="64" y="311" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">100 PRB, MCS 19, 8.5 dB</text>
+<line x1="346.9" y1="295" x2="635.7" y2="295" stroke="#334155" stroke-width="2"/>
+<circle cx="346.9" cy="295" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 1.17%</title></circle>
+<polygon points="628.7,288 642.7,288 642.7,302 628.7,302" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 21.08%</title></polygon>
+<polygon points="446.0,286 455.0,295 446.0,304 437.0,295" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 8.00%</title></polygon>
+<polygon points="413.4,286 422.4,302 404.4,302" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 5.75%</title></polygon>
+<circle cx="390.4" cy="295" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 4.17%</title></circle>
+<text x="44" y="350" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">D  300 ns echoes, 100 Hz</text>
+<text x="64" y="369" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">100 PRB, MCS 27, 15 dB</text>
+<line x1="450.8" y1="353" x2="1065.9" y2="353" stroke="#334155" stroke-width="2"/>
+<circle cx="450.8" cy="353" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 8.33%</title></circle>
+<polygon points="1058.9,346 1072.9,346 1072.9,360 1058.9,360" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 50.75%</title></polygon>
+<polygon points="699.8,344 708.8,353 699.8,362 690.8,353" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 25.50%</title></polygon>
+<polygon points="518.5,344 527.5,360 509.5,360" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 13.00%</title></polygon>
+<circle cx="498.0" cy="353" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 11.58%</title></circle>
+<text x="44" y="408" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">E  300 ns echoes, 100 Hz</text>
+<text x="64" y="427" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">4 PRB, MCS 4, −4 dB</text>
+<line x1="490.7" y1="411" x2="755.3" y2="411" stroke="#334155" stroke-width="2"/>
+<circle cx="490.7" cy="411" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 11.08%</title></circle>
+<polygon points="721.8,404 735.8,404 735.8,418 721.8,418" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 27.50%</title></polygon>
+<polygon points="679.2,402 688.2,411 679.2,420 670.2,411" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 24.08%</title></polygon>
+<polygon points="755.3,402 764.3,418 746.3,418" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 29.33%</title></polygon>
+<circle cx="638.1" cy="411" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 21.25%</title></circle>
+<text x="44" y="466" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">F  100 ns echoes, 400 Hz</text>
+<text x="64" y="485" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" fill="#94A3B8">100 PRB, MCS 19, 7.5 dB</text>
+<line x1="589.8" y1="469" x2="665.9" y2="469" stroke="#334155" stroke-width="2"/>
+<circle cx="589.8" cy="469" r="6" fill="#0B0F14" stroke="#E2E8F0" stroke-width="2"><title>True channel (not possible in practice): 17.92%</title></circle>
+<polygon points="658.9,462 672.9,462 672.9,476 658.9,476" fill="#EC4899" stroke="#0B0F14" stroke-width="2"><title>MMSE: 23.17%</title></polygon>
+<polygon points="644.2,460 653.2,469 644.2,478 635.2,469" fill="#A855F7" stroke="#0B0F14" stroke-width="2"><title>RKHS: 21.67%</title></polygon>
+<polygon points="646.6,460 655.6,476 637.6,476" fill="#38BDF8" stroke="#0B0F14" stroke-width="2"><title>DFT: 21.83%</title></polygon>
+<circle cx="593.4" cy="469" r="8" fill="#76B900" stroke="#0B0F14" stroke-width="2"><title>ML ChEst (neural): 18.17%</title></circle>
+</svg>

@@ -1,6 +1,6 @@
 # Corrections
 
-Earlier published figures for this project, on the `main` branch and in its releases, are not supported by its own code and logs. This file lists each one, what is true, and how we know. Nothing was erased: the old material is in [`legacy/`](legacy/) and in the git history.
+Figures published for this project before 2027, in its README and its releases, are not supported by its own code and logs. This file lists each one, what is true, and how we know. Nothing was erased: the old material is in [`legacy/`](legacy/) and in the git history.
 
 Paths and line numbers refer to commit `66a8c5b`, where the earlier figures were last published. To open one: `git show 66a8c5b:<path>`.
 

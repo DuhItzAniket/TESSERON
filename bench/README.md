@@ -9,6 +9,9 @@ Compares channel estimators inside the link-level simulator (LLS) of NVIDIA Aeri
 | `schema.py`, `run.schema.json` | Define and check the result format |
 | `analysis.py` | Statistics and verdicts |
 | `table.py` | One row per test point with every arm's block error rate |
+| `figure.py` | Draws the results figure from an analysis report |
+| `preregistration/` | Plans, committed before the data |
+| `results/` | Published runs, reports and what they show |
 
 ## Run
 

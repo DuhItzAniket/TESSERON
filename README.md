@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/tesseron_banner.svg" alt="TESSERON: when is a neural channel estimator worth it? A paired benchmark, study in progress" width="100%"/>
+  <img src="assets/tesseron_banner.svg" alt="TESSERON: when is a neural channel estimator worth it? A paired benchmark with its first confirmed results" width="100%"/>
 </p>
 
-> **Status: study in progress.** There are no results to cite yet. Numbers will appear here only with the log, command and commit behind them.
+> **Status: first confirmed results, study continuing.** In simulation, NVIDIA's neural estimator lost fewer data blocks than Aerial's standard classical method at five of six test points. On wide signals with long echoes, a stronger classical method recovered over 90% of that gain.
 
 ## The question
 
@@ -11,6 +11,26 @@ When your phone sends data, the signal bounces off buildings and shifts as you m
 Engineers have done this with classical maths for decades. NVIDIA now also offers a **neural network** for the job, called ML ChEst, in Aerial, its software for running 5G and 6G base stations on GPUs.
 
 We ask: **when does the neural estimator get more data through than a well-chosen classical one, when does it not, and can a simple rule tell in time?**
+
+## First results
+
+<p align="center">
+  <img src="assets/confirmation_1.svg" alt="Share of data blocks lost with each estimator at six test points" width="100%"/>
+</p>
+
+We fixed [the plan](bench/preregistration/confirmation_1.md) before collecting this data.
+
+| Against | What we found for the neural estimator |
+|---|---|
+| **MMSE**, Aerial's standard method | Better at five of six points; the sixth is inconclusive |
+| **DFT** | Better on a small, weak signal (E) and with fast movement (F, borderline). Tied at B. Inconclusive at A, C and D |
+| **RKHS** | Better at D. Inconclusive at the other five |
+
+- **The choice of rival matters.** With long echoes on wide signals (B, C, D), DFT recovered 91 to 96% of the gain over MMSE.
+- **No point showed it beating all three classical methods.** We set a high bar: a gain counts only if it is clearly more than 2 percentage points. The neural estimator still had the lowest error rate of the four at every point.
+- **We found no harm**, but six points cannot rule it out elsewhere.
+
+All numbers, intervals, limits and raw files are in [the results](bench/results/confirmation_1/).
 
 ## Why it matters
 
@@ -44,8 +64,8 @@ At every test point the answer is *help*, *tie*, *harm* or *inconclusive*. Too l
 
 | Known so far | Not known yet |
 |---|---|
-| NVIDIA's estimator runs on a laptop GPU (RTX 4050) under WSL2 | Where it helps, ties or harms |
-| All methods see identical received signals, checked bit for bit | Whether a strong classical method closes the gap |
+| NVIDIA's estimator runs on a laptop GPU (RTX 4050) under WSL2 | Where it helps, ties or harms beyond six test points |
+| All methods see identical received signals, checked bit for bit | Whether its edge over RKHS is large enough to matter |
 | One of NVIDIA's reference checks failed on this GPU. We have not settled why; the software versions and GPU differ from NVIDIA's | Whether a simple rule can choose the method in time |
 | The statistics give the expected error rate on synthetic data | Whether the PyTorch model matches the version inside Aerial |
 
