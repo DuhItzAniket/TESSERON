@@ -213,6 +213,36 @@ def collect(runs: list[dict]) -> tuple[str, list[Point]]:
     return phase, points
 
 
+@dataclass
+class WidthRule:
+    """Pick one of two methods from the signal's width alone, before seeing any result."""
+
+    max_prb: int  # at most this many PRB counts as narrow
+    narrow: str
+    wide: str
+
+    @classmethod
+    def parse(cls, text: str) -> WidthRule:
+        """Read `16:rkhs,dft`: rkhs up to 16 PRB, dft above."""
+        limit, _, arms = text.partition(":")
+        names = arms.split(",")
+        if not limit.isdigit() or len(names) != 2 or not all(names) or names[0] == names[1]:
+            raise ValueError(f"width rule must look like 16:rkhs,dft, got {text!r}")
+        return cls(int(limit), *names)
+
+    def apply(self, points: list[Point]) -> None:
+        """Add the arms `chosen` and `other` to every point. They reuse recorded results."""
+        for p in points:
+            pair = (self.narrow, self.wide) if p.key["prb"] <= self.max_prb else (self.wide, self.narrow)
+            for name, arm in zip(("chosen", "other"), pair):
+                if arm not in p.tb_error:
+                    raise ResultError(f"arm {arm!r} is missing at {p.key}")
+                if name in p.tb_error:
+                    raise ResultError(f"arm name {name!r} is reserved for the width rule")
+                for table in (p.tb_error, p.h_err, p.h_ref):
+                    table[name] = table[arm]
+
+
 def channel_error_db(point: Point, arm: str) -> float | None:
     """Channel error relative to channel power, in dB. None for the genie, which has no recorded error."""
     if arm not in point.h_err:
@@ -233,11 +263,18 @@ def _nmse_gain_db(point: Point, candidate: str, baseline: str) -> float | None:
 # --- analysis ---------------------------------------------------------------------------
 
 
-def analyse(runs: list[dict], candidate: str, baselines: list[str], settings: Settings) -> dict:
-    """Compare `candidate` with each baseline at every point. Returns a JSON-ready report."""
+def analyse(
+    runs: list[dict], candidate: str, baselines: list[str], settings: Settings, rule: WidthRule | None = None
+) -> dict:
+    """Compare `candidate` with each baseline at every point. Returns a JSON-ready report.
+
+    With `rule`, the names `chosen` and `other` stand for the methods it picks and passes over.
+    """
     if not baselines or len(set(baselines)) != len(baselines) or candidate in baselines:
         raise ValueError("give distinct baselines that do not include the candidate")
     phase, points = collect(runs)
+    if rule:
+        rule.apply(points)
     family = len(points) * len(baselines) * len(HYPOTHESES)
     if settings.alpha / family * (settings.resamples + 1) < 10:
         raise ValueError(f"{family} tests need at least {math.ceil(10 * family / settings.alpha)} resamples")
@@ -298,6 +335,7 @@ def analyse(runs: list[dict], candidate: str, baselines: list[str], settings: Se
         "phase": phase,
         "evidence": phase == "confirmation",
         "settings": asdict(settings),
+        **({"width_rule": asdict(rule)} if rule else {}),
         "tests_in_family": family,
         "comparisons": [asdict(c) for c in comparisons],
     }
@@ -315,6 +353,11 @@ def to_markdown(report: dict) -> str:
         "Gain = baseline minus candidate block error rate; above zero the candidate delivers more. "
         "The interval is corrected for all comparisons.",
         "",
+    ]
+    if rule := report.get("width_rule"):
+        lines += [f"Width rule: `chosen` is {rule['narrow']} up to {rule['max_prb']} PRB and {rule['wide']} above. "
+                  "`other` is the one not chosen.", ""]
+    lines += [
         "| Channel | Doppler Hz | Delay ns | PRB | Layers | MCS | SNR dB | Candidate vs baseline | Draws x slots "
         "| BLER | Gain | Interval | Verdict | Flags |",
         "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---|---|---|",
@@ -341,6 +384,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--resamples", type=int, default=100_000)
     ap.add_argument("--min-seeds", type=int, default=30)
+    ap.add_argument("--width-rule", type=WidthRule.parse,
+                    help="e.g. 16:rkhs,dft adds the arms `chosen` and `other`: rkhs up to 16 PRB, dft above")
     ap.add_argument("--outcome", default="tb_error", help="only tb_error is accepted; others are refused")
     ap.add_argument("--out", type=Path, help="write the full report as JSON")
     args = ap.parse_args(argv)
@@ -350,7 +395,8 @@ def main(argv: list[str] | None = None) -> None:
         margin=args.margin, genie_max_bler=args.genie_max_bler, alpha=args.alpha,
         resamples=args.resamples, min_seeds=args.min_seeds, outcome=args.outcome,
     )
-    report = analyse([schema.load(p) for p in paths], args.candidate, args.baselines.split(","), settings)
+    report = analyse([schema.load(p) for p in paths], args.candidate, args.baselines.split(","), settings,
+                     args.width_rule)
     report["sources"] = [Path(p).name for p in paths]
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

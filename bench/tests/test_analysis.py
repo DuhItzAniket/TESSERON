@@ -153,3 +153,28 @@ def test_command_line(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert "400 x 4" in printed and "help" in printed and "Exploratory" in printed
     assert json.loads((tmp_path / "out.json").read_text())["comparisons"][0]["draws"] == 400
+
+
+def test_width_rule_compares_with_the_method_picked_for_each_width():
+    good, bad, clean = coin(0.1), coin(0.5), coin(0.0)
+    arms = {"ml": good, "rkhs": good.copy(), "dft": bad, "genie": clean}
+    narrow, wide = make_run(arms, prb=4), make_run(arms, prb=100)
+    rule = analysis.WidthRule.parse("16:rkhs,dft")
+    report = analyse([narrow, wide], "ml", ["chosen"], settings(), rule)
+    assert {c["point"]["prb"]: c["verdict"] for c in report["comparisons"]} == {4: "tie", 100: "help"}
+    assert report["tests_in_family"] == 6  # the rule adds no extra comparisons
+    assert "rkhs up to 16 PRB" in analysis.to_markdown(report)
+    other = analyse([narrow, wide], "ml", ["other"], settings(), rule)
+    assert {c["point"]["prb"]: c["verdict"] for c in other["comparisons"]} == {4: "help", 100: "tie"}
+
+
+@pytest.mark.parametrize("text", ["rkhs,dft", "16:rkhs", "16:rkhs,rkhs", "16:,dft", "x:rkhs,dft"])
+def test_unclear_width_rules_are_refused(text):
+    with pytest.raises(ValueError, match="width rule"):
+        analysis.WidthRule.parse(text)
+
+
+def test_width_rule_needs_both_methods():
+    with pytest.raises(ResultError, match="missing"):
+        analyse([make_run({"ml": coin(0.1), "rkhs": coin(0.1), "genie": coin(0.0)})], "ml", ["chosen"], settings(),
+                analysis.WidthRule(16, "rkhs", "dft"))
