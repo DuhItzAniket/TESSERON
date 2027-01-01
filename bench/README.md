@@ -8,6 +8,7 @@ Compares channel estimators inside the link-level simulator (LLS) of NVIDIA Aeri
 | `run.py` | Calls the harness, checks the result, and records GPU, versions, commits and command |
 | `schema.py`, `run.schema.json` | Define and check the result format |
 | `analysis.py` | Statistics and verdicts |
+| `table.py` | One row per test point with every arm's block error rate |
 
 ## Run
 
@@ -23,13 +24,20 @@ python -m bench.analysis results/ds300.json --candidate ml --baselines mmse,dft 
   --margin 0.02 --genie-max-bler 0.1
 ```
 
-The numbers above are examples, not the study's settings. The analysis itself needs only Python 3.11 and NumPy.
+To read a whole grid at a glance, without verdicts:
+
+```bash
+python -m bench.table results/*.json                  # block error rates
+python -m bench.table results/*.json --channel-error  # channel error in dB
+```
+
+The numbers above are examples, not the study's settings. Analysis and tables need only Python 3.11 and NumPy.
 
 ## Rules the code enforces
 
 - **Seeds.** Below 100000 is exploration, from 100000 is confirmation. A file or an analysis that mixes them is refused.
 - **Pairing.** Every arm must have every draw and slot. Gaps and duplicates are refused.
-- **Confirmation** needs a clean, committed checkout and one harness version throughout.
+- **Confirmation** needs a clean, committed checkout, one harness version throughout, and a complete record of commits, GPU and versions. If a check fails, the run stops and prints the reason. Exploration runs continue, with a warning and the reason saved under `provenance.problems`.
 - **Margins** have no default. Choose them before the confirmation run.
 - Results are never overwritten.
 
@@ -53,8 +61,8 @@ The `saturated` flag marks points where both arms always pass or always fail.
 
 ## Two fields that are easy to misread
 
-- **`post_eq_sinr_db` is not comparable between arms.** In the pilot files, estimated-channel arms often report a higher value than the true-channel arm, which still never lost a block that they decoded.
-- **The `genie` arm's `h_err` is the MMSE estimator's error**, not its own. The analysis never reports a channel error for it.
+- **`post_eq_sinr_db` is not comparable between arms.** In the pilot files, estimated-channel arms often report a higher value than the true-channel arm, which still never lost a block that they decoded. The analysis refuses it as an outcome.
+- **The `genie` arm's `h_err` is the MMSE estimator's error**, not its own. It is dropped on loading, so no table or comparison can show it.
 
 ## Tests
 
