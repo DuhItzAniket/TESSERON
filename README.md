@@ -32,8 +32,11 @@ Everything runs in simulation, in the link-level simulator that ships with NVIDI
 |---|---|
 | **ML ChEst** | NVIDIA's released neural estimator, in its PyTorch form |
 | **MMSE** | Aerial's standard classical method |
-| **DFT**, **RKHS** | Two other classical methods in the same simulator |
+| **RKHS** | A classical method that Aerial's cuPHY library also offers |
+| **DFT** | A classical method in NVIDIA's simulator, not in the cuPHY estimator list we read |
 | **True channel** | The simulator reveals the real distortion. Not possible in practice; it shows the receiver's own limit |
+
+cuPHY is the part of Aerial that runs on the GPU. [Its list for the uplink](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/blob/main/cuPHY/src/cuphy/cuphy_api.h) (`chEstAlgo`, read at commit `1e1dc27`) names two MMSE versions, RKHS and plain least squares. So if only DFT matches the neural estimator, that shows what classical maths can do, not what an Aerial user can switch on today.
 
 At every test point the answer is *help*, *tie*, *harm* or *inconclusive*. Too little data is never called a tie. The rules are in [`bench/README.md`](bench/README.md).
 
