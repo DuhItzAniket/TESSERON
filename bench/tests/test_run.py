@@ -1,6 +1,7 @@
 """The wrapper, with a stand-in harness. No GPU and no Aerial code is touched."""
 
 import json
+import subprocess
 import sys
 
 import pytest
@@ -73,6 +74,21 @@ def test_confirmation_needs_committed_code(call):
 def test_harness_that_changes_phase_is_caught(call):
     with pytest.raises(ValueError, match="other phase"):
         call(args=("--seeds", "2", "--seed0", "10", "--slots", "1", "--shift", "100000"))
+
+
+def test_saved_results_do_not_make_the_checkout_dirty(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=tmp_path, check=True)
+
+    code = tmp_path / "code.py"
+    code.write_text("a = 1\n")
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-q", "-m", "x")
+    (tmp_path / "result.json").write_text("{}")
+    assert runner._commit(tmp_path)["clean"] is True
+    code.write_text("a = 2\n")
+    assert runner._commit(tmp_path)["clean"] is False
 
 
 def test_harness_copy_matches_its_recorded_hash():

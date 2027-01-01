@@ -41,7 +41,8 @@ def _output(*cmd, cwd=None) -> str | None:
 
 
 def _commit(folder: Path) -> dict:
-    status = _output("git", "status", "--porcelain", cwd=folder)
+    # Untracked files are ignored: saved results must not block the next confirmation run.
+    status = _output("git", "status", "--porcelain", "--untracked-files=no", cwd=folder)
     return {
         "commit": _output("git", "rev-parse", "HEAD", cwd=folder),
         "clean": None if status is None else status == "",
