@@ -499,7 +499,7 @@ impl NeuralMtiRangeDopplerDsp {
 }
 
 /// Zero-allocation **3GPP NR Reciprocal Frequency-Domain OFDM Pilot Channel Estimator**
-/// (`GlintSDF v1.0.0` direct `Kymara -> Kovara` baseband ingress):
+/// (`GlintSDF` direct `Kymara -> Kovara` baseband ingress):
 ///
 /// Computes Tikhonov-regularized frequency response
 /// $$H[k] = \frac{Y[k]\,X^*[k]}{|X[k]|^2 + \epsilon}$$

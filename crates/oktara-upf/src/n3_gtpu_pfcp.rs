@@ -1,7 +1,7 @@
 //! Zero-allocation **3GPP TS 29.281 GTP-U + TS 38.415 QFI** N3 encapsulation/decapsulation and
 //! **3GPP TS 29.244 PFCP (`PDR -> FAR -> QER`)** forwarding table (`100%` `#![forbid(unsafe_code)]`).
 //!
-//! Harmonizes `PithRoute v2.0.1`'s N3 operator-core interface cleanly with `Oktara`'s N6 mTLS 1.3
+//! Harmonizes `PithRoute`'s N3 operator-core interface cleanly with `Oktara`'s N6 mTLS 1.3
 //! QUIC RFC 9221 backhaul interface:
 //! - **N3 (gNB-DU -> `Oktara` UPF)**: GTP-U (TEID) + PDU Session Container extension (6-bit QFI),
 //!   matched against lock-free `PDR -> FAR -> QER` rules with zero heap allocations.

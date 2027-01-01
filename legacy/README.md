@@ -1,4 +1,4 @@
-# Legacy: TESSERON v1 and v2
+# Legacy: the earlier simulator and its published figures
 
 Kept for the record. **Do not cite numbers, figures or images from this folder.** [`../CORRECTIONS.md`](../CORRECTIONS.md) explains what was wrong with them.
 
@@ -15,8 +15,8 @@ Why it was moved: the results came from a CPU simulation that used typed-in GPU 
 
 Links inside these files point to their old locations. Private Google Drive links were removed.
 
-To run the old version as it was:
+To see it as it was published:
 
 ```bash
-git worktree add ../tesseron-v2 66a8c5b
+git worktree add ../tesseron-earlier 66a8c5b
 ```

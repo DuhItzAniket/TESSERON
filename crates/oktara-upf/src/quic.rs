@@ -1,7 +1,7 @@
 //! Mutually Authenticated TLS 1.3 (`mTLS`) `quinn` QUIC RFC 9221 unreliable datagram router and
 //! bounded, deduplicated, session-ACL-enforced Head-of-Line-free frame assembler.
 //!
-//! ## Protocol & Trust Boundary Architecture (v2.0)
+//! ## Protocol & Trust Boundary Architecture
 //! 1. **Strict `1,400 B` 5G N3 PMTU Ceiling (`mtu_discovery_config(None)`)**: Raw `32 KiB`
 //!    single-datagram tensors fail immediately with `SendDatagramError::TooLarge`, while `Oktara`'s
 //!    `<= 1,280 B` systematic + cross-tile XOR erasure-parity datagrams stream with zero IP/QUIC

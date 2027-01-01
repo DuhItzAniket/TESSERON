@@ -3,8 +3,8 @@
 //! temperature calibration, finite-blocklength $(R_m, N_{\text{cb}})$ coded BLER prediction,
 //! 16-process 5G NR HARQ-IR soft-combiner, and zero-allocation `ZevrikStateTable` telemetry bridge.
 //!
-//! ## Scientific Upgrade (v2.0)
-//! Eliminates v1.0's unconstrained Gaussian Shannon inversion (`2^(M * I) - 1`, which erroneously
+//! ## SINR estimate
+//! Avoids the unconstrained Gaussian Shannon inversion (`2^(M * I) - 1`, which erroneously
 //! saturated QPSK at `4.77 dB` and 16-QAM at `11.76 dB`) by precomputing exact 1D Gauss-Hermite
 //! Gray-labeled $2^{M/2}$-PAM / $2^M$-QAM BICM capacity curves $\Psi_M(\gamma_{\text{dB}}) \in [0, 1]$
 //! for $M \in \{2, 4, 6, 8\}$ (`QPSK`, `16-QAM`, `64-QAM`, `256-QAM`) and inverting $\Psi_M^{-1}(\bar{I})$

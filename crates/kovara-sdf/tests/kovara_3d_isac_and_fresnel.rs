@@ -326,7 +326,7 @@ fn rel19_bistatic_ellipsoidal_fusion_halfslot_srs_and_itu_r_p526_identities() {
 
     // 2. Classical ITU-R P.526-15 §4.1 identities:
     // At grazing incidence (`h = 0 => nu = 0`), knife-edge loss is `~6.03 dB`;
-    // At `h = F_1 / sqrt(2)`, `nu` must equal `1.0000` (v1.0 had `sqrt(2)` error giving `1.414`!).
+    // At `h = F_1 / sqrt(2)`, `nu` must equal `1.0000` (a missing `sqrt(2)` would give `1.414`!).
     let f1 = 0.24f32;
     let nu_unit = itu_r_p526_nu(f1 / core::f32::consts::SQRT_2, f1);
     assert!((nu_unit - 1.0).abs() < 1e-5);

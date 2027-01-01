@@ -2,7 +2,7 @@
 //! Quantizer**, and **Fault-Tolerant N3/UDP-Lite Bitmask Reconstructor** (`100%` `#![forbid(unsafe_code)]`,
 //! `0` heap allocations on steady-state RT paths).
 //!
-//! Harmonizes `PithRoute v2.0.1`'s real Sionna 2.2.1 3GPP TR 38.901 TDL-C OFDM findings into `Oktara`:
+//! Harmonizes `PithRoute`'s real Sionna 2.2.1 3GPP TR 38.901 TDL-C OFDM findings into `Oktara`:
 //! - **Per-channel symmetric INT8 quantization (`2 B` FP16 scale + `H*W` `i8` values)** cuts wire size
 //!   by **`~1.94×`** vs. FP16 (`66 B/ch` vs. `128 B/ch` for `8×8` feature maps), halving N6 QUIC AEAD
 //!   tile-erasure exposure $1 - (1 - p_{\text{tile}})^K$ AND eliminating IEEE-754 FP16 exponent bit-flip

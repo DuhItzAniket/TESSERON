@@ -4,7 +4,7 @@
 //!
 //! The layout is our own. It has **not** been tested against NVIDIA's Aerial E3 agent.
 //!
-//! ## Rust & C++20 Memory-Model Guarantees (v2.0)
+//! ## Rust & C++20 Memory-Model Design
 //! - **Zero Data-Race Undefined Behavior:** Every byte of the shared-memory segment—both the 64-byte
 //!   [`E3SharedMemoryHeader`] and all circular ring payload rows—is read and written exclusively via
 //!   hardware lock-free atomic operations (`AtomicU64` / `AtomicU32` / `AtomicU16`), eliminating the
@@ -152,7 +152,7 @@ impl E3PoolConfig {
 
 /// 64-byte cache-aligned all-atomic header placed at byte `0..64` of `/dev/shm/e3_ran_buffers`.
 ///
-/// Matches the exact byte offsets of `SharedMemoryHeader v1.1.0` while representing every field via
+/// Our own header layout, labelled 1.1.0, representing every field via
 /// lock-free hardware atomics so cross-process producers and consumers never create `&mut` references
 /// or non-atomic data races over `MAP_SHARED` memory.
 #[repr(C, align(64))]
@@ -291,7 +291,7 @@ enum PoolBacking {
     },
 }
 
-/// Shared-memory or in-memory E3 RAN ring buffer compatible with `SharedMemoryHeader v1.1.0`.
+/// Shared-memory or in-memory E3 RAN ring buffer using this crate's own header layout.
 pub struct E3RanBufferPool {
     backing: PoolBacking,
     cfg: E3PoolConfig,

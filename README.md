@@ -91,7 +91,7 @@ A run this small will usually say *inconclusive*. That is the correct answer for
 |---|---|
 | [`bench/`](bench/) | The benchmark: simulator harness, run wrapper, result format, statistics, tests |
 | [`crates/`](crates/) | Rust building blocks from earlier work. The benchmark does not use them |
-| [`legacy/`](legacy/) | Versions 1 and 2, kept for the record. Do not cite |
+| [`legacy/`](legacy/) | Earlier simulator and published figures, kept for the record. Do not cite |
 
 <details>
 <summary>The Rust crates</summary>
@@ -110,9 +110,9 @@ Test them with `cargo test --workspace --release` on Linux, after `rustup target
 
 </details>
 
-## Corrections to earlier versions
+## Corrections
 
-Version 2 reported a latency, error rates and accuracies that its code did not support. They are withdrawn. [`CORRECTIONS.md`](CORRECTIONS.md) lists each claim, what is true, and the evidence.
+Earlier published figures for latency, error rates and accuracy were not supported by the code. They are withdrawn. [`CORRECTIONS.md`](CORRECTIONS.md) lists each claim, what is true, and the evidence.
 
 ## About
 

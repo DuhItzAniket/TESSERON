@@ -240,8 +240,8 @@ fn gray_qam_bicm_rbir_eliminates_qpsk_4p77db_and_16qam_11p76db_saturation_bug() 
         DeterministicRng,
     };
 
-    // High-MI check: under v1.0 `2^(M*I)-1`, QPSK (`M=2`) saturated at `4.77 dB` and 16-QAM (`M=4`)
-    // saturated at `11.76 dB` even as `I -> 1.0`. Under v2.0 `Psi_M^{-1}(I)`, exact QPSK MI=0.999 is `10.82 dB`
+    // High-MI check: with the Gaussian formula `2^(M*I)-1`, QPSK (`M=2`) saturated at `4.77 dB` and 16-QAM (`M=4`)
+    // saturated at `11.76 dB` even as `I -> 1.0`. With `Psi_M^{-1}(I)`, exact QPSK MI=0.999 is `10.82 dB`
     // (`MI=0.99995` is `~13.0 dB`) and 16-QAM `MI=0.999` is `~18.0 dB`!
     let qpsk_high = invert_bicm_mi_to_sinr_db(0.999, 2);
     let qpsk_vhigh = invert_bicm_mi_to_sinr_db(0.999_95, 2);
@@ -249,11 +249,11 @@ fn gray_qam_bicm_rbir_eliminates_qpsk_4p77db_and_16qam_11p76db_saturation_bug() 
     let qam64_high = invert_bicm_mi_to_sinr_db(0.999, 6);
     assert!(
         qpsk_high > 10.5 && qpsk_vhigh > 12.5,
-        "QPSK Psi_2^-1(0.999)={qpsk_high} dB / (0.99995)={qpsk_vhigh} dB must exceed v1.0's broken 4.77 dB ceiling"
+        "QPSK Psi_2^-1(0.999)={qpsk_high} dB / (0.99995)={qpsk_vhigh} dB must exceed the Gaussian formula's 4.77 dB ceiling"
     );
     assert!(
         qam16_high > 17.0,
-        "16-QAM Psi_4^-1(0.999)={qam16_high} dB must exceed v1.0's broken 11.76 dB Shannon ceiling"
+        "16-QAM Psi_4^-1(0.999)={qam16_high} dB must exceed the Gaussian formula's 11.76 dB Shannon ceiling"
     );
     assert!(
         qam64_high > 23.0,
@@ -283,7 +283,7 @@ fn gray_qam_bicm_rbir_eliminates_qpsk_4p77db_and_16qam_11p76db_saturation_bug() 
     let rbir = estimate_rbir_f16(&llrs_f16, 4);
     assert!(
         (rbir.rbir_sinr_db - true_snr_db).abs() < 1.2,
-        "16-QAM RBIR recovered {} dB vs true {} dB (v1.0 clamped to 11.76 dB!)",
+        "16-QAM RBIR recovered {} dB vs true {} dB (the Gaussian formula clamps to 11.76 dB!)",
         rbir.rbir_sinr_db,
         true_snr_db
     );

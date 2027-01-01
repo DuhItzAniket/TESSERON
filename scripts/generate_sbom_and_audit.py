@@ -65,8 +65,8 @@ def main() -> int:
         "spdxVersion": "SPDX-2.3",
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
-        "name": "TESSERON-v3.0.0-dev",
-        "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx/v3.0.0-dev",
+        "name": "TESSERON",
+        "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx",
         "creationInfo": {
             "created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "creators": ["Tool: tesseron-generate-sbom-audit"],

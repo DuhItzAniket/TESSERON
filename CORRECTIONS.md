@@ -1,12 +1,12 @@
 # Corrections
 
-Version 2.0.0 of this repository made claims that its own code and logs do not support. This file lists each one, what is true, and how we know. Nothing was erased: the old material is in [`legacy/`](legacy/) and in the git history.
+Earlier published figures for this project, on the `main` branch and in its releases, are not supported by its own code and logs. This file lists each one, what is true, and how we know. Nothing was erased: the old material is in [`legacy/`](legacy/) and in the git history.
 
-Paths and line numbers refer to commit `66a8c5b`, the last v2 commit. To open one: `git show 66a8c5b:<path>`.
+Paths and line numbers refer to commit `66a8c5b`, where the earlier figures were last published. To open one: `git show 66a8c5b:<path>`.
 
 ## Withdrawn results
 
-| Claim in v2 | What is true | Evidence |
+| Earlier claim | What is true | Evidence |
 |---|---|---|
 | The full loop runs in 162.67 µs P50 and meets the 250 µs slot 99.58% of the time | The GPU part was typed in, not measured. Only the CPU part was timed, and it left out the sensing step | `crates/tesseron-bench/src/munich_hil.rs:78-83` holds 104.2, 126.8 and 129.4 µs. No log for them was found |
 | The GPU receiver takes 126.80 µs | The only 132-RB GPU measurement in the repository is 272.84 µs P50 and 328.21 µs P99 on an A100, above the 250 µs slot | `docs/evidence/colab_a100_live/colab_live_trtexec_nsys.txt:5` |
@@ -43,7 +43,7 @@ The table showed that removing any engine made things worse. For most engines th
 
 ## Corrected wording
 
-| v2 said | Accurate statement |
+| Earlier wording | Accurate statement |
 |---|---|
 | Exact 3GPP LDPC and TDL channels | A working layered decoder on a small custom code (20 x 30 base matrix, no CRC), and an invented six-tap channel |
 | NVIDIA Aerial E3 `SharedMemoryHeader v1.1.0` | Our own shared-memory layout. It was never tested against NVIDIA's software |

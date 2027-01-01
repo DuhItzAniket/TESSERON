@@ -2,10 +2,10 @@
 //! First-Fresnel-Zone Time-to-Blockage ($\tau_{\text{TTA}}$), and Directional-Covariance Gaussian
 //! NLoS Occlusion Probability ($P_{\text{NLoS}} = \Phi(\cdot)$) Predictor + `ZevrikStateTable` Bridge.
 //!
-//! ## Scientific Upgrade (v2.0)
+//! ## Diffraction model
 //! 1. **Exact ITU-R P.526-15 §4.1 Fresnel-Kirchhoff Parameter**:
 //!    $$\nu = h \sqrt{\frac{2(d_1 + d_2)}{\lambda d_1 d_2}} = \frac{\sqrt{2}\, h}{F_1}, \quad F_1 = \sqrt{\frac{\lambda d_1 d_2}{d_1 + d_2}}$$
-//!    eliminating v1.0's $\sqrt{2}$ scaling error.
+//!    avoiding an earlier $\sqrt{2}$ scaling error.
 //! 2. **Oriented 3D Bounding-Box Finite-Body Multi-Edge Diffraction (ITU-R P.526-15 §4.2)**:
 //!    Projects the obstacle's velocity-aligned `[length × width × height]` 3D bounding box onto
 //!    the transverse plane orthogonal to the 3D $\overline{\text{gNB}\to\text{UE}}$ ray and combines
