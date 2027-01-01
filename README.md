@@ -12,7 +12,9 @@ Engineers have done this with classical maths for decades. NVIDIA now also offer
 
 We ask: **when does the neural estimator get more data through than a well-chosen classical one, when does it not, and can a simple rule tell in time?**
 
-## First results
+## Results
+
+### Against each classical method
 
 <p align="center">
   <img src="assets/confirmation_1.svg" alt="Share of data blocks lost with each estimator at six test points" width="100%"/>
@@ -28,11 +30,29 @@ We fixed [the plan](bench/preregistration/confirmation_1.md) before collecting t
 
 - **The choice of rival matters.** With long echoes on wide signals (B, C, D), DFT recovered 91 to 96% of the gain over MMSE.
 - **No point showed it beating all three classical methods.** We set a high bar: a gain counts only if it is clearly more than 2 percentage points. The neural estimator still had the lowest error rate of the four at every point.
-- **We found no harm**, but six points cannot rule it out elsewhere.
+- **We found no harm** here or in the second run below. That does not rule it out elsewhere.
 
 - **The results hold on a second GPU.** We repeated the whole run on an A100: 8 of 36,000 decoded blocks changed. One verdict changed with them: F against DFT, which was borderline on the laptop, became inconclusive.
 
 All numbers, intervals, limits and raw files are in [the results](bench/results/confirmation_1/) and [the second GPU check](bench/results/second_gpu/).
+
+### Against a simple classical rule
+
+Run 1 showed that the rival matters. So we fixed [a second plan](bench/preregistration/confirmation_2.md) with a tougher rival: use **RKHS for narrow signals and DFT for wide ones**. New data, 2400 channel draws per point.
+
+<p align="center">
+  <img src="assets/confirmation_2.svg" alt="Share of data blocks lost with each estimator at seven more test points" width="100%"/>
+</p>
+
+| Verdict for the neural estimator | Points |
+|---|---|
+| **Help**: clearly more data gets through | H and I (narrow signals, medium and long echoes), K (wide signal, very long echoes). Gains of 3.6 to 9.1 points |
+| **Tie**: the simple rule is enough | G (narrow, very short echoes), M (wide, short echoes, fast movement) |
+| **Inconclusive**: gains of 1.5 to 1.9 points, right at our bar | J (full band), L (two layers) |
+
+**So it depends on the channel.** At four of the seven points, a well-chosen classical method came within 2 points. An Aerial user cannot switch this exact rule on today, because DFT is not in the cuPHY list we read.
+
+Details, limits and raw files are in [the second results](bench/results/confirmation_2/).
 
 ## Why it matters
 
@@ -66,8 +86,8 @@ At every test point the answer is *help*, *tie*, *harm* or *inconclusive*. Too l
 
 | Known so far | Not known yet |
 |---|---|
-| NVIDIA's estimator gives nearly the same results on a laptop GPU (RTX 4050) and an A100 | Where it helps, ties or harms beyond six test points |
-| All methods see identical received signals, checked bit for bit | Whether its edge over RKHS is large enough to matter |
+| NVIDIA's estimator gives nearly the same results on a laptop GPU (RTX 4050) and an A100 | Where it helps, ties or harms beyond the thirteen test points |
+| All methods see identical received signals, checked bit for bit | Whether the gains seen here are worth the computing cost |
 | One of NVIDIA's reference checks fails on both GPUs, even with NVIDIA's own software versions. [Details](bench/results/second_gpu/) | Whether a simple rule can choose the method in time |
 | The statistics give the expected error rate on synthetic data | Whether the PyTorch model matches the version inside Aerial |
 
