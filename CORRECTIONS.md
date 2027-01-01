@@ -13,7 +13,7 @@ Paths and line numbers refer to commit `66a8c5b`, the last v2 commit. To open on
 | A captured CUDA graph takes 16.89 µs | That is the time to *launch* the work. The script waited on a different stream from the one doing the work | The benchmark cell at commit `a1a859b`: `g.replay()` followed by `stream.synchronize()` |
 | The neural receiver reaches 1.18% block errors in blockage | No neural network was involved. A function interpolated the true channel with a little noise added | `crates/kymara-phy/src/ldpc_3gpp.rs:783-839` |
 | (not disclosed) | In the same simulation, about 65% of blocks failed in clear line of sight at 25 dB. The README reported errors only inside the blockage window | Re-run with 5 seeds, 2027-01-01; also visible in `samples/sample_munich_timeseries.csv` |
-| ResNet-18 84.13% and ViT-Tiny 85.29% accuracy | No ResNet, ViT or dataset was used. Random class patterns were scored by a filter built from the same patterns | `munich_hil.rs:308-385` |
+| ResNet-18 84.13% and ViT-Tiny 85.29% accuracy | No ResNet, ViT or dataset was used. Random class patterns were scored by a filter built from the same patterns | `munich_hil.rs:308-418` |
 | The results are "surrogate-free" and "hardware-in-the-loop" | They come from a CPU simulation with hand-set constants | The rows above |
 
 ## Withdrawn ablation

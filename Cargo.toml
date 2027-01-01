@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+exclude = ["legacy"]
 members = [
     "crates/zevrik-fabric",
     "crates/zevrik-e3",
@@ -9,11 +10,10 @@ members = [
     "crates/apsidal-du",
     "crates/oktara-upf",
     "crates/collima-twin",
-    "crates/tesseron-bench",
 ]
 
 [workspace.package]
-version = "2.0.0"
+version = "3.0.0-dev"
 edition = "2021"
 rust-version = "1.75"
 license = "Apache-2.0"

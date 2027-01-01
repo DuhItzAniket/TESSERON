@@ -11,6 +11,11 @@
 //!    `NLoS-DeepRx` 2D frequency-time multi-tap kernel with `Collima` site-specific delay-covariance
 //!    calibration vs. `HighDoppler-DeepRx` inter-symbol phase-slope tracking).
 
+//!
+//! **Limits.** The base graph is a small custom one (20 x 30, Z = 32), not 3GPP BG1 or BG2, and there is
+//! no CRC. The channel is an invented six-tap model. The "receivers" are interpolators given the true
+//! channel plus noise, not neural networks. Do not use this module as evidence about 5G performance.
+
 #![forbid(unsafe_code)]
 
 use crate::engine_bank::KymaraProfileId;

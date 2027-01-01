@@ -193,7 +193,7 @@ TESSERON/
 
 ### 7.2 Google Drive Storage Area (`TESSERON/` Folder)
 ```text
-TESSERON/ (Drive ID: 1KNJJpd4C9avI6u32XMaK5fKo4Fe8beDX)
+TESSERON/ (Drive ID: [private Drive ID removed])
 ├── TESSERON — Engine & Framework Names (Google Doc — updated with final roles)
 ├── build_cache/                    # sccache & precompiled .cwasm / wheel artifacts (<15s Colab incremental builds)
 ├── scenes_and_ota/                 # Sionna RT 2.2 Munich dynamic truck/UAV XMLs + Aerial Sense HF OTA trace caches

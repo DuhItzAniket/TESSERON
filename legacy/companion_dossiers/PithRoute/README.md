@@ -56,10 +56,10 @@ flowchart LR
 ## External Artifacts & Cloud Storage Links
 
 - **GitHub Source (`v1.0.0`):** `https://github.com/DuhItzAniket/PithRoute`
-- **Google Drive Storage Root (`6G_Research_Artifacts/`):** `https://drive.google.com/drive/folders/1q8ymEcpIyUAVh3TAJGG5UtYHau0AvAuZ`
-  - Trained Split ResNet-18 CIFAR-10 checkpoint (`42.7 MB`): `MyDrive/6G_Research_Artifacts/PithRoute/checkpoints/split_resnet18_cifar10.pt` (Drive ID: `1p41yuUzaj4nD-sziP0B5ygXgs5mKKT7S`)
-  - A100 Sionna 5G LDPC Ablation CSV: `MyDrive/6G_Research_Artifacts/PithRoute/traces/resnet18_sionna_ablation.csv` (Drive ID: `1lh7Ty_PqJbC9cOWQ4ftCs67oCpa-BM0e`)
-  - Multi-Session Stress CSV: `MyDrive/6G_Research_Artifacts/PithRoute/traces/gist_upf_stress.csv` (Drive ID: `1AwL49f3PCHogy9p0GtWJy7qpHlwiQk_a`)
+- **Google Drive Storage Root (`6G_Research_Artifacts/`):** `[private Drive link removed]`
+  - Trained Split ResNet-18 CIFAR-10 checkpoint (`42.7 MB`): `MyDrive/6G_Research_Artifacts/PithRoute/checkpoints/split_resnet18_cifar10.pt` (Drive ID: `[private Drive ID removed]`)
+  - A100 Sionna 5G LDPC Ablation CSV: `MyDrive/6G_Research_Artifacts/PithRoute/traces/resnet18_sionna_ablation.csv` (Drive ID: `[private Drive ID removed]`)
+  - Multi-Session Stress CSV: `MyDrive/6G_Research_Artifacts/PithRoute/traces/gist_upf_stress.csv` (Drive ID: `[private Drive ID removed]`)
 - **Google Colab+ GPU Notebooks:**
-  - `01_pithroute_sionna_eval.ipynb` (Sionna bridge + Rust `pith-eval` + `PyO3`): `https://colab.research.google.com/drive/1Ua5bkhKByKk3DpkuwbJKhR1saPa0EVie`
-  - `02_split_resnet18_sionna_eval.ipynb` (Split ResNet-18 + `pare_py` + live Sionna 5G LDPC A100 sweep): `https://colab.research.google.com/drive/1G9FM8x5jqeCgG4w257YxO5i6S4kdKH1Y`
+  - `01_pithroute_sionna_eval.ipynb` (Sionna bridge + Rust `pith-eval` + `PyO3`): `https://colab.research.google.com/drive/[private Drive ID removed]`
+  - `02_split_resnet18_sionna_eval.ipynb` (Split ResNet-18 + `pare_py` + live Sionna 5G LDPC A100 sweep): `https://colab.research.google.com/drive/[private Drive ID removed]`

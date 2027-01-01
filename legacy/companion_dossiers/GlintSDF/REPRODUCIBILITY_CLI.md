@@ -26,7 +26,7 @@ python3 sionna_rt_gen/generate_isac_scene.py \
   --mode synthetic --cells 4 --cpis 240 \
   --out sionna_rt_gen/traces/munich_isac_4cell.bin
 ```
-- **Direct Colab+ GPU Notebook**: https://colab.research.google.com/drive/1xbGtdTUEFOJAttfAAl70f5OynmflcNSg
+- **Direct Colab+ GPU Notebook**: https://colab.research.google.com/drive/[private Drive ID removed]
 
 ## 3. Train & Verify Range-Invariant `DopplerNet` ONNX Model
 ```bash

@@ -409,7 +409,7 @@ pub fn compute_fr2_tbs_bytes_nostd(mcs_index: u8, n_prb_raw: u16) -> u32 {
     tbs_bits / 8
 }
 
-// Calibrated 16->16 Q7 INT8 hidden weights fusing RBIR SINR, EWMA SINR, Doppler, Fresnel TTA, P_NLoS, BLER, HARQ, and PRB load.
+// Hand-written (untrained) 16->16 Q7 INT8 hidden weights combining RBIR SINR, EWMA SINR, Doppler, Fresnel TTA, P_NLoS, BLER, HARQ, and PRB load.
 static HIDDEN_W1: [AlignedI8x16; 16] = [
     AlignedI8x16([88, 52, -18, 22, -64, -36, 20, -10, 14, 0, 0, 8, 0, 0, 0, 12]),
     AlignedI8x16([76, 64, -24, 28, -72, -42, 24, -12, 10, 0, 0, 6, 0, 0, 0, 10]),

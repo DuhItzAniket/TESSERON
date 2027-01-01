@@ -1,7 +1,8 @@
 //! # `zevrik-e3`
 //!
-//! Zero-copy, formally UB-free O-RAN E3 shared-memory data-plane adapter aligned with **NVIDIA AI
-//! Aerial (`ACAR 26-2` / `e3agent-standalone` / `SharedMemoryHeader v1.1.0`)**.
+//! Shared-memory ring for radio data, inspired by the O-RAN E3 interface.
+//!
+//! The layout is our own. It has **not** been tested against NVIDIA's Aerial E3 agent.
 //!
 //! ## Rust & C++20 Memory-Model Guarantees (v2.0)
 //! - **Zero Data-Race Undefined Behavior:** Every byte of the shared-memory segment—both the 64-byte
@@ -44,7 +45,7 @@ pub const E3_SHM_STATE_UNINIT: u32 = 0;
 pub const E3_SHM_STATE_INITING: u32 = 1;
 pub const E3_SHM_STATE_READY: u32 = 0x5244_5931; // "RDY1"
 
-/// Magic header for on-disk `.e3trace` binary Over-the-Air replay files.
+/// Magic header for on-disk `.e3trace` binary replay files.
 pub const E3_TRACE_FILE_MAGIC: [u8; 8] = *b"TESSE3T2";
 
 /// Configuration describing row strides for an E3 RAN shared-memory buffer ring.

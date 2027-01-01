@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "TESSERON-v2.0.0",
-  "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx/v2.0.0",
+  "name": "TESSERON-v3.0.0-dev",
+  "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx/v3.0.0-dev",
   "creationInfo": {
-    "created": "2026-12-17T22:42:10Z",
+    "created": "2027-01-01T05:57:28Z",
     "creators": [
       "Tool: tesseron-generate-sbom-audit"
     ]
@@ -42,14 +42,14 @@
     {
       "name": "apsidal-du",
       "SPDXID": "SPDXRef-Package-4-apsidal-du",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
     {
       "name": "apsidal-sdk",
       "SPDXID": "SPDXRef-Package-5-apsidal-sdk",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
@@ -133,7 +133,7 @@
     {
       "name": "collima-twin",
       "SPDXID": "SPDXRef-Package-17-collima-twin",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
@@ -483,14 +483,14 @@
     {
       "name": "kovara-sdf",
       "SPDXID": "SPDXRef-Package-67-kovara-sdf",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
     {
       "name": "kymara-phy",
       "SPDXID": "SPDXRef-Package-68-kymara-phy",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
@@ -609,7 +609,7 @@
     {
       "name": "oktara-upf",
       "SPDXID": "SPDXRef-Package-85-oktara-upf",
-      "versionInfo": "2.0.0",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
@@ -929,387 +929,380 @@
       "filesAnalyzed": false
     },
     {
-      "name": "tesseron-bench",
-      "SPDXID": "SPDXRef-Package-131-tesseron-bench",
-      "versionInfo": "2.0.0",
-      "downloadLocation": "workspace-local",
-      "filesAnalyzed": false
-    },
-    {
       "name": "thiserror",
-      "SPDXID": "SPDXRef-Package-132-thiserror",
+      "SPDXID": "SPDXRef-Package-131-thiserror",
       "versionInfo": "2.0.21",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "thiserror-impl",
-      "SPDXID": "SPDXRef-Package-133-thiserror-impl",
+      "SPDXID": "SPDXRef-Package-132-thiserror-impl",
       "versionInfo": "2.0.21",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "thread_local",
-      "SPDXID": "SPDXRef-Package-134-thread-local",
+      "SPDXID": "SPDXRef-Package-133-thread-local",
       "versionInfo": "1.1.10",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "time",
-      "SPDXID": "SPDXRef-Package-135-time",
+      "SPDXID": "SPDXRef-Package-134-time",
       "versionInfo": "0.3.55",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "time-core",
-      "SPDXID": "SPDXRef-Package-136-time-core",
+      "SPDXID": "SPDXRef-Package-135-time-core",
       "versionInfo": "0.1.9",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tinyvec",
-      "SPDXID": "SPDXRef-Package-137-tinyvec",
+      "SPDXID": "SPDXRef-Package-136-tinyvec",
       "versionInfo": "1.13.3",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tokio",
-      "SPDXID": "SPDXRef-Package-138-tokio",
+      "SPDXID": "SPDXRef-Package-137-tokio",
       "versionInfo": "1.54.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tokio-macros",
-      "SPDXID": "SPDXRef-Package-139-tokio-macros",
+      "SPDXID": "SPDXRef-Package-138-tokio-macros",
       "versionInfo": "2.7.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tracing",
-      "SPDXID": "SPDXRef-Package-140-tracing",
+      "SPDXID": "SPDXRef-Package-139-tracing",
       "versionInfo": "0.1.44",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tracing-core",
-      "SPDXID": "SPDXRef-Package-141-tracing-core",
+      "SPDXID": "SPDXRef-Package-140-tracing-core",
       "versionInfo": "0.1.37",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tracing-log",
-      "SPDXID": "SPDXRef-Package-142-tracing-log",
+      "SPDXID": "SPDXRef-Package-141-tracing-log",
       "versionInfo": "0.2.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "tracing-subscriber",
-      "SPDXID": "SPDXRef-Package-143-tracing-subscriber",
+      "SPDXID": "SPDXRef-Package-142-tracing-subscriber",
       "versionInfo": "0.3.24",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "typenum",
-      "SPDXID": "SPDXRef-Package-144-typenum",
+      "SPDXID": "SPDXRef-Package-143-typenum",
       "versionInfo": "1.20.1",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "unicode-ident",
-      "SPDXID": "SPDXRef-Package-145-unicode-ident",
+      "SPDXID": "SPDXRef-Package-144-unicode-ident",
       "versionInfo": "1.0.27",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "untrusted",
-      "SPDXID": "SPDXRef-Package-146-untrusted",
+      "SPDXID": "SPDXRef-Package-145-untrusted",
       "versionInfo": "0.9.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "valuable",
-      "SPDXID": "SPDXRef-Package-147-valuable",
+      "SPDXID": "SPDXRef-Package-146-valuable",
       "versionInfo": "0.1.1",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "version_check",
-      "SPDXID": "SPDXRef-Package-148-version-check",
+      "SPDXID": "SPDXRef-Package-147-version-check",
       "versionInfo": "0.9.5",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasi",
-      "SPDXID": "SPDXRef-Package-149-wasi",
+      "SPDXID": "SPDXRef-Package-148-wasi",
       "versionInfo": "0.11.1+wasi-snapshot-preview1",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasm-bindgen",
-      "SPDXID": "SPDXRef-Package-150-wasm-bindgen",
+      "SPDXID": "SPDXRef-Package-149-wasm-bindgen",
       "versionInfo": "0.2.130",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasm-bindgen-macro",
-      "SPDXID": "SPDXRef-Package-151-wasm-bindgen-macro",
+      "SPDXID": "SPDXRef-Package-150-wasm-bindgen-macro",
       "versionInfo": "0.2.130",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasm-bindgen-macro-support",
-      "SPDXID": "SPDXRef-Package-152-wasm-bindgen-macro-support",
+      "SPDXID": "SPDXRef-Package-151-wasm-bindgen-macro-support",
       "versionInfo": "0.2.130",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasm-bindgen-shared",
-      "SPDXID": "SPDXRef-Package-153-wasm-bindgen-shared",
+      "SPDXID": "SPDXRef-Package-152-wasm-bindgen-shared",
       "versionInfo": "0.2.130",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasm-encoder",
-      "SPDXID": "SPDXRef-Package-154-wasm-encoder",
+      "SPDXID": "SPDXRef-Package-153-wasm-encoder",
       "versionInfo": "0.263.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmparser",
-      "SPDXID": "SPDXRef-Package-155-wasmparser",
+      "SPDXID": "SPDXRef-Package-154-wasmparser",
       "versionInfo": "0.263.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmprinter",
-      "SPDXID": "SPDXRef-Package-156-wasmprinter",
+      "SPDXID": "SPDXRef-Package-155-wasmprinter",
       "versionInfo": "0.263.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime",
-      "SPDXID": "SPDXRef-Package-157-wasmtime",
+      "SPDXID": "SPDXRef-Package-156-wasmtime",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-environ",
-      "SPDXID": "SPDXRef-Package-158-wasmtime-environ",
+      "SPDXID": "SPDXRef-Package-157-wasmtime-environ",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-component-util",
-      "SPDXID": "SPDXRef-Package-159-wasmtime-internal-component-util",
+      "SPDXID": "SPDXRef-Package-158-wasmtime-internal-component-util",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-core",
-      "SPDXID": "SPDXRef-Package-160-wasmtime-internal-core",
+      "SPDXID": "SPDXRef-Package-159-wasmtime-internal-core",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-cranelift",
-      "SPDXID": "SPDXRef-Package-161-wasmtime-internal-cranelift",
+      "SPDXID": "SPDXRef-Package-160-wasmtime-internal-cranelift",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-fiber",
-      "SPDXID": "SPDXRef-Package-162-wasmtime-internal-fiber",
+      "SPDXID": "SPDXRef-Package-161-wasmtime-internal-fiber",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-jit-debug",
-      "SPDXID": "SPDXRef-Package-163-wasmtime-internal-jit-debug",
+      "SPDXID": "SPDXRef-Package-162-wasmtime-internal-jit-debug",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-jit-icache-coherence",
-      "SPDXID": "SPDXRef-Package-164-wasmtime-internal-jit-icache-coherence",
+      "SPDXID": "SPDXRef-Package-163-wasmtime-internal-jit-icache-coherence",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-unwinder",
-      "SPDXID": "SPDXRef-Package-165-wasmtime-internal-unwinder",
+      "SPDXID": "SPDXRef-Package-164-wasmtime-internal-unwinder",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "wasmtime-internal-versioned-export-macros",
-      "SPDXID": "SPDXRef-Package-166-wasmtime-internal-versioned-export-macros",
+      "SPDXID": "SPDXRef-Package-165-wasmtime-internal-versioned-export-macros",
       "versionInfo": "51.0.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "web-time",
-      "SPDXID": "SPDXRef-Package-167-web-time",
+      "SPDXID": "SPDXRef-Package-166-web-time",
       "versionInfo": "1.1.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "winapi-util",
-      "SPDXID": "SPDXRef-Package-168-winapi-util",
+      "SPDXID": "SPDXRef-Package-167-winapi-util",
       "versionInfo": "0.1.11",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows-link",
-      "SPDXID": "SPDXRef-Package-169-windows-link",
+      "SPDXID": "SPDXRef-Package-168-windows-link",
       "versionInfo": "0.2.1",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows-link",
-      "SPDXID": "SPDXRef-Package-170-windows-link",
+      "SPDXID": "SPDXRef-Package-169-windows-link",
       "versionInfo": "0.101.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows-sys",
-      "SPDXID": "SPDXRef-Package-171-windows-sys",
+      "SPDXID": "SPDXRef-Package-170-windows-sys",
       "versionInfo": "0.52.0",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows-sys",
-      "SPDXID": "SPDXRef-Package-172-windows-sys",
+      "SPDXID": "SPDXRef-Package-171-windows-sys",
       "versionInfo": "0.61.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows-targets",
-      "SPDXID": "SPDXRef-Package-173-windows-targets",
+      "SPDXID": "SPDXRef-Package-172-windows-targets",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_aarch64_gnullvm",
-      "SPDXID": "SPDXRef-Package-174-windows-aarch64-gnullvm",
+      "SPDXID": "SPDXRef-Package-173-windows-aarch64-gnullvm",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_aarch64_msvc",
-      "SPDXID": "SPDXRef-Package-175-windows-aarch64-msvc",
+      "SPDXID": "SPDXRef-Package-174-windows-aarch64-msvc",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_i686_gnu",
-      "SPDXID": "SPDXRef-Package-176-windows-i686-gnu",
+      "SPDXID": "SPDXRef-Package-175-windows-i686-gnu",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_i686_gnullvm",
-      "SPDXID": "SPDXRef-Package-177-windows-i686-gnullvm",
+      "SPDXID": "SPDXRef-Package-176-windows-i686-gnullvm",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_i686_msvc",
-      "SPDXID": "SPDXRef-Package-178-windows-i686-msvc",
+      "SPDXID": "SPDXRef-Package-177-windows-i686-msvc",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_x86_64_gnu",
-      "SPDXID": "SPDXRef-Package-179-windows-x86-64-gnu",
+      "SPDXID": "SPDXRef-Package-178-windows-x86-64-gnu",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_x86_64_gnullvm",
-      "SPDXID": "SPDXRef-Package-180-windows-x86-64-gnullvm",
+      "SPDXID": "SPDXRef-Package-179-windows-x86-64-gnullvm",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "windows_x86_64_msvc",
-      "SPDXID": "SPDXRef-Package-181-windows-x86-64-msvc",
+      "SPDXID": "SPDXRef-Package-180-windows-x86-64-msvc",
       "versionInfo": "0.52.6",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "yasna",
-      "SPDXID": "SPDXRef-Package-182-yasna",
+      "SPDXID": "SPDXRef-Package-181-yasna",
       "versionInfo": "0.5.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "zeroize",
-      "SPDXID": "SPDXRef-Package-183-zeroize",
+      "SPDXID": "SPDXRef-Package-182-zeroize",
       "versionInfo": "1.9.2",
       "downloadLocation": "registry+https://github.com/rust-lang/crates.io-index",
       "filesAnalyzed": false
     },
     {
       "name": "zevrik-e3",
-      "SPDXID": "SPDXRef-Package-184-zevrik-e3",
-      "versionInfo": "2.0.0",
+      "SPDXID": "SPDXRef-Package-183-zevrik-e3",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     },
     {
       "name": "zevrik-fabric",
-      "SPDXID": "SPDXRef-Package-185-zevrik-fabric",
-      "versionInfo": "2.0.0",
+      "SPDXID": "SPDXRef-Package-184-zevrik-fabric",
+      "versionInfo": "3.0.0-dev",
       "downloadLocation": "workspace-local",
       "filesAnalyzed": false
     }

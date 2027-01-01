@@ -280,7 +280,7 @@ impl CollimaDtilCalibrator {
     }
 
     /// Exports three calibrated `[LoS-Shallow, NLoS-DeepRx, HighDoppler-DeepRx]` serialized engine
-    /// plans matching [`kymara_phy::EngineSchema`] for zero-drop RCU hot-swapping.
+    /// plans (**mock plans only**, no TensorRT engine is built) matching [`kymara_phy::EngineSchema`] for zero-drop RCU hot-swapping.
     pub fn compile_calibrated_kymara_plans(
         &self,
         shape: OfdmGridShape,
@@ -308,6 +308,8 @@ impl CollimaDtilCalibrator {
             .map(|_| ())
     }
 
+    /// **Illustrative formula, not a result:** calibration raises the gain by construction.
+    ///
     /// Evaluates 28 GHz NLoS specular blockage coded slot BLER (`0.0..=1.0`) given true OTA scene
     /// materials/beam vs. the currently active `Collima` twin model & `Kymara` LLR scaling.
     ///

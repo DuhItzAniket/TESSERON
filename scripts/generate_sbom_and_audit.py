@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Generates a deterministic SPDX 2.3 Software Bill of Materials (`docs/security/sbom.spdx.json`)
-directly from `Cargo.lock` and performs static zero-day/policy verification checks:
+Generates an SPDX 2.3 Software Bill of Materials (`docs/security/sbom.spdx.json`)
+directly from `Cargo.lock` and checks two policies:
 - Verifies zero vulnerable `wasmtime < 51.0.0` (RUSTSEC-2026-0641..0648) entries in `Cargo.lock`.
 - Verifies zero vulnerable `pyo3 < 0.29.0` (RUSTSEC-2025-0020 / RUSTSEC-2026-0177) entries.
-- Verifies `#![forbid(unsafe_code)]` on `kovara-sdf`, `oktara-upf`, `collima-twin`, `tesseron-bench`.
+- Verifies `#![forbid(unsafe_code)]` on `kovara-sdf`, `oktara-upf`, `collima-twin`.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def main() -> int:
         if p["name"] == "pyo3" and semver_tuple(p["version"]) < (0, 29, 0):
             errors.append(f"Vulnerable pyo3 {p['version']} found (requires >= 0.29.0)")
 
-    for crate in ["kovara-sdf", "oktara-upf", "collima-twin", "tesseron-bench"]:
+    for crate in ["kovara-sdf", "oktara-upf", "collima-twin"]:
         lib_rs = repo_root / "crates" / crate / "src" / "lib.rs"
         if "#![forbid(unsafe_code)]" not in lib_rs.read_text(encoding="utf-8"):
             errors.append(f"{crate}/src/lib.rs missing #![forbid(unsafe_code)]")
@@ -65,8 +65,8 @@ def main() -> int:
         "spdxVersion": "SPDX-2.3",
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
-        "name": "TESSERON-v2.0.0",
-        "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx/v2.0.0",
+        "name": "TESSERON-v3.0.0-dev",
+        "documentNamespace": "https://github.com/DuhItzAniket/TESSERON/spdx/v3.0.0-dev",
         "creationInfo": {
             "created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "creators": ["Tool: tesseron-generate-sbom-audit"],
@@ -86,12 +86,12 @@ def main() -> int:
 
     if errors:
         for e in errors:
-            print(f"[SECURITY FAIL] {e}", file=sys.stderr)
+            print(f"[FAIL] {e}", file=sys.stderr)
         return 1
 
     print(
-        f"[SECURITY PASS] Audited {len(pkgs)} locked crates (0 known wasmtime/pyo3 CVEs, "
-        f"4/4 zero-unsafe crates verified) -> {out_path}"
+        f"[SBOM] Listed {len(pkgs)} locked crates (wasmtime and pyo3 above the known-vulnerable versions; this is not a full audit, see CI, "
+        f"3/3 crates forbid unsafe code) -> {out_path}"
     )
     return 0
 

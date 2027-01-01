@@ -67,13 +67,13 @@ All measurements below were collected on `v0.2.0` (`8f6912e`) replaying the **3D
 
 | Asset | Drive Folder | Google Drive File ID | Size / Notes |
 | :--- | :--- | :--- | :--- |
-| **Root Folder `GlintSDF`** | `MyDrive/GlintSDF/` | `1JAVhiiPZTMiRehurfZVyRINbJRruuUOr` | Top-level project storage |
-| **`munich_sionna_4cell.bin`** | `datasets/` (`1qTgme1Ba6jQxfzDQEkaaJKUxLd5FPgNJ`) | `1XXP_pPoaru_SE1n9x0T3Ncvz-8U1aX3G` | 15.0 MB · 3D Sionna RT Munich (240 CPIs × 4 gNBs) |
-| **`munich_sionna_4cell.labels.json`** | `datasets/` | `1gGkZyDlT9PeThDsm9CBkkTHDa95QqJVe` | 43.0 KB · Ground-truth labels & geometry |
-| **`range_doppler_cnn.onnx`** | `models/` (`1vulls70dl39FJmm7cAVZthu3BC_rEENq`) | `1RgR6drVAkhqJtO4t9jzS-Uax8mKeDQs2` | 19.4 KiB · Range-Invariant DopplerNet (opset 18) |
-| **`01_sionna_rt_isac_and_onnx_train.ipynb`** | `notebooks/` (`13m5FtYeemcLK5kx5xLeEXEhfv8ReW8XE`) | `1xbGtdTUEFOJAttfAAl70f5OynmflcNSg` | Colab+ GPU notebook (Sionna RT 1.x/2.x + DopplerNet) |
-| **Benchmarks & Figures** | `benchmarks/` (`1vj85VFXxhIlD8CuYhnQHGsSUHTPkd--N`) | — | All 9 `sionna_*.json` reports + `fig1`–`fig5` (PNG & PDF) |
-| **Research Blueprint 4 PDF** | Root Drive | `1j1ykrA4WyMQSyxLPpkI6Pffqz1pzE_qT` | Original SDF architecture specification |
+| **Root Folder `GlintSDF`** | `MyDrive/GlintSDF/` | `[private Drive ID removed]` | Top-level project storage |
+| **`munich_sionna_4cell.bin`** | `datasets/` (`[private Drive ID removed]`) | `[private Drive ID removed]` | 15.0 MB · 3D Sionna RT Munich (240 CPIs × 4 gNBs) |
+| **`munich_sionna_4cell.labels.json`** | `datasets/` | `[private Drive ID removed]` | 43.0 KB · Ground-truth labels & geometry |
+| **`range_doppler_cnn.onnx`** | `models/` (`[private Drive ID removed]`) | `[private Drive ID removed]` | 19.4 KiB · Range-Invariant DopplerNet (opset 18) |
+| **`01_sionna_rt_isac_and_onnx_train.ipynb`** | `notebooks/` (`[private Drive ID removed]`) | `[private Drive ID removed]` | Colab+ GPU notebook (Sionna RT 1.x/2.x + DopplerNet) |
+| **Benchmarks & Figures** | `benchmarks/` (`[private Drive ID removed]`) | — | All 9 `sionna_*.json` reports + `fig1`–`fig5` (PNG & PDF) |
+| **Research Blueprint 4 PDF** | Root Drive | `[private Drive ID removed]` | Original SDF architecture specification |
 
 ---
 

@@ -14,7 +14,7 @@
 //!
 //! ---
 //!
-//! ## Formal Compile-Time Safety Proofs (`compile_fail` Doctests)
+//! ## Misuse the compiler must reject (`compile_fail` doctests)
 //!
 //! ### Hazard 1: Concurrent Host I/Q Write During Active H2D PCIe DMA (`E0382`)
 //! ```compile_fail

@@ -85,7 +85,7 @@ pub struct ApsidalSandboxConfig {
     pub fuel_budget: u64,
     /// Hard linear memory ceiling per Wasm instance in bytes (default `256 KiB` = 4 Wasm pages).
     pub max_memory_bytes: usize,
-    /// Enable Wasmtime's virtual-memory `PoolingAllocationConfig` slab arena (`true` in production).
+    /// Enable Wasmtime's virtual-memory `PoolingAllocationConfig` slab arena (default: `true`).
     pub use_pooling_allocator: bool,
 }
 

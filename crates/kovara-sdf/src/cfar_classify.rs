@@ -122,7 +122,7 @@ impl Default for DopplerNetV2 {
 }
 
 impl DopplerNetV2 {
-    /// Initializes physics-calibrated weights distinguishing `[Clutter, Pedestrian, Vehicle, Uav]`
+    /// Hand-written (untrained) starting weights meant to separate `[Clutter, Pedestrian, Vehicle, Uav]`
     /// from local `5x5` Range-Doppler contrast, kinematic speed, range extent, and rotor micro-Doppler spread.
     pub fn new_physics_calibrated() -> Self {
         let mut w1 = [[0.0f32; 29]; 24];

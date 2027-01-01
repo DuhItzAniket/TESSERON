@@ -15,12 +15,12 @@
 
 | Resource | Google Drive File / Folder ID | Size / Description |
 | :--- | :--- | :--- |
-| **Root Folder `Ferricage/`** | `1MbTFfvZ9eRxbeh-nt47QJd3VW5d0l8kz` | `datasets/`, `checkpoints/`, `benchmarks/`, `notebooks/`, `paper/` |
-| `datasets/sionna_cdl_a_fr1_50k.bin` | `1mVkgIfWXSMv2unQlJwjZmFwgr6ISWmSn` | `24.4 MB` — 400k NVIDIA L4 Sionna FR1 3.5 GHz CDL-A records |
-| `datasets/sionna_cdl_c_fr2_100k.bin` | `1HC9xAccssUIkZw8gUudJA8EB6Ywy7vsp` | `48.8 MB` — 800k NVIDIA L4 Sionna FR2 28 GHz CDL-C records |
-| `datasets/sionna_tdl_a_highdoppler_50k.bin` | `1s2aXYOMyd9UWfyrrRsVKfaMiV8XVF7eH` | `24.4 MB` — 400k NVIDIA L4 Sionna FR2 28 GHz high-Doppler TDL-A records |
-| `checkpoints/sionna_trained_weights.rs` | `1ugsUfa-GAamqOHkerijb1YH_1ij0SEVH` | `7.2 KB` — Trained Q7 INT8 weights (already synced to `crates/ferricage-dapp-sdk/src/weights.rs`) |
-| `notebooks/colab_sionna_traces.ipynb` | `1Zw5grxN5nu5Km3j4UMY6zSFmSYngZKoK` | Executed NVIDIA L4 GPU Colab+ notebook |
+| **Root Folder `Ferricage/`** | `[private Drive ID removed]` | `datasets/`, `checkpoints/`, `benchmarks/`, `notebooks/`, `paper/` |
+| `datasets/sionna_cdl_a_fr1_50k.bin` | `[private Drive ID removed]` | `24.4 MB` — 400k NVIDIA L4 Sionna FR1 3.5 GHz CDL-A records |
+| `datasets/sionna_cdl_c_fr2_100k.bin` | `[private Drive ID removed]` | `48.8 MB` — 800k NVIDIA L4 Sionna FR2 28 GHz CDL-C records |
+| `datasets/sionna_tdl_a_highdoppler_50k.bin` | `[private Drive ID removed]` | `24.4 MB` — 400k NVIDIA L4 Sionna FR2 28 GHz high-Doppler TDL-A records |
+| `checkpoints/sionna_trained_weights.rs` | `[private Drive ID removed]` | `7.2 KB` — Trained Q7 INT8 weights (already synced to `crates/ferricage-dapp-sdk/src/weights.rs`) |
+| `notebooks/colab_sionna_traces.ipynb` | `[private Drive ID removed]` | Executed NVIDIA L4 GPU Colab+ notebook |
 
 ---
 

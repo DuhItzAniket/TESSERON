@@ -34,7 +34,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "apsidal-du"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "apsidal-sdk",
  "wasmtime",
@@ -43,7 +43,7 @@ dependencies = [
 
 [[package]]
 name = "apsidal-sdk"
-version = "2.0.0"
+version = "3.0.0-dev"
 
 [[package]]
 name = "arbitrary"
@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "collima-twin"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "apsidal-du",
  "kovara-sdf",
@@ -612,14 +612,14 @@ dependencies = [
 
 [[package]]
 name = "kovara-sdf"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "zevrik-fabric",
 ]
 
 [[package]]
 name = "kymara-phy"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "zevrik-fabric",
 ]
@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "oktara-upf"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "bytes",
  "quinn",
@@ -1195,20 +1195,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "tesseron-bench"
-version = "2.0.0"
-dependencies = [
- "apsidal-du",
- "apsidal-sdk",
- "collima-twin",
- "kovara-sdf",
- "kymara-phy",
- "oktara-upf",
- "zevrik-e3",
- "zevrik-fabric",
 ]
 
 [[package]]
@@ -1751,14 +1737,14 @@ checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[package]]
 name = "zevrik-e3"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "zevrik-fabric",
 ]
 
 [[package]]
 name = "zevrik-fabric"
-version = "2.0.0"
+version = "3.0.0-dev"
 dependencies = [
  "loom",
 ]

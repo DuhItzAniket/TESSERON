@@ -1,7 +1,7 @@
 //! Per-`task_id` first-order Taylor sensitivity and BatchNorm activation mean-shift registry.
 //!
 //! Closes two standalone `PithRoute` gaps:
-//! 1. Populates real per-model first-order Taylor gradient-activation weights
+//! 1. Holds per-model first-order Taylor gradient-activation weights
 //!    $w_c = \mathbb{E}[|\sum_{h,w} z_{c,h,w} \partial\mathcal{L}/\partial z_{c,h,w}|]$ with a
 //!    pre-sorted channel permutation so `>= 12 dB` Taylor pruning runs in `< 1 µs` without scanning
 //!    payload bytes.
@@ -100,7 +100,7 @@ impl OktaraTaskRegistry {
         }
     }
 
-    /// Creates a registry pre-populated with calibrated profiles for `Split-ResNet-18` (`task_id=1`),
+    /// Creates a registry pre-populated with *synthetic* profiles (formulas, not measured from models) for `Split-ResNet-18` (`task_id=1`),
     /// `Split-ViT-Tiny` (`task_id=2`), and `Split-YOLOv8n` (`task_id=3`).
     pub fn with_canonical_split_models() -> Self {
         let mut reg = Self::new();

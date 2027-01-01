@@ -282,7 +282,7 @@ impl ZevrikAtomicSlot {
 
     /// Multi-writer C++11/ARMv8-sound atomic seqlock update (`0` heap allocations).
     ///
-    /// Formal weak-memory synchronization (Boehm, MSPC 2012 §4 "Fence-based Seqlock"):
+    /// Weak-memory synchronization (Boehm, MSPC 2012 §4 "Fence-based Seqlock"):
     /// 1. `CAS(g -> g + 1, AcqRel)` acquires the previous writer's `Release` commit on `seq_gen`
     ///    so reading `words[1..7]` sees all prior writer mutations.
     /// 2. `fence(Ordering::Release)` sequenced *after* `seq_gen = g + 1` and *before* `words[1..7].store(Relaxed)`
