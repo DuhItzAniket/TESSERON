@@ -79,4 +79,4 @@ python -m bench.analysis "bench/results/confirmation_2/runs/*.json" --width-rule
   --candidate chosen --baselines other --margin 0.02 --genie-max-bler 0.2
 ```
 
-The reports are saved as [`primary.json`](primary.json) and [`secondary.json`](secondary.json).
+The reports are saved as [`primary.json`](primary.json) and [`secondary.json`](secondary.json). They were made with NumPy 1.26. NumPy 2.6 draws some different resamples, which moved intervals by less than 0.03 points and changed no verdict in either run.

@@ -37,11 +37,11 @@ Each cell gives the verdict, then the drop in block error rate in percentage poi
 
 | Point | Against MMSE | Against RKHS | Against DFT |
 |---|---|---|---|
-| A | inconclusive, 2.8 [1.2, 4.6] | inconclusive, 0.7 [-0.3, 2.0] | inconclusive, 2.2 [0.8, 3.8] |
+| A | inconclusive, 2.8 [1.2, 4.6] | inconclusive, 0.8 [-0.3, 2.0] | inconclusive, 2.2 [0.8, 3.8] |
 | B | **help**, 14.7 [11.2, 18.4] | inconclusive, 3.3 [1.7, 5.1] | **tie**, 0.6 [-0.3, 1.6] |
 | C | **help**, 16.9 [12.9, 21.2] | inconclusive, 3.8 [2.0, 6.0] | inconclusive, 1.6 [0.5, 2.9] |
 | D | **help**, 39.2 [33.8, 44.5] | **help**, 13.9 [10.4, 17.6] | inconclusive, 1.4 [0.4, 2.6] |
-| E | **help**, 6.2 [4.2, 8.6] | inconclusive, 2.8 [1.2, 4.7] | **help**, 8.1 [5.7, 10.7] |
+| E | **help**, 6.3 [4.2, 8.6] | inconclusive, 2.8 [1.2, 4.7] | **help**, 8.1 [5.7, 10.7] |
 | F | **help**, 5.0 [3.2, 6.9] | inconclusive, 3.5 [1.9, 5.3] | **help** (borderline), 3.7 [2.1, 5.4] |
 
 **Secondary: do RKHS and DFT deliver more than MMSE?**

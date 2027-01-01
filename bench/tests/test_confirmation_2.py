@@ -28,8 +28,13 @@ def test_the_run_is_complete_and_as_planned(runs):
 def test_published_verdicts_follow_from_the_data(runs, name, candidate, baseline):
     published = REPORTS[name]
     again = analyse(runs, candidate, [baseline], Settings(**published["settings"]), WidthRule.parse("16:rkhs,dft"))
-    assert again["comparisons"] == [c | {k: tuple(c[k]) for k in ("interval", "simultaneous_interval")}
-                                    for c in published["comparisons"]]
+    assert len(again["comparisons"]) == len(published["comparisons"]) == 7
+    for new, old in zip(again["comparisons"], published["comparisons"]):
+        for k in ("point", "draws", "bler_candidate", "bler_baseline", "bler_genie", "difference", "flags", "verdict"):
+            assert new[k] == old[k]
+        # NumPy versions can draw different resamples. That moves an interval by far less than 0.001.
+        for k in ("interval", "simultaneous_interval"):
+            assert new[k] == pytest.approx(old[k], abs=1e-3)
 
 
 def test_figure_is_drawn_from_the_published_reports():
